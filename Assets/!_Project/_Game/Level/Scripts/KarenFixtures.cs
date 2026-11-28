@@ -48,6 +48,7 @@ public static class KarenFixtures
         PhaseOneFixtures.Install(outline);
         TwoWayDoors();
         DoorTrims();
+        AisleBanners.Ensure();   // ad banners over the aisles, once the layout has its shelves
         FogVisuals.Ensure();
         WallClockHands.Ensure();
         TimeClockDisplay.Ensure();   // the time clock shows the time; the wall clock above it goes (25 November)
