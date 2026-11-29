@@ -4,6 +4,7 @@
   - **Very High draws every pixel of the screen.** High stops at 2.6 million pixels (about 1440p) and scales up with FSR, so a 2880 × 1800 Retina screen is drawn at 0.71 of its size on High; on Very High it's drawn at full size.
   - **4× MSAA on top of SMAA** for clean edges on shelves and thin fixtures (Apple's GPUs resolve MSAA in tile memory, so it's cheap there), and only meshes under 0.2% of the screen are skipped (0.4% on High).
   - **High is still the default.** Settings → Display → Quality steps past High to Very High; saved choices keep their meaning.
+  - **Measured in a built game on the M2, full screen at 2880 × 1800:** Very High 93 fps median, 95% of frames under 16.4 ms, worst 30.9 ms. High 90–99 fps median over three runs (runs differ by about 10%). Twice the pixels cost little, so on this Mac the main thread, not the GPU, sets most of the frame time.
 
 - **2026-11-28 — 0.5.2 branch, not released.** Steadier frames, nothing that changes the look.
   - **Meshes smaller than a sliver of the screen aren't drawn** (0.4% of it on High, 0.6% Medium, 1% Low): a can at the far end of an aisle, a few pixels, out of some 30,000 on the shelves. The GPU Resident Drawer's own test.
