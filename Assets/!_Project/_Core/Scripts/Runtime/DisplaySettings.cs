@@ -29,6 +29,9 @@ public static class DisplaySettings
     static UpscalingFilterSelection upscaling;
     static Vector2Int appliedFor;
     static float appliedScale = -1f;
+    // Set while the editor leaves Play: the asset's own values are back, and must stay back (the
+    // camera hook kept re-applying the quality for a frame or two, 28 November).
+    static bool leaving;
 
     public static Quality Current { get; private set; } = Quality.High;
 
@@ -44,6 +47,7 @@ public static class DisplaySettings
     {
         // Tests, bot shifts and renders keep the project's settings, so their numbers compare.
         if (Application.isBatchMode) return;
+        leaving = false;
         Current = (Quality)Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, (int)Quality.High), 0, 2);
         Apply();
 #if UNITY_EDITOR
@@ -54,6 +58,7 @@ public static class DisplaySettings
 
     static void Apply()
     {
+        if (leaving) return;
         if (asset == null)
         {
             asset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
@@ -103,6 +108,7 @@ public static class DisplaySettings
     static void PutBack(UnityEditor.PlayModeStateChange change)
     {
         if (change != UnityEditor.PlayModeStateChange.ExitingPlayMode || asset == null) return;
+        leaving = true;
         asset.renderScale = renderScale;
         asset.msaaSampleCount = msaa;
         asset.mainLightShadowmapResolution = sunShadow;
