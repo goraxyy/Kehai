@@ -36,9 +36,12 @@ public sealed class Kehai052LookTests
         Assert.That(spots[0].at.z, Is.EqualTo(2.5f).Within(1e-4f));
         Assert.AreEqual(Vector3.right, spots[0].facing);
         Assert.That(spots[0].shelfTop, Is.EqualTo(2f).Within(1e-4f));
-        // A sign over that spot, or a lamp right above it: no banner.
+        // A sign over that spot: no banner (sliding along the aisle doesn't clear it).
         Assert.AreEqual(0, AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f) }, new[] { new Vector3(1f, 4f, 2.5f) }, new Vector3[0]).Count);
-        Assert.AreEqual(0, AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f) }, new Vector3[0], new[] { new Vector3(0.3f, 5f, 2.5f) }).Count);
+        // A ceiling lamp over the middle: the banner slides along the aisle to clear it.
+        var slid = AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f) }, new Vector3[0], new[] { new Vector3(0f, 5f, 2.5f) });
+        Assert.AreEqual(1, slid.Count);
+        Assert.That(Mathf.Abs(slid[0].at.x), Is.EqualTo(1.25f).Within(1e-4f));
         // Something standing between them: not a pathway.
         Assert.IsFalse(AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f), R(0f, 2.5f) }, new Vector3[0], new Vector3[0]).Any(s => Mathf.Approximately(s.at.z, 2.5f)));
         // Banners keep apart: three aisles 5 m apart side by side give two, 10 m apart.

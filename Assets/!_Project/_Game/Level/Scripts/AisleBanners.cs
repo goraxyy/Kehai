@@ -25,6 +25,9 @@ public sealed class AisleBanners : MonoBehaviour
     public const float ClearOfSigns = 2.6f;      // from an aisle sign's middle, flat
     public const float ClearOfLamps = 1.0f;      // from a ceiling lamp, flat
     public const int MaxBanners = 16;
+    // Along the aisle from its middle, tried in turn (within the 4 m the facing runs share).
+    static readonly float[] Slides = { 0f, 1.25f, -1.25f };
+    public const float CeilingLampAbove = 3f;   // lights higher than this are the ceiling's
 
     static readonly List<Bounds> skipped = new List<Bounds>();
     public static void SkipArea(Bounds area) => skipped.Add(area);
@@ -93,10 +96,19 @@ public sealed class AisleBanners : MonoBehaviour
         {
             if (chosen.Count >= MaxBanners) break;
             if (skip != null && skip.Any(s => s.Contains(new Vector3(c.at.x, s.center.y, c.at.z)))) continue;
-            if (chosen.Any(k => Flat(k.Item1, c.at) < Apart)) continue;
-            if (signs.Any(s => Flat(s, c.at) < ClearOfSigns)) continue;
-            if (lamps.Any(l => Flat(l, c.at) < ClearOfLamps)) continue;
-            chosen.Add(c);
+            // The store hangs its lamps over the aisles' middles: slide along the aisle to clear one.
+            bool placed = false;
+            foreach (float slide in Slides)
+            {
+                Vector3 at = c.at + c.facing * slide;
+                if (chosen.Any(k => Flat(k.Item1, at) < Apart)) continue;
+                if (signs.Any(s => Flat(s, at) < ClearOfSigns)) continue;
+                if (lamps.Any(l => Flat(l, at) < ClearOfLamps)) continue;
+                chosen.Add((at, c.facing, c.top));
+                placed = true;
+                break;
+            }
+            if (!placed) continue;
         }
         return chosen;
     }
@@ -117,7 +129,7 @@ public sealed class AisleBanners : MonoBehaviour
             if (t.name.StartsWith("Sign_Aisle") || t.name.StartsWith("Sign_")) signs.Add(t.position);
         var lamps = new List<Vector3>();
         foreach (Light l in FindObjectsByType<Light>())
-            if (l.type != LightType.Directional) lamps.Add(l.transform.position);
+            if (l.type != LightType.Directional && l.transform.position.y > CeilingLampAbove) lamps.Add(l.transform.position);
 
         int n = 0;
         var products = ProductCatalog.All;
