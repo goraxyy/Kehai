@@ -312,7 +312,9 @@ public class ShelfDrawer : MonoBehaviour
         template.AddComponent<MeshFilter>().sharedMesh = look.Value.Mesh;
         MeshRenderer r = template.AddComponent<MeshRenderer>();
         r.sharedMaterials = look.Value.Materials;
-        r.shadowCastingMode = like != null ? like.shadowCastingMode : ShadowCastingMode.Off;
+        // Stock casts no shadows (28 November): some 30,000 small casters cost 9-12 ms of shadow
+        // culling a frame; the shelves cast the shadows you see, and stock still receives them.
+        r.shadowCastingMode = ShadowCastingMode.Off;
         r.receiveShadows = like == null || like.receiveShadows;
         r.reflectionProbeUsage = like != null ? like.reflectionProbeUsage : ReflectionProbeUsage.Off;
         r.motionVectorGenerationMode = like != null ? like.motionVectorGenerationMode : MotionVectorGenerationMode.ForceNoMotion;

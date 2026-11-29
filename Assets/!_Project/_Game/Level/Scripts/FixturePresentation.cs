@@ -37,7 +37,12 @@ public sealed class FixturePresentation : MonoBehaviour
     }
 
     readonly List<Label> labels = new List<Label>();
+    readonly HashSet<Transform> labelled = new HashSet<Transform>();
     float nextScan;
+    int scans;
+    // Late fixtures come in the first seconds; after this many rescans the list stands. Each scan
+    // walked every interactable and cost up to 64 ms, a freeze every 5 s (28 November).
+    public const int MaxRescans = 3;
 
     public int LabelCount => labels.Count;
 
@@ -138,6 +143,7 @@ public sealed class FixturePresentation : MonoBehaviour
     {
         foreach (var fixture in FindObjectsByType<HighlightInteractable>())
         {
+            if (labelled.Contains(fixture.transform)) continue;   // already labelled: skip the work
             string title = NameOf(fixture);
             if (title != null) AddLabel(fixture.transform, title);
         }
@@ -150,6 +156,7 @@ public sealed class FixturePresentation : MonoBehaviour
 
     public GameObject LabelOf(Transform target)
     {
+        if (target == null || !labelled.Contains(target)) return null;
         foreach (var l in labels) if (l.target == target) return l.root;
         return null;
     }
@@ -165,6 +172,7 @@ public sealed class FixturePresentation : MonoBehaviour
         Text(root.transform, "Text", title, Color.white, Vector3.zero);
         root.SetActive(false);
         labels.Add(new Label { target = target, root = root });
+        labelled.Add(target);
         return true;
     }
 
@@ -187,7 +195,11 @@ public sealed class FixturePresentation : MonoBehaviour
 
     void LateUpdate()
     {
-        if (Time.unscaledTime >= nextScan && nextScan > 0f) { nextScan = Time.unscaledTime + RescanSeconds; BuildLabels(); }
+        if (Time.unscaledTime >= nextScan && nextScan > 0f)
+        {
+            nextScan = ++scans >= MaxRescans ? 0f : Time.unscaledTime + RescanSeconds;
+            BuildLabels();
+        }
         Camera eye = Camera.main;
         UpdateLabels(eye != null ? eye.transform : null, Edition.Training || GamePause.Paused);
     }
@@ -202,6 +214,7 @@ public sealed class FixturePresentation : MonoBehaviour
             {
                 if (l.root != null) DestroyImmediateOrNot(l.root);
                 labels.RemoveAt(i);
+                labelled.RemoveWhere(t => t == null);
                 continue;
             }
             Vector3 anchor = l.root.transform.position;
