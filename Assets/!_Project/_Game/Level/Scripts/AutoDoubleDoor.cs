@@ -274,9 +274,15 @@ public class AutoDoubleDoor : MonoBehaviour
         Arrive(other);
     }
 
+    // Colliders the sensor has already found aren't people (items, props): OnTriggerStay asks
+    // about everything inside every physics step, three component lookups each (28 November).
+    readonly HashSet<Collider> notPeople = new HashSet<Collider>();
+
     void Arrive(Collider other)
     {
-        if (!IsCharacter(other) || !occupants.Add(other)) return;
+        if (other == null || occupants.Contains(other) || notPeople.Contains(other)) return;
+        if (!IsCharacter(other)) { notPeople.Add(other); return; }
+        if (!occupants.Add(other)) return;
         closeAt = float.PositiveInfinity;
 
         // Only on the closed -> open transition: a second body walking in behind the
@@ -312,7 +318,7 @@ public class AutoDoubleDoor : MonoBehaviour
             || other.GetComponentInParent<NavMeshAgent>() != null;
     }
 
-    void OnDisable() { PowerSystem.PowerChanged -= PowerChanged; all.Remove(this); occupants.Clear(); isOpen = false; closeAt = float.PositiveInfinity; karenUntil = -1f; handOpen = false; }
+    void OnDisable() { PowerSystem.PowerChanged -= PowerChanged; all.Remove(this); occupants.Clear(); notPeople.Clear(); isOpen = false; closeAt = float.PositiveInfinity; karenUntil = -1f; handOpen = false; }
 
     // The phantom chime (Karen.md §8.3): the doors cycle with nobody there. Not in a blackout:
     // there's nothing to drive them. False when refused or already open, so a caller can
