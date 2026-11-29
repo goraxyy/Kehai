@@ -27,6 +27,7 @@ public static class DisplaySettings
     static float renderScale;
     static int msaa, sunShadow;
     static UpscalingFilterSelection upscaling;
+    static float smallMeshes;
     static Vector2Int appliedFor;
     static float appliedScale = -1f;
     // Set while the editor leaves Play: the asset's own values are back, and must stay back (the
@@ -67,6 +68,7 @@ public static class DisplaySettings
             msaa = asset.msaaSampleCount;
             sunShadow = asset.mainLightShadowmapResolution;
             upscaling = asset.upscalingFilter;
+            smallMeshes = asset.smallMeshScreenPercentage;
         }
 
         bool low = Current == Quality.Low, high = Current == Quality.High;
@@ -77,6 +79,9 @@ public static class DisplaySettings
         // Drawn smaller than the screen: AMD's FSR scales it up sharper than plain stretching.
         asset.upscalingFilter = scale < 0.99f ? UpscalingFilterSelection.FSR : upscaling;
         asset.msaaSampleCount = high ? msaa : low ? 1 : Mathf.Min(msaa, 2);
+        // Meshes smaller than this share of the screen aren't drawn (the GPU Resident Drawer's own
+        // test, 28 November): a can or a bottle some 20 m down an aisle, a few pixels, of ~30,000.
+        asset.smallMeshScreenPercentage = SmallMeshPercent[(int)Current];
         asset.mainLightShadowmapResolution = high ? sunShadow : Mathf.Min(sunShadow, low ? 1024 : 2048);
     }
 
@@ -85,6 +90,8 @@ public static class DisplaySettings
     // these the game draws fewer pixels and scales up, so High looks like a sharp 1440p and holds
     // its frame rate. 1 when the screen is smaller.
     public static readonly float[] MaxPixels = { 1.3e6f, 1.9e6f, 2.6e6f };   // Low, Medium, High
+
+    public static readonly float[] SmallMeshPercent = { 1.0f, 0.6f, 0.4f };   // Low, Medium, High
 
     public static float PixelCapScale(int width, int height, Quality quality)
     {
@@ -113,6 +120,7 @@ public static class DisplaySettings
         asset.msaaSampleCount = msaa;
         asset.mainLightShadowmapResolution = sunShadow;
         asset.upscalingFilter = upscaling;
+        asset.smallMeshScreenPercentage = smallMeshes;
         asset = null;
     }
 #endif

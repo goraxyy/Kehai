@@ -1,5 +1,10 @@
 # Changelog
 
+- **2026-11-28 — 0.5.2 branch, not released.** Steadier frames, nothing that changes the look.
+  - **Meshes smaller than a sliver of the screen aren't drawn** (0.4% of it on High, 0.6% Medium, 1% Low): a can at the far end of an aisle, a few pixels, out of some 30,000 on the shelves. The GPU Resident Drawer's own test.
+  - **The automatic doors' sensor** no longer re-checks things it already knows aren't people every physics step.
+  - **Measured in a built game on the M2, High, 2880 × 1800:** 97 fps median (88 before), 95% of frames under 13.7 ms (15.8), the worst frame 16.7 ms (31.7): every frame of the run faster than 60 fps. The east aisle went from 68 to 79 fps.
+
 - **2026-11-28 — 0.5.2 branch, not released.** The frame rate, measured in a built game.
   - **A frame bench in the game:** `-kehai-frame-bench <file>` stands you at five spots in the store (aisles, the sales floor, the lobby), muted, and writes each spot's frame times, then quits.
   - **Measured on the owner's M2 (8 GB), High, full screen at 2880 × 1800** (drawn at 0.71 with FSR): 88 fps median over all spots, 95% of frames under 15.8 ms (63 fps), the worst 31.7 ms. The slowest spot, the east aisle, runs at 68 fps median. At the start of a shift, with untrained Karens.
