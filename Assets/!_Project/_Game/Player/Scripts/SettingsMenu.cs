@@ -334,8 +334,8 @@ public sealed class SettingsMenu : MonoBehaviour
         if (step != 0) DisplaySettings.SetResolution(sizes[Mathf.Clamp(at + step, 0, sizes.Count - 1)]);
         bool full = Switch("Full screen", DisplaySettings.FullScreen);
         if (full != DisplaySettings.FullScreen) DisplaySettings.FullScreen = full;
-        int quality = (int)DisplaySettings.Current + Stepper("Quality", DisplaySettings.Current.ToString());
-        quality = Mathf.Clamp(quality, 0, 2);
+        int quality = (int)DisplaySettings.Current + Stepper("Quality", DisplaySettings.Label(DisplaySettings.Current));
+        quality = Mathf.Clamp(quality, 0, (int)DisplaySettings.Quality.VeryHigh);
         if (quality != (int)DisplaySettings.Current) DisplaySettings.SetQuality((DisplaySettings.Quality)quality);
         bool filmLook = Switch("Film grain and vignette", Kehai.Look.ScreenExtras.FilmLook);
         if (filmLook != Kehai.Look.ScreenExtras.FilmLook) Kehai.Look.ScreenExtras.FilmLook = filmLook;

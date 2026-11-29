@@ -33,7 +33,7 @@ namespace Kehai.Look
             quality == DisplaySettings.Quality.Low ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 
         public static AntialiasingQuality SmaaQualityFor(DisplaySettings.Quality quality) =>
-            quality == DisplaySettings.Quality.High ? AntialiasingQuality.High
+            quality >= DisplaySettings.Quality.High ? AntialiasingQuality.High
             : quality == DisplaySettings.Quality.Medium ? AntialiasingQuality.Medium : AntialiasingQuality.Low;
 
         // Under the scene's own volume, so the burnout's vignette and the stun's blur still win.
