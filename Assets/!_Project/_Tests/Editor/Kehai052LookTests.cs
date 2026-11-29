@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Kehai.Look;
 using NUnit.Framework;
 using UnityEngine;
@@ -23,6 +24,33 @@ public sealed class Kehai052LookTests
         // The burnout's vignette and the stun's blur are on the scene's volume (priority 0); they win.
         Assert.Less(ScreenExtras.FilmPriority, 0f);
         Assert.IsFalse(ScreenExtras.IsFilmVolume(null));
+    }
+
+    [Test]
+    public void ABanner_HangsMidAisle_AcrossTheWay_ClearOfSignsAndLamps()
+    {
+        AisleBanners.Run R(float x, float z) => new AisleBanners.Run { Centre = new Vector3(x, 1f, z), Size = new Vector3(4f, 2f, 1f) };
+        // Two facing runs along x, 5 m apart: one banner between them, facing along the aisle.
+        var spots = AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f) }, new Vector3[0], new Vector3[0]);
+        Assert.AreEqual(1, spots.Count);
+        Assert.That(spots[0].at.z, Is.EqualTo(2.5f).Within(1e-4f));
+        Assert.AreEqual(Vector3.right, spots[0].facing);
+        Assert.That(spots[0].shelfTop, Is.EqualTo(2f).Within(1e-4f));
+        // A sign over that spot: no banner (sliding along the aisle doesn't clear it).
+        Assert.AreEqual(0, AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f) }, new[] { new Vector3(1f, 4f, 2.5f) }, new Vector3[0]).Count);
+        // A ceiling lamp over the middle: the banner slides along the aisle to clear it.
+        var slid = AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f) }, new Vector3[0], new[] { new Vector3(0f, 5f, 2.5f) });
+        Assert.AreEqual(1, slid.Count);
+        Assert.That(Mathf.Abs(slid[0].at.x), Is.EqualTo(1.25f).Within(1e-4f));
+        // Something standing between them: not a pathway.
+        Assert.IsFalse(AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f), R(0f, 2.5f) }, new Vector3[0], new Vector3[0]).Any(s => Mathf.Approximately(s.at.z, 2.5f)));
+        // Banners keep apart: three aisles 5 m apart side by side give two, 10 m apart.
+        var row = AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f), R(0f, 10f), R(0f, 15f) }, new Vector3[0], new Vector3[0]);
+        Assert.AreEqual(2, row.Count);
+        Assert.GreaterOrEqual(Mathf.Abs(row[1].at.z - row[0].at.z), AisleBanners.Apart);
+        Assert.AreEqual("Daikon radish", AisleBanners.Display("a daikon radish"));
+        Assert.AreEqual("Pack of croissants", AisleBanners.Display("a pack of croissants"));
+        Assert.AreEqual("Koka-Kora", AisleBanners.Display("Koka-Kora"));
     }
 
     [Test]

@@ -1,5 +1,9 @@
 # Changelog
 
+- **2026-11-28 — 0.5.2 branch, not released.** Ad banners over the aisles.
+  - **Sixteen ad banners hang in the store,** each in the middle of a pathway between two facing shelf runs, across the way so you read them walking down the aisle: a coloured board with a promo line (本日特価 TODAY'S DEAL and others), a product and its price, on wires from the ceiling. They sit above the shelves and below the aisle signs, keep 2.6 m from any sign and slide along the aisle to clear the ceiling lamps over its middle. Visual only. Quick-pass art until the redesign.
+  - **The mini store gets them too,** except with the roadside art, which hangs its own screens. Those screens now hang over the aisles instead of the shelf rows (moved in Codex's Blender master; a backup sits beside it), clear of the shelves and of the art's other parts.
+
 - **2026-11-28 — 0.5.2 branch, not released.** Frame rate and the back-room doors.
   - **The mini store ran at about 10 frames a second; most of it was the security cameras.** All six feeds re-drew the whole store every frame wherever you stood (47 of 73 ms). They now draw only while the office screens are in view, two a frame in turn (each screen about 20 times a second at 60 fps), without shadows or post-processing. The store side keeps its rule (near the screens, one feed at a time) and gains the same in-view test. Measured in the editor: the main thread went from about 80 ms to about 15–20 ms.
   - **Big screens draw fewer pixels and scale up with FSR.** A Retina Mac's 2880 × 1688 is 2.3 times 1080p, and the frame's GPU time grows with it. High now draws at most 2.6 million pixels (about 1440p), Medium 1.9 and Low 1.3; smaller screens are unchanged.

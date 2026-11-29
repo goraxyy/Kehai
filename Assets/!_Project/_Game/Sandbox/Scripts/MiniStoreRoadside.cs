@@ -140,6 +140,10 @@ namespace Kehai.Sandbox
                         if (pane.name == "Left_Door_01" || pane.name == "Right_Door_01")
                             pane.sharedMaterial = glass;
             BoundShelves = links.Count(kv => kv.Key.name.StartsWith("Bay_"));
+            // The art hangs its own screens over the aisles: no game banners in here.
+            Bounds area = new Bounds(transform.position, Vector3.zero);
+            foreach (var r in shell.GetComponentsInChildren<Renderer>(true)) area.Encapsulate(r.bounds);
+            AisleBanners.SkipArea(area);
             foreach (var renderer in shell.GetComponentsInChildren<MeshRenderer>(true))
                 if (renderer.name != "Pavement") renderer.forceRenderingOff = true;
             foreach (var lamp in lamps.Where(l => l.name.Contains("(Sales floor)") && l.type == LightType.Spot))
