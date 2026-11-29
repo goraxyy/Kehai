@@ -1,5 +1,9 @@
 # Changelog
 
+- **2026-11-28 — 0.5.2 branch, not released.** The frame rate, measured in a built game.
+  - **A frame bench in the game:** `-kehai-frame-bench <file>` stands you at five spots in the store (aisles, the sales floor, the lobby), muted, and writes each spot's frame times, then quits.
+  - **Measured on the owner's M2 (8 GB), High, full screen at 2880 × 1800** (drawn at 0.71 with FSR): 88 fps median over all spots, 95% of frames under 15.8 ms (63 fps), the worst 31.7 ms. The slowest spot, the east aisle, runs at 68 fps median. At the start of a shift, with untrained Karens.
+
 - **2026-11-28 — 0.5.2 branch, not released.** Fewer freezes.
   - **No freeze every 5 seconds:** the floating name labels re-scanned every interactable in the store every 5 s for good, up to 64 ms a time. They now rescan three times after the load, and skip what they've already labelled.
   - **Shelf stock casts no shadows** (it still receives them): some 30,000 small casters cost up to 12 ms of shadow work a frame.
