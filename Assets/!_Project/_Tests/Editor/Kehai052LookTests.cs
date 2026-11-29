@@ -48,6 +48,9 @@ public sealed class Kehai052LookTests
         var row = AisleBanners.Spots(new[] { R(0f, 0f), R(0f, 5f), R(0f, 10f), R(0f, 15f) }, new Vector3[0], new Vector3[0]);
         Assert.AreEqual(2, row.Count);
         Assert.GreaterOrEqual(Mathf.Abs(row[1].at.z - row[0].at.z), AisleBanners.Apart);
+        Assert.AreEqual("Daikon radish", AisleBanners.Display("a daikon radish"));
+        Assert.AreEqual("Pack of croissants", AisleBanners.Display("a pack of croissants"));
+        Assert.AreEqual("Koka-Kora", AisleBanners.Display("Koka-Kora"));
     }
 
     [Test]

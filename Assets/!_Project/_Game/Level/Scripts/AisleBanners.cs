@@ -163,9 +163,19 @@ public sealed class AisleBanners : MonoBehaviour
             KarenProps.Box("Wire", wireAt, new Vector3(0.008f, drop, 0.008f), new Color(0.2f, 0.2f, 0.2f), banner.transform, collider: false).transform.localRotation = Quaternion.identity;
         }
         string promo = Promos[index % Promos.Length];
-        string what = product != null ? $"{product.Name}\n¥{Mathf.RoundToInt(product.Price * (index % 2 == 0 ? 0.8f : 1f))}" : "KEHAI";
+        string what = product != null ? $"{Display(product.Name)}\n¥{Mathf.RoundToInt(product.Price * (index % 2 == 0 ? 0.8f : 1f))}" : "KEHAI";
         foreach (float side in new[] { 1f, -1f })
             Words(banner.transform, side, promo, what, light ? new Color(0.08f, 0.08f, 0.08f) : Color.white);
+    }
+
+    // "a daikon radish" (as a customer says it) → "Daikon radish" (as a sign prints it).
+    public static string Display(string spoken)
+    {
+        if (string.IsNullOrEmpty(spoken)) return spoken;
+        string s = spoken.Trim();
+        foreach (string article in new[] { "a ", "an ", "the " })
+            if (s.StartsWith(article, System.StringComparison.OrdinalIgnoreCase)) { s = s.Substring(article.Length); break; }
+        return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
     }
 
     static void Words(Transform banner, float side, string promo, string what, Color ink)
