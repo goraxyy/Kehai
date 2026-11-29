@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 // Resolution, full screen and quality (Esc → Settings). Unity's player remembers the
 // resolution and the full-screen mode itself; the quality is kept in PlayerPrefs.
 //
-// Quality is three presets over the project's own pipeline settings, not Unity's quality
+// Quality is four presets over the project's own pipeline settings, not Unity's quality
 // levels: the other level has the GPU Resident Drawer off, so the shelves would cost more to
 // draw on "Low" than on "High". High is the project's settings as they are. Medium and Low
 // render fewer pixels with less anti-aliasing and a coarser sun shadow, set on the pipeline
@@ -16,9 +16,16 @@ using UnityEngine.Rendering.Universal;
 // left alone: the walls only stop the room lights where they cast shadows, so shorter
 // shadows let light through them. In the editor the asset's own values go back when Play
 // stops, so it's never saved changed.
+//
+// Very High (29 November) draws every pixel of the screen, however many (High stops at about a
+// 1440p frame's worth and scales up), with 4× MSAA on top of SMAA for clean edges on the shelves
+// and the thin fixtures, and culls fewer tiny far meshes. It's the sharpest the game looks and
+// costs the most: the owner's Retina screen is twice High's pixels.
 public static class DisplaySettings
 {
-    public enum Quality { Low, Medium, High }
+    public enum Quality { Low, Medium, High, VeryHigh }   // saved as the number: add only at the end
+
+    public static string Label(Quality quality) => quality == Quality.VeryHigh ? "Very High" : quality.ToString();
 
     const string QualityKey = "Kehai.Quality";
 
@@ -49,7 +56,7 @@ public static class DisplaySettings
         // Tests, bot shifts and renders keep the project's settings, so their numbers compare.
         if (Application.isBatchMode) return;
         leaving = false;
-        Current = (Quality)Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, (int)Quality.High), 0, 2);
+        Current = (Quality)Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, (int)Quality.High), 0, (int)Quality.VeryHigh);
         Apply();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.playModeStateChanged -= PutBack;
@@ -71,14 +78,15 @@ public static class DisplaySettings
             smallMeshes = asset.smallMeshScreenPercentage;
         }
 
-        bool low = Current == Quality.Low, high = Current == Quality.High;
+        bool low = Current == Quality.Low, veryHigh = Current == Quality.VeryHigh;
+        bool high = Current == Quality.High || veryHigh;   // High's settings, unless Very High says more
         float scale = renderScale * Mathf.Min(high ? 1f : low ? 0.7f : 0.85f, PixelCapScale(Screen.width, Screen.height, Current));
         appliedFor = new Vector2Int(Screen.width, Screen.height);
         asset.renderScale = scale;
         appliedScale = scale;
         // Drawn smaller than the screen: AMD's FSR scales it up sharper than plain stretching.
         asset.upscalingFilter = scale < 0.99f ? UpscalingFilterSelection.FSR : upscaling;
-        asset.msaaSampleCount = high ? msaa : low ? 1 : Mathf.Min(msaa, 2);
+        asset.msaaSampleCount = veryHigh ? Mathf.Max(msaa, VeryHighMsaa) : high ? msaa : low ? 1 : Mathf.Min(msaa, 2);
         // Meshes smaller than this share of the screen aren't drawn (the GPU Resident Drawer's own
         // test, 28 November): a can or a bottle some 20 m down an aisle, a few pixels, of ~30,000.
         asset.smallMeshScreenPercentage = SmallMeshPercent[(int)Current];
@@ -89,9 +97,13 @@ public static class DisplaySettings
     // the owner's Mac) is 2.3 times a 1080p one, and the frame's GPU time grows with it; past
     // these the game draws fewer pixels and scales up, so High looks like a sharp 1440p and holds
     // its frame rate. 1 when the screen is smaller.
-    public static readonly float[] MaxPixels = { 1.3e6f, 1.9e6f, 2.6e6f };   // Low, Medium, High
+    // Very High has no cap: every pixel of the screen.
+    public static readonly float[] MaxPixels = { 1.3e6f, 1.9e6f, 2.6e6f, float.PositiveInfinity };   // Low, Medium, High, Very High
 
-    public static readonly float[] SmallMeshPercent = { 1.0f, 0.6f, 0.4f };   // Low, Medium, High
+    public static readonly float[] SmallMeshPercent = { 1.0f, 0.6f, 0.4f, 0.2f };   // Low, Medium, High, Very High
+
+    // Very High's MSAA samples. Apple's GPUs resolve MSAA in their tile memory, so it's cheap there.
+    public const int VeryHighMsaa = 4;
 
     public static float PixelCapScale(int width, int height, Quality quality)
     {

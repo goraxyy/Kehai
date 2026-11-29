@@ -64,6 +64,21 @@ public sealed class Kehai052LookTests
     }
 
     [Test]
+    public void VeryHigh_DrawsEveryPixel_WithHighsAntialiasing()
+    {
+        // 29 November: the Retina screen at its full size, nothing scaled up; and a 4K one too.
+        Assert.AreEqual(1f, DisplaySettings.PixelCapScale(2880, 1800, DisplaySettings.Quality.VeryHigh));
+        Assert.AreEqual(1f, DisplaySettings.PixelCapScale(3840, 2160, DisplaySettings.Quality.VeryHigh));
+        Assert.AreEqual(AntialiasingQuality.High, ScreenExtras.SmaaQualityFor(DisplaySettings.Quality.VeryHigh));
+        Assert.AreEqual(AntialiasingMode.SubpixelMorphologicalAntiAliasing, ScreenExtras.AntialiasingFor(DisplaySettings.Quality.VeryHigh));
+        Assert.Less(DisplaySettings.SmallMeshPercent[3], DisplaySettings.SmallMeshPercent[2]);
+        Assert.AreEqual("Very High", DisplaySettings.Label(DisplaySettings.Quality.VeryHigh));
+        // Saved as a number: the older three keep theirs.
+        Assert.AreEqual(2, (int)DisplaySettings.Quality.High);
+        Assert.AreEqual(3, (int)DisplaySettings.Quality.VeryHigh);
+    }
+
+    [Test]
     public void AStoreDoor_GetsTrimRoundItsLeaf_UpToItsOpening()
     {
         // A 1.84 m leaf (0.03 to 2.43 m) in a 2 m opening 2.5 m tall: a strip each side, one on top.
