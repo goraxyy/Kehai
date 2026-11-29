@@ -1,5 +1,10 @@
 # Changelog
 
+- **2026-11-28 — 0.5.2 branch, not released.** Fewer freezes.
+  - **No freeze every 5 seconds:** the floating name labels re-scanned every interactable in the store every 5 s for good, up to 64 ms a time. They now rescan three times after the load, and skip what they've already labelled.
+  - **Shelf stock casts no shadows** (it still receives them): some 30,000 small casters cost up to 12 ms of shadow work a frame.
+  - **In the editor, the quality settings stay put once Play ends** (they could be left at the chosen quality's scale).
+
 - **2026-11-28 — 0.5.2 branch, not released.** Ad banners over the aisles.
   - **Sixteen ad banners hang in the store,** each in the middle of a pathway between two facing shelf runs, across the way so you read them walking down the aisle: a coloured board with a promo line (本日特価 TODAY'S DEAL and others), a product and its price, on wires from the ceiling. They sit above the shelves and below the aisle signs, keep 2.6 m from any sign and slide along the aisle to clear the ceiling lamps over its middle. Visual only. Quick-pass art until the redesign.
   - **The mini store gets them too,** except with the roadside art, which hangs its own screens. Those screens now hang over the aisles instead of the shelf rows (moved in Codex's Blender master; a backup sits beside it), clear of the shelves and of the art's other parts.
