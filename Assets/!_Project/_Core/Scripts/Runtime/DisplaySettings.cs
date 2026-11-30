@@ -44,6 +44,9 @@ public static class DisplaySettings
 
     public static Quality Current { get; private set; } = Quality.High;
 
+    // The frame bench's what-if (29 November): the share of the quality's own scale to draw at.
+    public static float BenchScale { get; set; } = 1f;
+
     public static void SetQuality(Quality quality)
     {
         Current = quality;
@@ -81,7 +84,7 @@ public static class DisplaySettings
 
         bool low = Current == Quality.Low, veryHigh = Current == Quality.VeryHigh;
         bool high = Current == Quality.High || veryHigh;   // High's settings, unless Very High says more
-        float scale = renderScale * Mathf.Min(high ? 1f : low ? 0.7f : 0.85f, PixelCapScale(Screen.width, Screen.height, Current));
+        float scale = renderScale * BenchScale * Mathf.Min(high ? 1f : low ? 0.7f : 0.85f, PixelCapScale(Screen.width, Screen.height, Current));
         appliedFor = new Vector2Int(Screen.width, Screen.height);
         asset.renderScale = scale;
         appliedScale = scale;
