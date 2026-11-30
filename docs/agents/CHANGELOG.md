@@ -1,5 +1,10 @@
 # Changelog
 
+- **2026-11-30 — 0.5.2 branch, not released.** High scales up with a plain stretch (the owner's choice).
+  - **Measured** walking half a shift on High (M2, 2880 × 1800, 71% of the pixels), FSR, plain, plain, FSR on one build: FSR 31–32 fps (95% of frames over 20–23), plain stretch 38 (over 25). Same-frame screenshots side by side: FSR keeps edges crisper, the plain stretch is softer.
+  - **High stretches plainly now;** Medium and Low keep FSR, Very High draws every pixel and scales nothing. `-kehai-upscale fsr|linear` forces either, for measuring.
+  - **The frame bench takes a screenshot for each what-if** from the same view as "as set", so looks can be compared like for like.
+
 - **2026-11-30 — 0.5.2 branch, not released.** The frame rate is bound by pixels; two of the bench's earlier readings corrected.
   - **Corrected:** the bench's "half the pixels" never took effect until now (setting the scale didn't re-apply the quality), so "pixels cost about nothing" (29–30 November) was wrong. It takes effect now: High 30–35 → 45–46 fps standing, Medium 45 → 75. And the ambient occlusion "+5" was noise: it was already off on High, and a 6-second standing reading of the same setup varies by up to ±5 fps between runs. Only changes larger than that count.
   - **What holds across runs (M2, 2880 × 1800):** the game is bound by pixels, each one's lighting; FSR's upscale is costly (plain stretching instead: High +5 to +9 fps, Medium +26); culling small meshes harder (0.4%, 0.6%, 1.0% of the screen) changes nothing walking (28–29 fps each). Walking half a shift: High 29 fps, Medium 35.
