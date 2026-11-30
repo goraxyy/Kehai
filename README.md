@@ -155,6 +155,7 @@ docs/
 │   ├── TESTING.md                    the testing and training left, in order, by stage, with Mac and Windows times
 │   ├── SYSTEM_REQUIREMENTS.md        what a Mac or Windows PC needs to play Kehai, and to work on it
 │   └── plans/
+│       ├── full-store-art.md         Codex's roadside art on the full store (plan, waits on your approval)
 │       ├── 0.4.0-build-plan.md       Karen 0.4.0: two trained Karens, players that feel real (built; its runs wait)
 │       ├── playtest-v2.md            finish the test build: instructions, cloud uploads, a dataset for Windows
 │       ├── 0.2.0-tuning-plan.md      turning her down: the levers and the test (open questions)
@@ -166,6 +167,7 @@ docs/
     ├── CHANGELOG.md                  changes players will notice
     ├── karen/Karen.md                ★ Karen's full design, and where the code differs
     ├── results/KAREN_RESULTS.md      what testing Karen found
+    ├── art/FULL_STORE_ART.md         Codex's art on the full store: the technical plan
     ├── store/
     │   ├── STORE.md                  the building, the products, how the shelves are stocked, Karen's map
     │   ├── SCENE_MAP.md              where everything is in the Unity scene (generated)
