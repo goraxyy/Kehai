@@ -1,5 +1,12 @@
 # Changelog
 
+- **2026-11-30 — 0.5.2 branch, not released.** Codex's art on the full store, first step (the full-store art plan, M1).
+  - **Codex's 57 product models** stand in for the game's looks on every shelf and in your hands; the 23 Codex didn't model keep the game's (the owner's call).
+  - **Codex's gondola** goes onto the full store's double-sided gondolas, tall and low: 80 shelves, placed the way the mini store places it on the same models. The game's own look is hidden; colliders, slots and stock stay the game's.
+  - **The art's light** (Codex's indirect-light map and reflections over the mini store) is read through a half-size frame, since the mini store is the store at half the distance; it dims with the mains when the breakers trip.
+  - **Private builds only:** `-kehai-art roadside` moves the art into the build's scratch copy (never the main folder); no other build carries it. `-kehai-no-art` turns it off at runtime. The editor shows it whenever the art folder is there (not in the mini store sandbox, which dresses itself).
+  - **Measured** walking half a shift (M2 Mac, High, 2880 × 1800), art, none, none, art on one build: 39 and 39 fps with the art, 41 and 41 without, about 5% (the owner's budget: 10%).
+
 - **2026-11-30 — 0.5.2 branch, not released.** High scales up with a plain stretch (the owner's choice).
   - **Measured** walking half a shift on High (M2, 2880 × 1800, 71% of the pixels), FSR, plain, plain, FSR on one build: FSR 31–32 fps (95% of frames over 20–23), plain stretch 38 (over 25). Same-frame screenshots side by side: FSR keeps edges crisper, the plain stretch is softer.
   - **High stretches plainly now;** Medium and Low keep FSR, Very High draws every pixel and scales nothing. `-kehai-upscale fsr|linear` forces either, for measuring.
