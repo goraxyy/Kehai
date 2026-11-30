@@ -123,7 +123,12 @@ public static class DisplaySettings
         asset.mainLightShadowmapResolution = high ? sunShadow : Mathf.Min(sunShadow, low ? 1024 : 2048);
         foreach (var (feature, active) in occlusion)
             if (feature != null) feature.SetActive(active && AmbientOcclusionFor(Current));
+        Debug.Log($"DisplaySettings: {Label(Current)} on {asset.name}, scale {scale:0.00}, ambient occlusion {(AmbientOcclusionFor(Current) ? "on" : "off")} ({occlusion.Count} found)");
     }
+
+    // What the quality was applied to, for the frame bench's report.
+    public static string Describe() =>
+        asset == null ? "not applied yet" : $"applied to {asset.name}, ambient occlusion features found {occlusion.Count}";
 
     // The soft shading in corners and under the shelves: Very High only (about 4.5 ms on the M2).
     public static bool AmbientOcclusionFor(Quality quality) => quality == Quality.VeryHigh;

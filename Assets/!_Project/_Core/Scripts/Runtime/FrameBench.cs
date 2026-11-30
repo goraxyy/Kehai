@@ -73,6 +73,7 @@ public sealed class FrameBench : MonoBehaviour
         yield return IntoTheShift();
         var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
         report.AppendLine($"render scale {(urp != null ? urp.renderScale : 0f):0.00}  upscaling {(urp != null ? urp.upscalingFilter.ToString() : "-")}  small meshes culled under {(urp != null ? urp.smallMeshScreenPercentage : 0f):0.0}% of the screen  webcam {WebcamState()}");
+        report.AppendLine($"quality {DisplaySettings.Describe()}; in use: {(urp != null ? urp.name : "-")}, ambient occlusion {AmbientOcclusionState()}");
         Flush();
 
         // ---- the walk ----
@@ -302,6 +303,18 @@ public sealed class FrameBench : MonoBehaviour
         var changed = FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.shadows != LightShadows.None && which(l)).Select(l => (l, l.shadows)).ToList();
         foreach (var (l, _) in changed) l.shadows = to;
         return () => { foreach (var (l, was) in changed) if (l != null) l.shadows = was; };
+    }
+
+    static string AmbientOcclusionState()
+    {
+        var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+        if (urp == null) return "no pipeline";
+        var parts = new List<string>();
+        foreach (var data in urp.rendererDataList)
+            if (data != null)
+                foreach (var feature in data.rendererFeatures)
+                    if (feature is UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion) parts.Add($"{data.name}:{(feature.isActive ? "on" : "off")}");
+        return parts.Count == 0 ? "none" : string.Join(" ", parts);
     }
 
     static string WebcamState()
