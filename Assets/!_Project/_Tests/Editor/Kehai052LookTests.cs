@@ -80,6 +80,33 @@ public sealed class Kehai052LookTests
     }
 
     [Test]
+    public void AShelfUnitsOutline_IsOneBoxRoundIt()
+    {
+        // 29 November: a dozen boards and tags at about 3 ms each, so a BoundingBox outline is one box.
+        var root = new GameObject("unit");
+        var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        var tag = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        try
+        {
+            board.transform.SetParent(root.transform, false);
+            board.transform.localScale = new Vector3(2f, 0.02f, 0.5f);
+            tag.transform.SetParent(root.transform, false);
+            tag.transform.localPosition = new Vector3(0f, 1f, 0f);
+            root.transform.SetPositionAndRotation(new Vector3(10f, 0f, 5f), Quaternion.Euler(0f, 90f, 0f));
+            var outline = root.AddComponent<OutlineHighlight>();
+            outline.shape = OutlineHighlight.OutlineShape.BoundingBox;
+            Assert.IsTrue(HighlightOutlines.BoxOf(outline, out Matrix4x4 box));
+            Bounds world = HighlightOutlines.WorldBounds(box);
+            // Turned 90°: the 2 m board runs along z, the tag lifts the top to 1.5 m.
+            Assert.AreEqual(2f, world.size.z, 0.01f);
+            Assert.AreEqual(1f, world.size.x, 0.01f);
+            Assert.AreEqual(1.5f, world.max.y, 0.01f);
+            Assert.AreEqual(10f, world.center.x, 0.01f);
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
     public void TheTaskList_GrowsWithTheScreen()
     {
         // 29 November: constant pixels made it tiny on a Retina screen.

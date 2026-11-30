@@ -42,7 +42,7 @@ public sealed class FrameLog : MonoBehaviour
         writer = new StreamWriter(file, false, Encoding.UTF8) { AutoFlush = true };
         writer.WriteLine($"Kehai frame log  {BuildStamp.Line}");
         writer.WriteLine($"screen {Screen.width}x{Screen.height}  {SystemInfo.graphicsDeviceName}  {SystemInfo.systemMemorySize} MB  frame timing {(FrameTimingManager.IsFeatureEnabled() ? "on" : "off")}");
-        writer.WriteLine("time  frames  median  worst | main  render  gpu (ms) | quality scale | webcam cam-fps | shoppers lit drawn paused | memory MB  gc | where");
+        writer.WriteLine("time  frames  median  worst | main  render  gpu (ms) | quality scale | webcam cam-fps | shoppers lit drawn outline-ms paused | memory MB  gc | where");
         systemMemory = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "System Used Memory");
         gcAt = System.GC.CollectionCount(0);
     }
@@ -94,6 +94,6 @@ public sealed class FrameLog : MonoBehaviour
         long memory = systemMemory.Valid ? systemMemory.LastValue / 1048576 : -1;
         return $"{Time.realtimeSinceStartup,6:0} {frames.Count,4} {median,6:0.0} {worst,6:0.0} | {Avg(cpuMain),5} {Avg(cpuRender),6} {Avg(gpu),5} | " +
                $"{DisplaySettings.Label(DisplaySettings.Current)} {(urp != null ? urp.renderScale : 0f):0.00} | {webcam} {(blink != null ? blink.SidecarFps : 0f):0} | " +
-               $"{CustomerSpawner.InStore} {HighlightOutlines.Lit} {HighlightOutlines.Drawn} {(GamePause.Paused ? "yes" : "no")} | {memory} {gcs} | {where}";
+               $"{CustomerSpawner.InStore} {HighlightOutlines.Lit} {HighlightOutlines.Drawn} {HighlightOutlines.RecordMs:0.0}/{HighlightOutlines.DrawMs:0.0} {(GamePause.Paused ? "yes" : "no")} | {memory} {gcs} | {where}";
     }
 }
