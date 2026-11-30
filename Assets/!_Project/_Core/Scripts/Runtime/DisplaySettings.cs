@@ -51,7 +51,14 @@ public static class DisplaySettings
     public static Quality Current { get; private set; } = Quality.High;
 
     // The frame bench's what-if (29 November): the share of the quality's own scale to draw at.
-    public static float BenchScale { get; set; } = 1f;
+    // Setting it applies it: Refresh alone only re-applies when the screen or the asset's scale
+    // changed, so until 30 November the bench's "half the pixels" never took effect.
+    public static float BenchScale
+    {
+        get => benchScale;
+        set { benchScale = value; if (asset != null) Apply(); }
+    }
+    static float benchScale = 1f;
 
     // For measuring only: -kehai-small-mesh <percent> culls meshes under that share of the screen
     // whatever the quality (30 November, to find High's value walking a shift).

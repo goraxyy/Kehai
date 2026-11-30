@@ -237,8 +237,7 @@ public sealed class FrameBench : MonoBehaviour
         yield return ("half the pixels", () =>
         {
             DisplaySettings.BenchScale = 0.707f;
-            DisplaySettings.Refresh();
-            return () => { DisplaySettings.BenchScale = 1f; DisplaySettings.Refresh(); };
+            return () => DisplaySettings.BenchScale = 1f;
         });
         yield return ("no ambient occlusion", () =>
         {
