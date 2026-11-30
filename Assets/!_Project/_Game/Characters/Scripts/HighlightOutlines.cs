@@ -18,7 +18,10 @@ using UnityEngine.Rendering.Universal;
 // renderer of every lit unit was drawn into the mask twice a frame wherever it was: the owner's
 // game fell from 20 to 6 fps once a shopper took something, and stayed there. Now a renderer is
 // drawn only if its bounds are in the camera's view and within MaxDistance, and each renderer's
-// submesh count is looked up once.
+// mesh is looked up once. And it's drawn as its mesh (DrawMesh), not as the renderer
+// (DrawRenderer): drawing a renderer the GPU Resident Drawer owns took about 3 ms of the main
+// thread and 2 of the render thread apiece, measured in the built game (36 pieces: 8 fps). Only a
+// skinned mesh (a shopper, Karen) or one in a static batch is still drawn as the renderer.
 public static class HighlightOutlines
 {
     static readonly HashSet<OutlineHighlight> shown = new HashSet<OutlineHighlight>();
@@ -47,7 +50,7 @@ public static class HighlightOutlines
     static void Reset()
     {
         shown.Clear();
-        submeshCounts.Clear();
+        meshes.Clear();
         Suspended = false;
         RenderPipelineManager.beginCameraRendering -= BeforeCamera;
         RenderPipelineManager.beginCameraRendering += BeforeCamera;
@@ -68,10 +71,10 @@ public static class HighlightOutlines
     }
 
     // What the pass draws this frame: each shown outline's live renderers, by colour.
-    static readonly List<(Renderer renderer, int submeshes, Color colour)> drawList = new List<(Renderer, int, Color)>();
+    static readonly List<(Renderer renderer, Mesh mesh, int submeshes, Color colour)> drawList = new List<(Renderer, Mesh, int, Color)>();
 
     static readonly Plane[] planes = new Plane[6];
-    static readonly Dictionary<Renderer, int> submeshCounts = new Dictionary<Renderer, int>();
+    static readonly Dictionary<Renderer, (Mesh mesh, int submeshes)> meshes = new Dictionary<Renderer, (Mesh, int)>();
 
     static void Collect(Camera camera)
     {
@@ -85,8 +88,8 @@ public static class HighlightOutlines
             {
                 if (r == null || !r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy) continue;
                 if (!CanShow(r.bounds, eye, planes)) continue;
-                int submeshes = Submeshes(r);
-                if (submeshes > 0) drawList.Add((r, submeshes, outline.outlineColor));
+                var (mesh, submeshes) = MeshOf(r);
+                if (submeshes > 0) drawList.Add((r, mesh, submeshes, outline.outlineColor));
             }
     }
 
@@ -97,19 +100,21 @@ public static class HighlightOutlines
     public static bool CanShow(Bounds bounds, Vector3 eye, Plane[] frustum) => unculled ||
         (bounds.ClosestPoint(eye) - eye).sqrMagnitude <= MaxDistance * MaxDistance && GeometryUtility.TestPlanesAABB(frustum, bounds);
 
-    static int Submeshes(Renderer r)
+    // The mesh to draw for a renderer (null: draw the renderer itself) and its submesh count.
+    static (Mesh mesh, int submeshes) MeshOf(Renderer r)
     {
-        if (submeshCounts.TryGetValue(r, out int count)) return count;
-        count = r is SkinnedMeshRenderer s && s.sharedMesh != null ? s.sharedMesh.subMeshCount
-              : r.TryGetComponent(out MeshFilter f) && f.sharedMesh != null ? f.sharedMesh.subMeshCount : 0;
-        if (submeshCounts.Count > 20000) submeshCounts.Clear();   // a store reload leaves the old ones
-        submeshCounts[r] = count;
-        return count;
+        if (meshes.TryGetValue(r, out var known)) return known;
+        (Mesh, int) found = r is SkinnedMeshRenderer s ? (null, s.sharedMesh != null ? s.sharedMesh.subMeshCount : 0)
+            : r.TryGetComponent(out MeshFilter f) && f.sharedMesh != null ? (r.isPartOfStaticBatch ? null : f.sharedMesh, f.sharedMesh.subMeshCount)
+            : (null, 0);
+        if (meshes.Count > 20000) meshes.Clear();   // a store reload leaves the old ones
+        meshes[r] = found;
+        return found;
     }
 
     sealed class MaskData
     {
-        public List<(Renderer renderer, int submeshes, Color colour)> renderers;
+        public List<(Renderer renderer, Mesh mesh, int submeshes, Color colour)> renderers;
         public Material material;
     }
 
@@ -157,12 +162,24 @@ public static class HighlightOutlines
                 data.material = material;
                 builder.SetRenderFunc((MaskData d, RasterGraphContext ctx) =>
                 {
-                    foreach (var (renderer, submeshes, _) in d.renderers)
+                    foreach (var (renderer, mesh, submeshes, _) in d.renderers)
+                    {
+                        if (renderer == null) continue;
+                        Matrix4x4 at = renderer.localToWorldMatrix;
                         for (int i = 0; i < submeshes; i++)
                         {
-                            ctx.cmd.DrawRenderer(renderer, d.material, i, 0);   // what shows
-                            ctx.cmd.DrawRenderer(renderer, d.material, i, 2);   // the whole shape
+                            if (mesh != null)
+                            {
+                                ctx.cmd.DrawMesh(mesh, at, d.material, i, 0);   // what shows
+                                ctx.cmd.DrawMesh(mesh, at, d.material, i, 2);   // the whole shape
+                            }
+                            else
+                            {
+                                ctx.cmd.DrawRenderer(renderer, d.material, i, 0);
+                                ctx.cmd.DrawRenderer(renderer, d.material, i, 2);
+                            }
                         }
+                    }
                 });
             }
 
