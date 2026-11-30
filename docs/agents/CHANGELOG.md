@@ -1,10 +1,16 @@
 # Changelog
 
+- **2026-11-29 — 0.5.2 branch, not released.** Finding why play runs at 6 fps when the bench reads 90; two playtest fixes.
+  - **The frame bench clocks in now.** It measured the store before the shift, so Karen, shoppers and the clock weren't running. It now measures one spot before clocking in, every spot in the shift, then switches the webcam helper, the shoppers, Karen and the security feeds off one after another. In a shift it still reads 87–93 fps (the webcam helper live costs about 2), so standing still isn't what's slow.
+  - **A frame log while you play:** `-kehai-frame-log <file>` writes a line a second: median and worst frame, the main thread's, render thread's and GPU's time (builds now turn Unity's frame timing on), quality, the webcam, shoppers, a highlight, pause, memory, garbage collections, where you are.
+  - **Webcam blinking has a switch** in Settings (Webcam blinking: ON/OFF). Off stops the camera helper at once; on opens the consent page first.
+  - **The task list grows with the screen:** its canvas was constant pixels (20-pixel text in a 340 × 210 panel), tiny on a Retina screen. It's 1.25 times that at 1080p, about twice at 1800.
+
 - **2026-11-29 — 0.5.2 branch, not released.** A Very High quality (the owner: High still looks pixelated).
   - **Very High draws every pixel of the screen.** High stops at 2.6 million pixels (about 1440p) and scales up with FSR, so a 2880 × 1800 Retina screen is drawn at 0.71 of its size on High; on Very High it's drawn at full size.
   - **4× MSAA on top of SMAA** for clean edges on shelves and thin fixtures (Apple's GPUs resolve MSAA in tile memory, so it's cheap there), and only meshes under 0.2% of the screen are skipped (0.4% on High).
   - **High is still the default.** Settings → Display → Quality steps past High to Very High; saved choices keep their meaning.
-  - **Measured in a built game on the M2, full screen at 2880 × 1800:** Very High 93 fps median, 95% of frames under 16.4 ms, worst 30.9 ms. High 90–99 fps median over three runs (runs differ by about 10%). Twice the pixels cost little, so on this Mac the main thread, not the GPU, sets most of the frame time.
+  - **Measured in a built game on the M2, full screen at 2880 × 1800:** Very High 93 fps median, 95% of frames under 16.4 ms, worst 30.9 ms. High 90–99 fps median over three runs (runs differ by about 10%). **Not what play feels like:** the bench stood still before clocking in, with no shoppers, no webcam and no input; the owner, playing the same build, saw about 6 fps (see 29 November, the frame log).
 
 - **2026-11-28 — 0.5.2 branch, not released.** Steadier frames, nothing that changes the look.
   - **Meshes smaller than a sliver of the screen aren't drawn** (0.4% of it on High, 0.6% Medium, 1% Low): a can at the far end of an aisle, a few pixels, out of some 30,000 on the shelves. The GPU Resident Drawer's own test.
