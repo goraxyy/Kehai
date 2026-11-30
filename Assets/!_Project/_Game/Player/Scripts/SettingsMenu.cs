@@ -363,16 +363,34 @@ public sealed class SettingsMenu : MonoBehaviour
         string status = !BlinkTracker.Consented ? "Off"
             : tracker != null && tracker.WebcamLive ? (tracker.Calibrated ? "On" : "On, not calibrated")
             : "On, no signal";
+        // On or off from here (29 November: the owner couldn't find how to turn it off). Off stops
+        // the camera helper at once; on asks first, on the webcam panel's consent page.
+        bool on = BlinkTracker.Consented;
+        bool want = Switch("Webcam blinking", on);
+        var panel = tracker != null ? tracker.GetComponent<BlinkTestPanel>() : null;
+        if (want != on)
+        {
+            if (!want)
+            {
+                if (tracker != null) tracker.SetWebcamConsent(false);
+                else { PlayerPrefs.SetInt(BlinkTracker.ConsentKey, 0); PlayerPrefs.Save(); }
+            }
+            else if (panel != null && !fromMainMenu)
+            {
+                Close();
+                panel.AskConsent();
+                return;
+            }
+        }
         GUILayout.BeginHorizontal();
         GUILayout.Label("Status", text, GUILayout.Width(labelWidth));
         GUILayout.Label(status, text);
         GUILayout.EndHorizontal();
         if (fromMainMenu)
         {
-            GUILayout.Label("Press F8 in the store to set it up.", dim);
+            GUILayout.Label(on ? "Off here stops it. Press F8 in the store to set it up." : "Turn it on in the store (Esc → Settings, or F8).", dim);
             return;
         }
-        var panel = tracker != null ? tracker.GetComponent<BlinkTestPanel>() : null;
         if (panel != null && LayoutButton("OPEN WEBCAM PANEL", size * 12f))
         {
             Close();

@@ -5,6 +5,11 @@ using UnityEngine.UI;
 
 // Shift checklist in the corner of the screen. Redraws only when something actually
 // changes rather than every frame; F hides and shows it.
+//
+// Its canvas (with the crosshair) is set in the scene to constant pixels: 20-pixel text in a
+// 340 × 210 panel on any screen, so on a 2880 × 1800 Retina screen it was tiny (the owner, 29
+// November). It now grows with the screen's height: 1.25 times its scene size at 1080p, about
+// twice it at 1800.
 public class TaskListUI : MonoBehaviour
 {
     [Header("References")]
@@ -20,6 +25,11 @@ public class TaskListUI : MonoBehaviour
     public string headerWhenIdle = "OFF SHIFT";
 
     bool visible = true;
+    CanvasScaler scaler;
+    int scaledFor = -1;
+
+    // The HUD canvas's scale for a screen this tall: 1.25 at 1080, never below 1.
+    public static float HudScale(int screenHeight) => Mathf.Max(1f, screenHeight / 1080f * 1.25f);
     public bool Visible => visible;
     readonly StringBuilder builder = new StringBuilder();
     int lastWholeSecond = -1;
@@ -47,6 +57,7 @@ public class TaskListUI : MonoBehaviour
 
     void Update()
     {
+        FitToScreen();
         if (Input.GetKeyDown(toggleKey) && !GamePause.Paused)
         {
             visible = FirstShiftGuide.WantsTaskList || !visible;
@@ -64,6 +75,16 @@ public class TaskListUI : MonoBehaviour
                 Redraw();
             }
         }
+    }
+
+    void FitToScreen()
+    {
+        if (Screen.height == scaledFor) return;
+        scaledFor = Screen.height;
+        if (scaler == null) scaler = GetComponentInParent<CanvasScaler>();
+        if (scaler == null && panel != null) scaler = panel.GetComponentInParent<CanvasScaler>();
+        if (scaler == null || scaler.uiScaleMode != CanvasScaler.ScaleMode.ConstantPixelSize) return;
+        scaler.scaleFactor = HudScale(Screen.height);
     }
 
     void ApplyVisibility()

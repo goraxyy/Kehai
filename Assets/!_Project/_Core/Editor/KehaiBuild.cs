@@ -179,10 +179,14 @@ public static class KehaiBuild
         var watch = Stopwatch.StartNew();
         BuildReport report;
         string previousVersion = PlayerSettings.bundleVersion;
+        // Frame timing on (29 November): the frame log (-kehai-frame-log) reads how long the main
+        // thread, the render thread and the GPU take; Unity reports nothing without it.
+        bool previousFrameStats = PlayerSettings.enableFrameTimingStats;
         BuildingEdition = selected;
         try
         {
             if (releaseVersion != null) PlayerSettings.bundleVersion = releaseVersion;
+            PlayerSettings.enableFrameTimingStats = true;
             report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
@@ -196,6 +200,7 @@ public static class KehaiBuild
         finally
         {
             if (releaseVersion != null) PlayerSettings.bundleVersion = previousVersion;
+            PlayerSettings.enableFrameTimingStats = previousFrameStats;
             BuildingEdition = null;
         }
         BuildSummary s = report.summary;

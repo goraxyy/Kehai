@@ -22,6 +22,14 @@ namespace Kehai.Blink
 
         void Awake() => tracker = GetComponent<BlinkTracker>();
 
+        // Settings' webcam switch, turned on (29 November): the same consent page the panel's own
+        // button opens, so the camera is never touched before it's been said plainly.
+        public void AskConsent()
+        {
+            Show();
+            if (visible) askingConsent = true;
+        }
+
         public void Show()
         {
             if (visible || !Edition.ShowUI || Application.isBatchMode || GamePause.Paused || tracker == null) return;
