@@ -17,8 +17,9 @@ using UnityEngine.AI;
 // seconds beside the file, then switches things off one after another where it ends up (the
 // webcam helper, the outlines, the shoppers, Karen, the security feeds), so what each costs
 // shows as the step between two lines. Last, with those still off, it tries the graphics one at a
-// time and puts each back (half the pixels, no shadows from the room lights, no sun shadow, hard
-// shadows, no post-processing, no film grain, only the lights within 20 m), so each line against
+// time and puts each back (half the pixels, no ambient occlusion, no anti-aliasing, no bloom, no
+// FSR, no shadows from the room lights, no sun shadow, hard shadows, no post-processing, no film
+// grain, only the lights within 20 m), so each line against
 // "graphics as set" is what that one costs the GPU. Then it quits.
 //
 // Until 29 November it stood still at five spots without leaving the main menu: the game was
@@ -238,6 +239,37 @@ public sealed class FrameBench : MonoBehaviour
             DisplaySettings.BenchScale = 0.707f;
             DisplaySettings.Refresh();
             return () => { DisplaySettings.BenchScale = 1f; DisplaySettings.Refresh(); };
+        });
+        yield return ("no ambient occlusion", () =>
+        {
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            var off = new List<UnityEngine.Rendering.Universal.ScriptableRendererFeature>();
+            if (urp != null)
+                foreach (var data in urp.rendererDataList)
+                    if (data != null)
+                        foreach (var feature in data.rendererFeatures)
+                            if (feature is UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion && feature.isActive) { feature.SetActive(false); off.Add(feature); }
+            return () => { foreach (var f in off) f.SetActive(true); };
+        });
+        yield return ("no anti-aliasing", () =>
+        {
+            Kehai.Look.ScreenExtras.BenchNoAntialiasing = true;
+            return () => Kehai.Look.ScreenExtras.BenchNoAntialiasing = false;
+        });
+        yield return ("no bloom", () =>
+        {
+            var off = new List<UnityEngine.Rendering.Universal.Bloom>();
+            foreach (var volume in FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsSortMode.None))
+                if (volume.sharedProfile != null && volume.sharedProfile.TryGet(out UnityEngine.Rendering.Universal.Bloom bloom) && bloom.active) { bloom.active = false; off.Add(bloom); }
+            return () => { foreach (var b in off) b.active = true; };
+        });
+        yield return ("no FSR (plain stretch)", () =>
+        {
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (urp == null) return () => { };
+            var was = urp.upscalingFilter;
+            urp.upscalingFilter = UnityEngine.Rendering.Universal.UpscalingFilterSelection.Linear;
+            return () => urp.upscalingFilter = was;
         });
         yield return ("no room-light shadows", () => Shadows(l => l.type != LightType.Directional, LightShadows.None));
         yield return ("no sun shadow", () => Shadows(l => l.type == LightType.Directional, LightShadows.None));

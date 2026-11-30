@@ -30,7 +30,11 @@ namespace Kehai.Look
 
         // The anti-aliasing for a quality setting: SMAA at the setting's own level, FXAA on Low.
         public static AntialiasingMode AntialiasingFor(DisplaySettings.Quality quality) =>
-            quality == DisplaySettings.Quality.Low ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            BenchNoAntialiasing ? AntialiasingMode.None
+            : quality == DisplaySettings.Quality.Low ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+
+        // The frame bench's what-if: no anti-aliasing at all.
+        public static bool BenchNoAntialiasing { get; set; }
 
         public static AntialiasingQuality SmaaQualityFor(DisplaySettings.Quality quality) =>
             quality >= DisplaySettings.Quality.High ? AntialiasingQuality.High
