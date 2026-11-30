@@ -1,6 +1,6 @@
 # Codex's art on the full store: plan
 
-> **30 November 2026. A plan only: nothing is built until you approve it.** Detail for agents:
+> **30 November 2026. All seven questions answered the same day.** Detail for agents:
 > [`docs/agents/art/FULL_STORE_ART.md`](../../agents/art/FULL_STORE_ART.md).
 
 **Goal:** play the original, full-size store with Codex's roadside art, in a Windows build (and
@@ -50,16 +50,17 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 | # | Question | Options | My pick |
 |---|---|---|---|
 | Q1 | Who does the Blender work in M2 and M3? | **✅ Codex** (your answer, 30 November): Claude writes Codex's briefs | |
-| Q2 | Which outdoor parts in M3? | backstreet / parking lot / both / neither | backstreet only (the mini store had it; the parking lot is outside play) |
+| Q2 | Which outdoor parts in M3? | **✅ both**: the back alley and the car park (30 November) | |
 | Q3 | The 23 products without a Codex model? | **✅ keep the game's look** (30 November) | |
 | Q4 | How much frame rate may the art cost on the Mac's High? | **✅ at most 10%** (38 → 34 fps walking; 30 November) | |
-| Q5 | **Builds may carry Codex's art** (this reverses 28 November's "no build carries it")? | yes, private builds only / no | yes, private builds only |
-| Q6 | Where does M3's lighting bake run? | the PC (needs the Mac–PC link, [`PC_SETUP.md`](../../../tools/run/PC_SETUP.md), about 20 min of yours) / the Mac (slower, overnight) | the PC |
+| Q5 | Builds may carry Codex's art? | **✅ yes, private builds only** (30 November; reverses 28 November's "no build carries it"). Public builds and the repo never do | |
+| Q6 | Where does M3's lighting bake run? | **✅ the PC** (30 November): needs the Mac–PC link first, [`PC_SETUP.md`](../../../tools/run/PC_SETUP.md), about 20 minutes of yours | |
 | Q7 | Upload Codex's art privately to `kehai-assets`, for the PC? | **✅ done 30 November** (your go): `Kehai-codex-roadside-art.zip`, 22 MB, in release `2026-11-30` | |
 
 ## Progress
 
 - [ ] **M0 [You]** the frame test on the PC, `walk.txt` back to Claude
+- [ ] **Y-link [You]** the Mac–PC link ([`PC_SETUP.md`](../../../tools/run/PC_SETUP.md)), before M3's bake
 - [ ] **M1** products and gondolas on the full store; art-on/off frame test; Mac and Windows builds; private release
 - [ ] **M2** fridges, freezers, produce, bakery, checkout
 - [ ] **M3** the building at full size, re-baked

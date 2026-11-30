@@ -1,7 +1,10 @@
 # Codex's roadside art on the full store: technical plan
 
 The owner's page: [`docs/you/plans/full-store-art.md`](../../you/plans/full-store-art.md). Written
-30 November 2026, from main `8b08d41`. Nothing here is built until the owner approves.
+30 November 2026, from main `8b08d41`. The owner's answers (30 November): Codex does the Blender work
+(M2, M3) from Claude's briefs; the 23 keep the game's look; at most 10% frame cost; private builds may
+carry the art; the building includes the back alley and the car park; the bake runs on the PC; Codex's art
+is in `kehai-assets` release `2026-11-30` (`Kehai-codex-roadside-art.zip`).
 
 ## What exists
 
