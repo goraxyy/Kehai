@@ -20,7 +20,7 @@ public static class FixtureInventory
     const string StoreScene = "Assets/!_Project/_Core/Scenes/SampleScene.unity";
 
     // A model's name: the fixture's name without its copy number.
-    public static string Model(string name) => Regex.Replace(name, @"(_\d+|\s*\(\d+\))+$", "");
+    public static string Model(string name) => StoreRoadside.Model(name);
 
     [MenuItem("Kehai/Art/Export fixture inventory")]
     static void Menu() => Debug.Log("FixtureInventory: " + Write(Path.Combine(KehaiBuild.ProjectRoot, Doc)));

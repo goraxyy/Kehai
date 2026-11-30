@@ -94,6 +94,37 @@ public sealed class StoreRoadsideTests
         Assert.Throws<ArgumentException>(() => KehaiBuild.WantsRoadsideArt("codex", true));
     }
 
+    [Test]
+    public void AModule_StandsInItsFixturesFrame_AndLeavesTheDoorsAlone()
+    {
+        // M2: Codex models each fixture model in its own frame; moving parts keep the game's look.
+        Assert.AreEqual("Retail_Chiller", StoreRoadside.Model("Retail_Chiller_07"));
+        Assert.AreEqual("Shelf_Pillar_I_Tall", StoreRoadside.Model("Shelf_Pillar_I_Tall (3)"));
+        Assert.AreEqual("Retail_Chiller", RoadsideArtImport.ModuleModel("Module_Retail_Chiller"));
+        Assert.Throws<System.IO.InvalidDataException>(() => RoadsideArtImport.ModuleModel("Chiller"));
+        var chiller = new GameObject("Retail_Chiller_02");
+        var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        var leaf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        try
+        {
+            chiller.transform.SetPositionAndRotation(new Vector3(30f, 0f, -160f), Quaternion.Euler(0f, 180f, 0f));
+            chiller.transform.localScale = new Vector3(1f, 1.1f, 1f);
+            body.transform.SetParent(chiller.transform);
+            var hinge = new GameObject("Door");
+            hinge.transform.SetParent(chiller.transform);
+            leaf.transform.SetParent(hinge.transform);
+            var door = hinge.AddComponent<FurnitureDoor>();
+            door.assembly = hinge.transform;
+            StoreRoadside.ModulePose(chiller.transform, out Vector3 at, out Quaternion rot, out Vector3 scale);
+            Assert.AreEqual(chiller.transform.position, at);
+            Assert.That(Quaternion.Angle(rot, chiller.transform.rotation), Is.LessThan(0.01f));
+            Assert.AreEqual(1.1f, scale.y, 1e-4f);
+            Assert.IsFalse(StoreRoadside.Moves(body.transform, chiller.transform));
+            Assert.IsTrue(StoreRoadside.Moves(leaf.transform, chiller.transform));
+        }
+        finally { UnityEngine.Object.DestroyImmediate(chiller); }
+    }
+
     static void Add(GameObject art, string name, float height, int materials)
     {
         var go = new GameObject(name);
