@@ -16,7 +16,11 @@ using UnityEngine.AI;
 // for the whole walk, what was going on (shoppers, lit outlines, paused), a screenshot every 30
 // seconds beside the file, then switches things off one after another where it ends up (the
 // webcam helper, the outlines, the shoppers, Karen, the security feeds), so what each costs
-// shows as the step between two lines, and quits.
+// shows as the step between two lines. Last, with those still off, it tries the graphics one at a
+// time and puts each back (half the pixels, no ambient occlusion, no anti-aliasing, no bloom, no
+// FSR, no shadows from the room lights, no sun shadow, hard shadows, no post-processing, no film
+// grain, only the lights within 20 m), so each line against
+// "graphics as set" is what that one costs the GPU. Then it quits.
 //
 // Until 29 November it stood still at five spots without leaving the main menu: the game was
 // paused (no shoppers, no Karen, no clock), the menu covered the screen, and it moved the menu's
@@ -143,6 +147,18 @@ public sealed class FrameBench : MonoBehaviour
             yield return Measure(times);
             report.AppendLine(Line(what, times));
         }
+        report.AppendLine("-- the graphics, one at a time (each put back after)");
+        var asSet = new List<float>();
+        yield return Measure(asSet);
+        report.AppendLine(Line("graphics as set", asSet));
+        foreach (var (what, change) in WhatIfs(last))
+        {
+            System.Action putBack = change();
+            var times = new List<float>();
+            yield return Measure(times);
+            report.AppendLine(Line(what, times));
+            putBack();
+        }
         if (last != null) last.externalInput = null;
         Flush();
         Debug.Log("FrameBench:\n" + report);
@@ -213,6 +229,80 @@ public sealed class FrameBench : MonoBehaviour
         {
             foreach (var feeds in FindObjectsByType<StoreCameras>(FindObjectsSortMode.None)) feeds.enabled = false;
         });
+    }
+
+    // Each changes one thing and hands back how to undo it.
+    static IEnumerable<(string what, System.Func<System.Action> change)> WhatIfs(PlayerMotor player)
+    {
+        yield return ("half the pixels", () =>
+        {
+            DisplaySettings.BenchScale = 0.707f;
+            DisplaySettings.Refresh();
+            return () => { DisplaySettings.BenchScale = 1f; DisplaySettings.Refresh(); };
+        });
+        yield return ("no ambient occlusion", () =>
+        {
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            var off = new List<UnityEngine.Rendering.Universal.ScriptableRendererFeature>();
+            if (urp != null)
+                foreach (var data in urp.rendererDataList)
+                    if (data != null)
+                        foreach (var feature in data.rendererFeatures)
+                            if (feature is UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion && feature.isActive) { feature.SetActive(false); off.Add(feature); }
+            return () => { foreach (var f in off) f.SetActive(true); };
+        });
+        yield return ("no anti-aliasing", () =>
+        {
+            Kehai.Look.ScreenExtras.BenchNoAntialiasing = true;
+            return () => Kehai.Look.ScreenExtras.BenchNoAntialiasing = false;
+        });
+        yield return ("no bloom", () =>
+        {
+            var off = new List<UnityEngine.Rendering.Universal.Bloom>();
+            foreach (var volume in FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsSortMode.None))
+                if (volume.sharedProfile != null && volume.sharedProfile.TryGet(out UnityEngine.Rendering.Universal.Bloom bloom) && bloom.active) { bloom.active = false; off.Add(bloom); }
+            return () => { foreach (var b in off) b.active = true; };
+        });
+        yield return ("no FSR (plain stretch)", () =>
+        {
+            var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            if (urp == null) return () => { };
+            var was = urp.upscalingFilter;
+            urp.upscalingFilter = UnityEngine.Rendering.Universal.UpscalingFilterSelection.Linear;
+            return () => urp.upscalingFilter = was;
+        });
+        yield return ("no room-light shadows", () => Shadows(l => l.type != LightType.Directional, LightShadows.None));
+        yield return ("no sun shadow", () => Shadows(l => l.type == LightType.Directional, LightShadows.None));
+        yield return ("hard shadows", () => Shadows(l => l.shadows == LightShadows.Soft, LightShadows.Hard));
+        yield return ("no post-processing", () =>
+        {
+            var data = Camera.main != null ? Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>() : null;
+            if (data == null) return () => { };
+            bool was = data.renderPostProcessing;
+            data.renderPostProcessing = false;
+            return () => data.renderPostProcessing = was;
+        });
+        yield return ("no film grain", () =>
+        {
+            bool was = Kehai.Look.ScreenExtras.FilmLook;
+            Kehai.Look.ScreenExtras.FilmLook = false;
+            return () => Kehai.Look.ScreenExtras.FilmLook = was;
+        });
+        yield return ("lights within 20 m only", () =>
+        {
+            Vector3 at = player != null ? player.transform.position : Vector3.zero;
+            var off = FindObjectsByType<Light>(FindObjectsSortMode.None)
+                .Where(l => l.enabled && l.type != LightType.Directional && (l.transform.position - at).sqrMagnitude > 400f).ToList();
+            foreach (Light l in off) l.enabled = false;
+            return () => { foreach (Light l in off) if (l != null) l.enabled = true; };
+        });
+    }
+
+    static System.Action Shadows(System.Func<Light, bool> which, LightShadows to)
+    {
+        var changed = FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.shadows != LightShadows.None && which(l)).Select(l => (l, l.shadows)).ToList();
+        foreach (var (l, _) in changed) l.shadows = to;
+        return () => { foreach (var (l, was) in changed) if (l != null) l.shadows = was; };
     }
 
     static string WebcamState()

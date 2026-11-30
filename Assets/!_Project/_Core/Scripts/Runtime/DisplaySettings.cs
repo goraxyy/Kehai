@@ -22,6 +22,11 @@ using UnityEngine.Rendering.Universal;
 // looks and costs the most: the owner's Retina screen is twice High's pixels. It had 4× MSAA on
 // top of SMAA for a day: with MSAA the highlight outline can't test against the scene's depth,
 // so restock outlines showed through the walls. SMAA alone now, as on High.
+//
+// Measured walking a real shift (29–30 November, the frame bench, M2, 2880 × 1800): the ambient
+// occlusion cost about 4.5 ms, so it's Very High only, the soft shading in corners and under the
+// shelves. Pixels do cost: every pixel without it ran 26 fps, Medium's 61% 40 fps. The owner
+// chose the balanced High (30 November): its cap of about 1440p with FSR, no ambient occlusion.
 public static class DisplaySettings
 {
     public enum Quality { Low, Medium, High, VeryHigh }   // saved as the number: add only at the end
@@ -36,6 +41,7 @@ public static class DisplaySettings
     static int msaa, sunShadow;
     static UpscalingFilterSelection upscaling;
     static float smallMeshes;
+    static readonly List<(ScriptableRendererFeature feature, bool active)> occlusion = new List<(ScriptableRendererFeature, bool)>();
     static Vector2Int appliedFor;
     static float appliedScale = -1f;
     // Set while the editor leaves Play: the asset's own values are back, and must stay back (the
@@ -43,6 +49,9 @@ public static class DisplaySettings
     static bool leaving;
 
     public static Quality Current { get; private set; } = Quality.High;
+
+    // The frame bench's what-if (29 November): the share of the quality's own scale to draw at.
+    public static float BenchScale { get; set; } = 1f;
 
     public static void SetQuality(Quality quality)
     {
@@ -77,11 +86,16 @@ public static class DisplaySettings
             sunShadow = asset.mainLightShadowmapResolution;
             upscaling = asset.upscalingFilter;
             smallMeshes = asset.smallMeshScreenPercentage;
+            occlusion.Clear();
+            foreach (ScriptableRendererData data in asset.rendererDataList)
+                if (data != null)
+                    foreach (ScriptableRendererFeature feature in data.rendererFeatures)
+                        if (feature is ScreenSpaceAmbientOcclusion) occlusion.Add((feature, feature.isActive));
         }
 
         bool low = Current == Quality.Low, veryHigh = Current == Quality.VeryHigh;
         bool high = Current == Quality.High || veryHigh;   // High's settings, unless Very High says more
-        float scale = renderScale * Mathf.Min(high ? 1f : low ? 0.7f : 0.85f, PixelCapScale(Screen.width, Screen.height, Current));
+        float scale = renderScale * BenchScale * Mathf.Min(high ? 1f : low ? 0.7f : 0.85f, PixelCapScale(Screen.width, Screen.height, Current));
         appliedFor = new Vector2Int(Screen.width, Screen.height);
         asset.renderScale = scale;
         appliedScale = scale;
@@ -92,12 +106,18 @@ public static class DisplaySettings
         // test, 28 November): a can or a bottle some 20 m down an aisle, a few pixels, of ~30,000.
         asset.smallMeshScreenPercentage = SmallMeshPercent[(int)Current];
         asset.mainLightShadowmapResolution = high ? sunShadow : Mathf.Min(sunShadow, low ? 1024 : 2048);
+        foreach (var (feature, active) in occlusion)
+            if (feature != null) feature.SetActive(active && AmbientOcclusionFor(Current));
     }
+
+    // The soft shading in corners and under the shelves: Very High only (about 4.5 ms on the M2).
+    public static bool AmbientOcclusionFor(Quality quality) => quality == Quality.VeryHigh;
 
     // The most pixels each quality draws a frame (28 November). A Retina screen (2880 × 1688 on
     // the owner's Mac) is 2.3 times a 1080p one, and the frame's GPU time grows with it; past
     // these the game draws fewer pixels and scales up, so High looks like a sharp 1440p and holds
     // its frame rate. 1 when the screen is smaller.
+    // Very High has no cap: every pixel of the screen.
     // Very High has no cap: every pixel of the screen.
     public static readonly float[] MaxPixels = { 1.3e6f, 1.9e6f, 2.6e6f, float.PositiveInfinity };   // Low, Medium, High, Very High
 
@@ -132,6 +152,7 @@ public static class DisplaySettings
         asset.mainLightShadowmapResolution = sunShadow;
         asset.upscalingFilter = upscaling;
         asset.smallMeshScreenPercentage = smallMeshes;
+        foreach (var (feature, active) in occlusion) if (feature != null) feature.SetActive(active);
         asset = null;
     }
 #endif
