@@ -61,6 +61,6 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 
 - [ ] **M0 [You]** the frame test on the PC, `walk.txt` back to Claude
 - [ ] **Y-link [You]** the Mac–PC link ([`PC_SETUP.md`](../../../tools/run/PC_SETUP.md)), before M3's bake
-- [ ] **M1** products and gondolas on the full store; art-on/off frame test; Mac and Windows builds; private release
+- [x] **M1** products and gondolas on the full store (80 shelves); art costs about 5% (39 vs 41 fps walking on the Mac's High); Mac and Windows builds; private release
 - [ ] **M2** fridges, freezers, produce, bakery, checkout
 - [ ] **M3** the building at full size, re-baked

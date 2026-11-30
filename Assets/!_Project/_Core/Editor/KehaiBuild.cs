@@ -109,6 +109,10 @@ public static class KehaiBuild
         // its data to its own folder, never the real game's: on a Mac a player's data folder follows
         // the bundle id (com.tokenlimit.kehai), not the name. Only on a temporary clone.
         string verifyProduct = VerifyProduct(Arg("-kehai-product"), disposableClone);
+        // Codex's art in this build (the full-store art plan, M1; the owner, 30 November: private
+        // builds only). Only on a temporary clone: the art's prefabs are moved into a Resources
+        // folder there, never in the main folder, so no other build carries them.
+        if (WantsRoadsideArt(Arg(RoadsideArt.BuildFlag), disposableClone)) PutRoadsideArtInBuild();
         var standalone = UnityEditor.Build.NamedBuildTarget.Standalone;
         string previousId = PlayerSettings.GetApplicationIdentifier(standalone);
         BuildReport report;
@@ -366,6 +370,27 @@ public static class KehaiBuild
         if (!Regex.IsMatch(code ?? "", @"\A[0-9a-f]{7,40}(?:\+changes)?\z"))
             throw new ArgumentException("The dev channel needs a known source commit.");
         return $"{version}-dev+{code.Replace("+changes", ".changes")}";
+    }
+
+    // True for -kehai-art roadside on a temporary clone; refused anywhere else; false without it.
+    internal static bool WantsRoadsideArt(string value, bool disposableClone)
+    {
+        if (value == null) return false;
+        if (value != RoadsideArt.BuildFlagValue) throw new ArgumentException($"{RoadsideArt.BuildFlag} takes '{RoadsideArt.BuildFlagValue}', not '{value}'.");
+        if (!disposableClone) throw new ArgumentException($"{RoadsideArt.BuildFlag} is only for a build on a temporary kehai-run clone: it moves the art into Resources.");
+        return true;
+    }
+
+    static void PutRoadsideArtInBuild()
+    {
+        if (!AssetDatabase.IsValidFolder(RoadsideArt.Prefabs))
+            throw new ArgumentException($"{RoadsideArt.BuildFlag}: no art at {RoadsideArt.Prefabs} (it's private: copy it into the main folder first).");
+        string resources = RoadsideArt.Root + "/Resources";
+        if (!AssetDatabase.IsValidFolder(resources)) AssetDatabase.CreateFolder(RoadsideArt.Root, "Resources");
+        string error = AssetDatabase.MoveAsset(RoadsideArt.Prefabs, RoadsideArt.BuildResources);
+        if (!string.IsNullOrEmpty(error)) throw new ArgumentException("Couldn't put the art in the build: " + error);
+        AssetDatabase.Refresh();
+        UnityEngine.Debug.Log($"KehaiBuild: Codex's roadside art goes in this build ({RoadsideArt.BuildResources})");
     }
 
     internal static string VerifyProduct(string name, bool disposableClone)
