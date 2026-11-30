@@ -63,6 +63,8 @@ public static class DisplaySettings
     // For measuring only: -kehai-small-mesh <percent> culls meshes under that share of the screen
     // whatever the quality (30 November, to find High's value walking a shift).
     static float? smallMeshOverride;
+    // For measuring only: -kehai-upscale linear stretches a smaller frame plainly instead of with FSR.
+    static bool plainStretch;
 
     public static void SetQuality(Quality quality)
     {
@@ -81,6 +83,8 @@ public static class DisplaySettings
         int i = System.Array.IndexOf(args, "-kehai-small-mesh");
         if (i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float percent))
             smallMeshOverride = Mathf.Clamp(percent, 0f, 5f);
+        int u = System.Array.IndexOf(args, "-kehai-upscale");
+        plainStretch = u >= 0 && u + 1 < args.Length && args[u + 1] == "linear";
         Current = (Quality)Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, (int)Quality.High), 0, (int)Quality.VeryHigh);
         Apply();
 #if UNITY_EDITOR
@@ -115,7 +119,7 @@ public static class DisplaySettings
         asset.renderScale = scale;
         appliedScale = scale;
         // Drawn smaller than the screen: AMD's FSR scales it up sharper than plain stretching.
-        asset.upscalingFilter = scale < 0.99f ? UpscalingFilterSelection.FSR : upscaling;
+        asset.upscalingFilter = scale < 0.99f ? (plainStretch ? UpscalingFilterSelection.Linear : UpscalingFilterSelection.FSR) : upscaling;
         asset.msaaSampleCount = high ? msaa : low ? 1 : Mathf.Min(msaa, 2);
         // Meshes smaller than this share of the screen aren't drawn (the GPU Resident Drawer's own
         // test, 28 November): a can or a bottle some 20 m down an aisle, a few pixels, of ~30,000.
