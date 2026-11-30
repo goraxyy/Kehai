@@ -51,7 +51,18 @@ public static class DisplaySettings
     public static Quality Current { get; private set; } = Quality.High;
 
     // The frame bench's what-if (29 November): the share of the quality's own scale to draw at.
-    public static float BenchScale { get; set; } = 1f;
+    // Setting it applies it: Refresh alone only re-applies when the screen or the asset's scale
+    // changed, so until 30 November the bench's "half the pixels" never took effect.
+    public static float BenchScale
+    {
+        get => benchScale;
+        set { benchScale = value; if (asset != null) Apply(); }
+    }
+    static float benchScale = 1f;
+
+    // For measuring only: -kehai-small-mesh <percent> culls meshes under that share of the screen
+    // whatever the quality (30 November, to find High's value walking a shift).
+    static float? smallMeshOverride;
 
     public static void SetQuality(Quality quality)
     {
@@ -66,6 +77,10 @@ public static class DisplaySettings
         // Tests, bot shifts and renders keep the project's settings, so their numbers compare.
         if (Application.isBatchMode) return;
         leaving = false;
+        string[] args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, "-kehai-small-mesh");
+        if (i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float percent))
+            smallMeshOverride = Mathf.Clamp(percent, 0f, 5f);
         Current = (Quality)Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, (int)Quality.High), 0, (int)Quality.VeryHigh);
         Apply();
 #if UNITY_EDITOR
@@ -104,11 +119,16 @@ public static class DisplaySettings
         asset.msaaSampleCount = high ? msaa : low ? 1 : Mathf.Min(msaa, 2);
         // Meshes smaller than this share of the screen aren't drawn (the GPU Resident Drawer's own
         // test, 28 November): a can or a bottle some 20 m down an aisle, a few pixels, of ~30,000.
-        asset.smallMeshScreenPercentage = SmallMeshPercent[(int)Current];
+        asset.smallMeshScreenPercentage = smallMeshOverride ?? SmallMeshPercent[(int)Current];
         asset.mainLightShadowmapResolution = high ? sunShadow : Mathf.Min(sunShadow, low ? 1024 : 2048);
         foreach (var (feature, active) in occlusion)
             if (feature != null) feature.SetActive(active && AmbientOcclusionFor(Current));
+        Debug.Log($"DisplaySettings: {Label(Current)} on {asset.name}, scale {scale:0.00}, ambient occlusion {(AmbientOcclusionFor(Current) ? "on" : "off")} ({occlusion.Count} found)");
     }
+
+    // What the quality was applied to, for the frame bench's report.
+    public static string Describe() =>
+        asset == null ? "not applied yet" : $"applied to {asset.name}, ambient occlusion features found {occlusion.Count}";
 
     // The soft shading in corners and under the shelves: Very High only (about 4.5 ms on the M2).
     public static bool AmbientOcclusionFor(Quality quality) => quality == Quality.VeryHigh;

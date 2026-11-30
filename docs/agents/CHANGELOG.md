@@ -1,5 +1,10 @@
 # Changelog
 
+- **2026-11-30 — 0.5.2 branch, not released.** The frame rate is bound by pixels; two of the bench's earlier readings corrected.
+  - **Corrected:** the bench's "half the pixels" never took effect until now (setting the scale didn't re-apply the quality), so "pixels cost about nothing" (29–30 November) was wrong. It takes effect now: High 30–35 → 45–46 fps standing, Medium 45 → 75. And the ambient occlusion "+5" was noise: it was already off on High, and a 6-second standing reading of the same setup varies by up to ±5 fps between runs. Only changes larger than that count.
+  - **What holds across runs (M2, 2880 × 1800):** the game is bound by pixels, each one's lighting; FSR's upscale is costly (plain stretching instead: High +5 to +9 fps, Medium +26); culling small meshes harder (0.4%, 0.6%, 1.0% of the screen) changes nothing walking (28–29 fps each). Walking half a shift: High 29 fps, Medium 35.
+  - **A measuring switch,** `-kehai-small-mesh <percent>`, and the bench now reports what the quality was applied to and the ambient occlusion's state; the player log gets a line each time the quality is applied.
+
 - **2026-11-30 — 0.5.2 branch, not released.** What each graphics feature costs, measured walking a shift; High made the balanced setting (the owner's choice).
   - **Measured one at a time** at the end of the walking bench (M2, 2880 × 1800, High, from about 33 fps): no ambient occlusion +5 fps, no FSR (plain stretch) +5, all post-processing off +11, only the lights within 20 m +4; anti-aliasing, bloom, film grain, every shadow switch and drawing 50% instead of 71% of the pixels each about 0.
   - **Walking half a shift, by setting:** every pixel with ambient occlusion 21 fps, every pixel without it 26, the old High (71% + FSR + ambient occlusion) 28–30, Medium (61% + FSR) 40.
