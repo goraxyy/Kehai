@@ -6,6 +6,7 @@ bring the detailed docs in line. The technical choices and their reasons are in
 
 | Date | Your call | Detail |
 |---|---|---|
+| 2026-11-30 | Codex's art on the full store: Codex does the Blender work (M2, M3) from Claude's briefs; the 23 products Codex didn't model keep the game's look; the art may cost at most 10% of the Mac's High frame rate; Codex's art went privately to `kehai-assets` | [the plan](plans/full-store-art.md) |
 | 2026-11-30 | High scales its frame up with a plain stretch, not FSR: softer edges, about 20% faster (38 fps walking on the M2 against 31–32) | [CHANGELOG](../agents/CHANGELOG.md) |
 | 2026-11-30 | High is the balanced setting: about 1440p scaled up with FSR, ambient occlusion off (~33 fps walking on the M2). Very High draws every pixel with ambient occlusion | [CHANGELOG](../agents/CHANGELOG.md) |
 | 2026-11-28 | Codex's art problems are fixed by Claude, not sent back to Codex: the art's game-side code becomes the game's own; the art stays private | [CHANGELOG](../agents/CHANGELOG.md) |

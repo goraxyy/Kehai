@@ -30,8 +30,8 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 |---|---|---|---|---|
 | **M0** | The Windows test build runs on the PC: `walk.txt` from the frame test | **You** | 5 min | The PC's frame rate, before any art |
 | **M1** | **Products and gondolas** on the full store, in builds | Claude | about 4–6 hours | Codex's products on every shelf, Codex's gondolas in 9 aisles, the store's own walls |
-| **M2** | **The other fixtures**: fridges, freezers, produce, bakery, checkout | Claude or Codex (Q1) | about 1–2 days | Every shelf in Codex's style |
-| **M3** | **The building at full size**: walls, floor, ceiling, storefront, canopy, back rooms, lighting bake | Claude or Codex (Q1) | about 2–3 days | The whole store in Codex's look |
+| **M2** | **The other fixtures**: fridges, freezers, produce, bakery, checkout | Codex, from Claude's brief | about 1–2 days | Every shelf in Codex's style |
+| **M3** | **The building at full size**: walls, floor, ceiling, storefront, canopy, back rooms, lighting bake | Codex, from Claude's brief | about 2–3 days | The whole store in Codex's look |
 
 **Gates:**
 - **After M1, frame rate.** The walking frame test runs with the art on and off, on the same build: art on, off, off, on. If the art costs more than your budget (Q4), it's trimmed before M2.
@@ -49,13 +49,13 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 
 | # | Question | Options | My pick |
 |---|---|---|---|
-| Q1 | Who does the Blender work in M2 and M3? | **Claude**, scripted from copies of Codex's file / **Codex** | Claude: it's mostly placing Codex's pieces from the store's layout |
+| Q1 | Who does the Blender work in M2 and M3? | **✅ Codex** (your answer, 30 November): Claude writes Codex's briefs | |
 | Q2 | Which outdoor parts in M3? | backstreet / parking lot / both / neither | backstreet only (the mini store had it; the parking lot is outside play) |
-| Q3 | The 23 products without a Codex model? | keep the game's look / model them in Codex's style (M2) | keep the game's look for now |
-| Q4 | How much frame rate may the art cost on the Mac's High? | e.g. at most 10% (38 → 34 fps walking) | 10% |
+| Q3 | The 23 products without a Codex model? | **✅ keep the game's look** (30 November) | |
+| Q4 | How much frame rate may the art cost on the Mac's High? | **✅ at most 10%** (38 → 34 fps walking; 30 November) | |
 | Q5 | **Builds may carry Codex's art** (this reverses 28 November's "no build carries it")? | yes, private builds only / no | yes, private builds only |
 | Q6 | Where does M3's lighting bake run? | the PC (needs the Mac–PC link, [`PC_SETUP.md`](../../../tools/run/PC_SETUP.md), about 20 min of yours) / the Mac (slower, overnight) | the PC |
-| Q7 | **Upload Codex's art (48 MB) privately to `kehai-assets` now**, for the PC? It's the first upload of Codex's files (your step Y7.1) | yes / later | yes, with M1's build |
+| Q7 | Upload Codex's art privately to `kehai-assets`, for the PC? | **✅ done 30 November** (your go): `Kehai-codex-roadside-art.zip`, 22 MB, in release `2026-11-30` | |
 
 ## Progress
 
