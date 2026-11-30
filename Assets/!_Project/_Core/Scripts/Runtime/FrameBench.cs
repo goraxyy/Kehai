@@ -9,8 +9,13 @@ using UnityEngine;
 //   -kehai-frame-bench <file> [-kehai-frame-seconds 8]
 // it mutes the game, waits for the store to settle, then stands you at fixed spots in the store
 // (aisles, the sales floor, the lobby), each for a few seconds, and writes each spot's frame
-// times (median, 95th percentile, worst) and the whole run's to the file, then quits. The game
-// is what it is at the start of a shift: Karen, shoppers and the clock run as they do.
+// times (median, 95th percentile, worst) and the whole run's to the file, then quits.
+//
+// Until 29 November it measured the store before you clock in: no shift, so no Karen hunting,
+// no shoppers, no clock, and it read 90 fps where the owner, playing, saw 6. Now it measures
+// one spot before clocking in, then clocks in and measures every spot while the shift runs,
+// then switches things off one after another (the webcam helper, the shoppers, Karen, the
+// security feeds) at the slowest spot, so what each one costs shows as the step in between.
 public sealed class FrameBench : MonoBehaviour
 {
     // Where you stand and which way you look, in the store's world metres.
@@ -51,27 +56,84 @@ public sealed class FrameBench : MonoBehaviour
         yield return Wait(10f);   // the store dresses itself, shaders warm up
         var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
         if (urp != null) report.AppendLine($"render scale {urp.renderScale:0.00}  upscaling {urp.upscalingFilter}");
+        report.AppendLine($"webcam helper {(Kehai.Blink.BlinkSidecar.Running ? "running" : "not running")}  memory {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB of {SystemInfo.systemMemorySize} MB");
+        report.AppendLine("-- before clocking in");
+        var before = new List<float>();
+        yield return Measure(Spots[0].at, Spots[0].look, before);
+        report.AppendLine(Line(Spots[0].name, before));
+
+        var shift = FindAnyObjectByType<ShiftManager>();
+        if (shift != null && !shift.IsShiftActive) shift.StartShift();
+        report.AppendLine($"-- in a shift ({(shift != null && shift.IsShiftActive ? "clocked in" : "NOT clocked in")})");
+        yield return Wait(15f);   // the doors open, the first shoppers come in, Karen starts out
         var all = new List<float>();
+        string slowest = Spots[0].name; float slowestMedian = 0f; Vector3 slowAt = Spots[0].at, slowLook = Spots[0].look;
         foreach (var (name, at, look) in Spots)
         {
-            Stand(at, look);
-            yield return Wait(1.5f);   // the view changed: let culling and streaming catch up
             var times = new List<float>();
-            float until = Time.unscaledTime + seconds;
-            while (Time.unscaledTime < until)
-            {
-                yield return null;
-                Stand(at, look);   // the game may move you (a menu, a start of shift); keep the view
-                times.Add(Time.unscaledDeltaTime * 1000f);
-            }
+            yield return Measure(at, look, times);
             all.AddRange(times);
-            report.AppendLine(Line(name, times));
+            report.AppendLine(Line(name, times) + $"  shoppers {CustomerSpawner.InStore}");
+            float median = Median(times);
+            if (median > slowestMedian) { slowestMedian = median; slowest = name; slowAt = at; slowLook = look; }
         }
         report.AppendLine(Line("all", all));
+
+        // Switched off one after another, at the slowest spot: each line's change from the line
+        // above is what that one thing cost.
+        report.AppendLine($"-- switched off one after another, at {slowest}");
+        var still = new List<float>();
+        yield return Measure(slowAt, slowLook, still);
+        report.AppendLine(Line("all on", still));
+        foreach (var (what, off) in Knockouts())
+        {
+            off();
+            var times = new List<float>();
+            yield return Measure(slowAt, slowLook, times);
+            report.AppendLine(Line(what, times));
+        }
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)) ?? ".");
         File.WriteAllText(file, report.ToString());
         Debug.Log("FrameBench:\n" + report);
         Application.Quit();
+    }
+
+    IEnumerator Measure(Vector3 at, Vector3 look, List<float> times)
+    {
+        Stand(at, look);
+        yield return Wait(1.5f);   // the view changed: let culling and streaming catch up
+        float until = Time.unscaledTime + seconds;
+        while (Time.unscaledTime < until)
+        {
+            yield return null;
+            Stand(at, look);   // the game may move you (a menu, a start of shift); keep the view
+            times.Add(Time.unscaledDeltaTime * 1000f);
+        }
+    }
+
+    static IEnumerable<(string what, System.Action off)> Knockouts()
+    {
+        yield return ("- webcam helper", () => Kehai.Blink.BlinkTracker.Instance?.StopWebcam());
+        yield return ("- shoppers", () =>
+        {
+            foreach (var spawner in FindObjectsByType<CustomerSpawner>(FindObjectsSortMode.None)) spawner.enabled = false;
+            foreach (var shopper in FindObjectsByType<CustomerNPC>(FindObjectsSortMode.None)) shopper.gameObject.SetActive(false);
+        });
+        yield return ("- Karen", () =>
+        {
+            foreach (var brain in FindObjectsByType<Kehai.Karen.KarenBrain>(FindObjectsSortMode.None)) brain.gameObject.SetActive(false);
+        });
+        yield return ("- security feeds", () =>
+        {
+            foreach (var feeds in FindObjectsByType<StoreCameras>(FindObjectsSortMode.None)) feeds.enabled = false;
+        });
+    }
+
+    static float Median(List<float> ms)
+    {
+        if (ms.Count == 0) return 0f;
+        var sorted = ms.OrderBy(x => x).ToList();
+        return sorted[sorted.Count / 2];
     }
 
     static IEnumerator Wait(float s)

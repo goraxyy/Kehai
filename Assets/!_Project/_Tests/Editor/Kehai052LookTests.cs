@@ -64,6 +64,15 @@ public sealed class Kehai052LookTests
     }
 
     [Test]
+    public void TheTaskList_GrowsWithTheScreen()
+    {
+        // 29 November: constant pixels made it tiny on a Retina screen.
+        Assert.AreEqual(1.25f, TaskListUI.HudScale(1080), 1e-4f);
+        Assert.AreEqual(1800f / 1080f * 1.25f, TaskListUI.HudScale(1800), 1e-4f);
+        Assert.AreEqual(1f, TaskListUI.HudScale(600));
+    }
+
+    [Test]
     public void VeryHigh_DrawsEveryPixel_WithHighsAntialiasing()
     {
         // 29 November: the Retina screen at its full size, nothing scaled up; and a 4K one too.
