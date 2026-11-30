@@ -246,6 +246,12 @@ public sealed class MainMenu : MonoBehaviour
         }
     }
 
+    // The frame bench walks a shift as a person would, so it leaves the menu as "First shift" does.
+    public void StartFirstShiftForBench()
+    {
+        if (visible && !busy) StartCoroutine(IntoTheStore(0));
+    }
+
     // The menu fades and you're at the store's door; the shift starts when you clock in.
     IEnumerator IntoTheStore(int completedShifts)
     {

@@ -64,6 +64,22 @@ public sealed class Kehai052LookTests
     }
 
     [Test]
+    public void Outlines_AreDrawnOnlyInViewAndNear()
+    {
+        // 29 November: every lit shelf unit was drawn every frame, wherever it was (6 fps).
+        var go = new GameObject("eye");
+        try
+        {
+            var eye = go.AddComponent<Camera>();
+            Plane[] planes = GeometryUtility.CalculateFrustumPlanes(eye);
+            Assert.IsTrue(HighlightOutlines.CanShow(new Bounds(new Vector3(0f, 0f, 5f), Vector3.one), Vector3.zero, planes));
+            Assert.IsFalse(HighlightOutlines.CanShow(new Bounds(new Vector3(0f, 0f, -5f), Vector3.one), Vector3.zero, planes), "behind you");
+            Assert.IsFalse(HighlightOutlines.CanShow(new Bounds(new Vector3(0f, 0f, HighlightOutlines.MaxDistance + 5f), Vector3.one), Vector3.zero, planes), "too far");
+        }
+        finally { Object.DestroyImmediate(go); }
+    }
+
+    [Test]
     public void TheTaskList_GrowsWithTheScreen()
     {
         // 29 November: constant pixels made it tiny on a Retina screen.

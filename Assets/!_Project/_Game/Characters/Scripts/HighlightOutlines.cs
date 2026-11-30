@@ -12,6 +12,13 @@ using UnityEngine.Rendering.Universal;
 // of its own and a thing behind a wall gets no line. It follows
 // any shape exactly, costs nothing while nothing is highlighted, and needs no renderer asset
 // change: the pass is added to the player's camera from code each frame something is lit.
+//
+// Only what can show is drawn (29 November). A shelf unit that isn't full lights up to say it
+// needs restocking, so as shoppers take stock more and more units are lit for good, and every
+// renderer of every lit unit was drawn into the mask twice a frame wherever it was: the owner's
+// game fell from 20 to 6 fps once a shopper took something, and stayed there. Now a renderer is
+// drawn only if its bounds are in the camera's view and within MaxDistance, and each renderer's
+// submesh count is looked up once.
 public static class HighlightOutlines
 {
     static readonly HashSet<OutlineHighlight> shown = new HashSet<OutlineHighlight>();
@@ -21,7 +28,16 @@ public static class HighlightOutlines
     // The line's width at 1080 lines; it scales with the screen.
     public const float PixelsAt1080 = 3f;
 
+    // Farther than this, nothing is outlined: a line a few pixels long, behind a shelf or two.
+    public const float MaxDistance = 30f;
+
     public static bool Any => shown.Count > 0;
+    // How many outlines are lit (a shelf unit that needs restocking, what you look at).
+    public static int Lit => shown.Count;
+    // The frame bench switches the outlines off to see what they cost.
+    public static bool Suspended { get; set; }
+    // Renderers drawn into the mask last frame, for the frame log.
+    public static int Drawn => drawList.Count;
     public static bool IsShown(OutlineHighlight outline) => shown.Contains(outline);
 
     public static void Show(OutlineHighlight outline) { if (outline != null) shown.Add(outline); }
@@ -31,13 +47,15 @@ public static class HighlightOutlines
     static void Reset()
     {
         shown.Clear();
+        submeshCounts.Clear();
+        Suspended = false;
         RenderPipelineManager.beginCameraRendering -= BeforeCamera;
         RenderPipelineManager.beginCameraRendering += BeforeCamera;
     }
 
     static void BeforeCamera(ScriptableRenderContext context, Camera camera)
     {
-        if (shown.Count == 0 || camera.cameraType != CameraType.Game || camera != Camera.main) return;
+        if (Suspended || shown.Count == 0 || camera.cameraType != CameraType.Game || camera != Camera.main) return;
         if (!camera.TryGetComponent(out UniversalAdditionalCameraData data) || data.scriptableRenderer == null) return;
         if (material == null)
         {
@@ -52,18 +70,41 @@ public static class HighlightOutlines
     // What the pass draws this frame: each shown outline's live renderers, by colour.
     static readonly List<(Renderer renderer, int submeshes, Color colour)> drawList = new List<(Renderer, int, Color)>();
 
-    static void Collect()
+    static readonly Plane[] planes = new Plane[6];
+    static readonly Dictionary<Renderer, int> submeshCounts = new Dictionary<Renderer, int>();
+
+    static void Collect(Camera camera)
     {
         drawList.Clear();
         shown.RemoveWhere(o => o == null);
+        if (shown.Count == 0 || camera == null) return;
+        GeometryUtility.CalculateFrustumPlanes(camera, planes);
+        Vector3 eye = camera.transform.position;
         foreach (OutlineHighlight outline in shown)
             foreach (Renderer r in outline.Targets)
             {
                 if (r == null || !r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy) continue;
-                int submeshes = r is SkinnedMeshRenderer s && s.sharedMesh != null ? s.sharedMesh.subMeshCount
-                              : r.TryGetComponent(out MeshFilter f) && f.sharedMesh != null ? f.sharedMesh.subMeshCount : 0;
+                if (!CanShow(r.bounds, eye, planes)) continue;
+                int submeshes = Submeshes(r);
                 if (submeshes > 0) drawList.Add((r, submeshes, outline.outlineColor));
             }
+    }
+
+    // For measuring only: -kehai-outline-unculled draws every lit renderer, as before 29 November.
+    static readonly bool unculled = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-kehai-outline-unculled") >= 0;
+
+    // In view and near enough to be seen outlined.
+    public static bool CanShow(Bounds bounds, Vector3 eye, Plane[] frustum) => unculled ||
+        (bounds.ClosestPoint(eye) - eye).sqrMagnitude <= MaxDistance * MaxDistance && GeometryUtility.TestPlanesAABB(frustum, bounds);
+
+    static int Submeshes(Renderer r)
+    {
+        if (submeshCounts.TryGetValue(r, out int count)) return count;
+        count = r is SkinnedMeshRenderer s && s.sharedMesh != null ? s.sharedMesh.subMeshCount
+              : r.TryGetComponent(out MeshFilter f) && f.sharedMesh != null ? f.sharedMesh.subMeshCount : 0;
+        if (submeshCounts.Count > 20000) submeshCounts.Clear();   // a store reload leaves the old ones
+        submeshCounts[r] = count;
+        return count;
     }
 
     sealed class MaskData
@@ -92,10 +133,10 @@ public static class HighlightOutlines
 
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
-            Collect();
-            if (drawList.Count == 0 || material == null) return;
             var resources = frameData.Get<UniversalResourceData>();
             var cameraData = frameData.Get<UniversalCameraData>();
+            Collect(cameraData.camera);
+            if (drawList.Count == 0 || material == null) return;
             if (resources.isActiveTargetBackBuffer) return;
 
             RenderTextureDescriptor desc = cameraData.cameraTargetDescriptor;
