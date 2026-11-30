@@ -61,6 +61,9 @@ public sealed class Kehai052LookTests
         Assert.That(2880f * 1688f * s * s, Is.EqualTo(DisplaySettings.MaxPixels[2]).Within(1e3f));
         Assert.AreEqual(1f, DisplaySettings.PixelCapScale(1920, 1080, DisplaySettings.Quality.High));
         Assert.Less(DisplaySettings.PixelCapScale(1920, 1080, DisplaySettings.Quality.Low), 1f);
+        // High stretches plainly (30 November); Medium and Low keep FSR.
+        Assert.AreEqual(UpscalingFilterSelection.Linear, DisplaySettings.UpscalerFor(DisplaySettings.Quality.High));
+        Assert.AreEqual(UpscalingFilterSelection.FSR, DisplaySettings.UpscalerFor(DisplaySettings.Quality.Medium));
         // Ambient occlusion on Very High only.
         Assert.IsTrue(DisplaySettings.AmbientOcclusionFor(DisplaySettings.Quality.VeryHigh));
         Assert.IsFalse(DisplaySettings.AmbientOcclusionFor(DisplaySettings.Quality.High));

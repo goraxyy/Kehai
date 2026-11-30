@@ -26,7 +26,9 @@ using UnityEngine.Rendering.Universal;
 // Measured walking a real shift (29–30 November, the frame bench, M2, 2880 × 1800): the ambient
 // occlusion cost about 4.5 ms, so it's Very High only, the soft shading in corners and under the
 // shelves. Pixels do cost: every pixel without it ran 26 fps, Medium's 61% 40 fps. The owner
-// chose the balanced High (30 November): its cap of about 1440p with FSR, no ambient occlusion.
+// chose the balanced High (30 November): its cap of about 1440p, no ambient occlusion. And, the
+// same day, a plain stretch up to the screen instead of FSR: FSR's upscale cost about 7 ms on
+// the M2 (walking half a shift: 31–32 fps with it, 38 without), for crisper edges.
 public static class DisplaySettings
 {
     public enum Quality { Low, Medium, High, VeryHigh }   // saved as the number: add only at the end
@@ -63,6 +65,8 @@ public static class DisplaySettings
     // For measuring only: -kehai-small-mesh <percent> culls meshes under that share of the screen
     // whatever the quality (30 November, to find High's value walking a shift).
     static float? smallMeshOverride;
+    // For measuring only: -kehai-upscale fsr|linear forces the upscaler whatever the quality.
+    static UpscalingFilterSelection? upscaleOverride;
 
     public static void SetQuality(Quality quality)
     {
@@ -81,6 +85,9 @@ public static class DisplaySettings
         int i = System.Array.IndexOf(args, "-kehai-small-mesh");
         if (i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float percent))
             smallMeshOverride = Mathf.Clamp(percent, 0f, 5f);
+        int u = System.Array.IndexOf(args, "-kehai-upscale");
+        if (u >= 0 && u + 1 < args.Length)
+            upscaleOverride = args[u + 1] == "linear" ? UpscalingFilterSelection.Linear : args[u + 1] == "fsr" ? UpscalingFilterSelection.FSR : (UpscalingFilterSelection?)null;
         Current = (Quality)Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, (int)Quality.High), 0, (int)Quality.VeryHigh);
         Apply();
 #if UNITY_EDITOR
@@ -115,7 +122,7 @@ public static class DisplaySettings
         asset.renderScale = scale;
         appliedScale = scale;
         // Drawn smaller than the screen: AMD's FSR scales it up sharper than plain stretching.
-        asset.upscalingFilter = scale < 0.99f ? UpscalingFilterSelection.FSR : upscaling;
+        asset.upscalingFilter = scale < 0.99f ? upscaleOverride ?? UpscalerFor(Current) : upscaling;
         asset.msaaSampleCount = high ? msaa : low ? 1 : Mathf.Min(msaa, 2);
         // Meshes smaller than this share of the screen aren't drawn (the GPU Resident Drawer's own
         // test, 28 November): a can or a bottle some 20 m down an aisle, a few pixels, of ~30,000.
@@ -129,6 +136,11 @@ public static class DisplaySettings
     // What the quality was applied to, for the frame bench's report.
     public static string Describe() =>
         asset == null ? "not applied yet" : $"applied to {asset.name}, ambient occlusion features found {occlusion.Count}";
+
+    // How a frame drawn smaller than the screen is scaled up: plainly on High (the owner, 30
+    // November: FSR cost about 7 ms there), with AMD's FSR, sharper, on Medium and Low.
+    public static UpscalingFilterSelection UpscalerFor(Quality quality) =>
+        quality == Quality.High ? UpscalingFilterSelection.Linear : UpscalingFilterSelection.FSR;
 
     // The soft shading in corners and under the shelves: Very High only (about 4.5 ms on the M2).
     public static bool AmbientOcclusionFor(Quality quality) => quality == Quality.VeryHigh;

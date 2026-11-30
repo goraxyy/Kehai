@@ -152,12 +152,15 @@ public sealed class FrameBench : MonoBehaviour
         var asSet = new List<float>();
         yield return Measure(asSet);
         report.AppendLine(Line("graphics as set", asSet));
+        Shot("as set");
         foreach (var (what, change) in WhatIfs(last))
         {
             System.Action putBack = change();
             var times = new List<float>();
             yield return Measure(times);
             report.AppendLine(Line(what, times));
+            Shot(what);   // the same view as "as set", so the two can be laid side by side
+            yield return null;
             putBack();
         }
         if (last != null) last.externalInput = null;
