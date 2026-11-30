@@ -72,7 +72,7 @@ public sealed class FrameBench : MonoBehaviour
         yield return Wait(6f);   // the store dresses itself, shaders warm up
         yield return IntoTheShift();
         var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
-        report.AppendLine($"render scale {(urp != null ? urp.renderScale : 0f):0.00}  upscaling {(urp != null ? urp.upscalingFilter.ToString() : "-")}  webcam {WebcamState()}");
+        report.AppendLine($"render scale {(urp != null ? urp.renderScale : 0f):0.00}  upscaling {(urp != null ? urp.upscalingFilter.ToString() : "-")}  small meshes culled under {(urp != null ? urp.smallMeshScreenPercentage : 0f):0.0}% of the screen  webcam {WebcamState()}");
         Flush();
 
         // ---- the walk ----

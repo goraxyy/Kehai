@@ -53,6 +53,10 @@ public static class DisplaySettings
     // The frame bench's what-if (29 November): the share of the quality's own scale to draw at.
     public static float BenchScale { get; set; } = 1f;
 
+    // For measuring only: -kehai-small-mesh <percent> culls meshes under that share of the screen
+    // whatever the quality (30 November, to find High's value walking a shift).
+    static float? smallMeshOverride;
+
     public static void SetQuality(Quality quality)
     {
         Current = quality;
@@ -66,6 +70,10 @@ public static class DisplaySettings
         // Tests, bot shifts and renders keep the project's settings, so their numbers compare.
         if (Application.isBatchMode) return;
         leaving = false;
+        string[] args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, "-kehai-small-mesh");
+        if (i >= 0 && i + 1 < args.Length && float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float percent))
+            smallMeshOverride = Mathf.Clamp(percent, 0f, 5f);
         Current = (Quality)Mathf.Clamp(PlayerPrefs.GetInt(QualityKey, (int)Quality.High), 0, (int)Quality.VeryHigh);
         Apply();
 #if UNITY_EDITOR
@@ -104,7 +112,7 @@ public static class DisplaySettings
         asset.msaaSampleCount = high ? msaa : low ? 1 : Mathf.Min(msaa, 2);
         // Meshes smaller than this share of the screen aren't drawn (the GPU Resident Drawer's own
         // test, 28 November): a can or a bottle some 20 m down an aisle, a few pixels, of ~30,000.
-        asset.smallMeshScreenPercentage = SmallMeshPercent[(int)Current];
+        asset.smallMeshScreenPercentage = smallMeshOverride ?? SmallMeshPercent[(int)Current];
         asset.mainLightShadowmapResolution = high ? sunShadow : Mathf.Min(sunShadow, low ? 1024 : 2048);
         foreach (var (feature, active) in occlusion)
             if (feature != null) feature.SetActive(active && AmbientOcclusionFor(Current));
