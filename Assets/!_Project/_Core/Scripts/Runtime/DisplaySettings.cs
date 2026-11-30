@@ -22,6 +22,13 @@ using UnityEngine.Rendering.Universal;
 // looks and costs the most: the owner's Retina screen is twice High's pixels. It had 4× MSAA on
 // top of SMAA for a day: with MSAA the highlight outline can't test against the scene's depth,
 // so restock outlines showed through the walls. SMAA alone now, as on High.
+//
+// Measured walking a real shift (29 November, the frame bench, M2, 2880 × 1800): drawing half the
+// pixels changed nothing, the frame is bound by the store's geometry, not its pixels, while FSR's
+// upscale cost about 4 ms and the ambient occlusion about 4.5. So High draws every pixel too now
+// (nothing to scale up, no FSR) and leaves the ambient occlusion off; Very High keeps it, the
+// soft shading in corners and under the shelves. Medium and Low keep their pixel caps, for
+// weaker GPUs where pixels do cost.
 public static class DisplaySettings
 {
     public enum Quality { Low, Medium, High, VeryHigh }   // saved as the number: add only at the end
@@ -36,6 +43,7 @@ public static class DisplaySettings
     static int msaa, sunShadow;
     static UpscalingFilterSelection upscaling;
     static float smallMeshes;
+    static readonly List<(ScriptableRendererFeature feature, bool active)> occlusion = new List<(ScriptableRendererFeature, bool)>();
     static Vector2Int appliedFor;
     static float appliedScale = -1f;
     // Set while the editor leaves Play: the asset's own values are back, and must stay back (the
@@ -80,6 +88,11 @@ public static class DisplaySettings
             sunShadow = asset.mainLightShadowmapResolution;
             upscaling = asset.upscalingFilter;
             smallMeshes = asset.smallMeshScreenPercentage;
+            occlusion.Clear();
+            foreach (ScriptableRendererData data in asset.rendererDataList)
+                if (data != null)
+                    foreach (ScriptableRendererFeature feature in data.rendererFeatures)
+                        if (feature is ScreenSpaceAmbientOcclusion) occlusion.Add((feature, feature.isActive));
         }
 
         bool low = Current == Quality.Low, veryHigh = Current == Quality.VeryHigh;
@@ -95,14 +108,21 @@ public static class DisplaySettings
         // test, 28 November): a can or a bottle some 20 m down an aisle, a few pixels, of ~30,000.
         asset.smallMeshScreenPercentage = SmallMeshPercent[(int)Current];
         asset.mainLightShadowmapResolution = high ? sunShadow : Mathf.Min(sunShadow, low ? 1024 : 2048);
+        foreach (var (feature, active) in occlusion)
+            if (feature != null) feature.SetActive(active && AmbientOcclusionFor(Current));
     }
+
+    // The soft shading in corners and under the shelves: Very High only (about 4.5 ms on the M2).
+    public static bool AmbientOcclusionFor(Quality quality) => quality == Quality.VeryHigh;
 
     // The most pixels each quality draws a frame (28 November). A Retina screen (2880 × 1688 on
     // the owner's Mac) is 2.3 times a 1080p one, and the frame's GPU time grows with it; past
     // these the game draws fewer pixels and scales up, so High looks like a sharp 1440p and holds
     // its frame rate. 1 when the screen is smaller.
     // Very High has no cap: every pixel of the screen.
-    public static readonly float[] MaxPixels = { 1.3e6f, 1.9e6f, 2.6e6f, float.PositiveInfinity };   // Low, Medium, High, Very High
+    // High and Very High have no cap since 29 November: every pixel of the screen (it cost nothing
+    // measurable on the M2, and the upscale cost 4 ms).
+    public static readonly float[] MaxPixels = { 1.3e6f, 1.9e6f, float.PositiveInfinity, float.PositiveInfinity };   // Low, Medium, High, Very High
 
     public static readonly float[] SmallMeshPercent = { 1.0f, 0.6f, 0.4f, 0.2f };   // Low, Medium, High, Very High
 
@@ -135,6 +155,7 @@ public static class DisplaySettings
         asset.mainLightShadowmapResolution = sunShadow;
         asset.upscalingFilter = upscaling;
         asset.smallMeshScreenPercentage = smallMeshes;
+        foreach (var (feature, active) in occlusion) if (feature != null) feature.SetActive(active);
         asset = null;
     }
 #endif

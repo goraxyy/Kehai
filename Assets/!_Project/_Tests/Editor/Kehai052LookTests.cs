@@ -56,11 +56,15 @@ public sealed class Kehai052LookTests
     [Test]
     public void ARetinaScreen_IsDrawnSmallerAndScaledUp_ASmallOneIsnt()
     {
-        // 2880 x 1688 on High: drawn at about 1440p's pixel count.
-        float s = DisplaySettings.PixelCapScale(2880, 1688, DisplaySettings.Quality.High);
-        Assert.That(2880f * 1688f * s * s, Is.EqualTo(DisplaySettings.MaxPixels[2]).Within(1e3f));
+        // 2880 x 1688 on Medium: drawn at its cap's pixel count. High draws every pixel (29 November).
+        float s = DisplaySettings.PixelCapScale(2880, 1688, DisplaySettings.Quality.Medium);
+        Assert.That(2880f * 1688f * s * s, Is.EqualTo(DisplaySettings.MaxPixels[1]).Within(1e3f));
+        Assert.AreEqual(1f, DisplaySettings.PixelCapScale(2880, 1800, DisplaySettings.Quality.High));
         Assert.AreEqual(1f, DisplaySettings.PixelCapScale(1920, 1080, DisplaySettings.Quality.High));
         Assert.Less(DisplaySettings.PixelCapScale(1920, 1080, DisplaySettings.Quality.Low), 1f);
+        // Ambient occlusion on Very High only.
+        Assert.IsTrue(DisplaySettings.AmbientOcclusionFor(DisplaySettings.Quality.VeryHigh));
+        Assert.IsFalse(DisplaySettings.AmbientOcclusionFor(DisplaySettings.Quality.High));
     }
 
     [Test]
