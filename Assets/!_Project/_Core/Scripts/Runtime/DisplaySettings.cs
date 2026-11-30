@@ -23,12 +23,10 @@ using UnityEngine.Rendering.Universal;
 // top of SMAA for a day: with MSAA the highlight outline can't test against the scene's depth,
 // so restock outlines showed through the walls. SMAA alone now, as on High.
 //
-// Measured walking a real shift (29 November, the frame bench, M2, 2880 × 1800): drawing half the
-// pixels changed nothing, the frame is bound by the store's geometry, not its pixels, while FSR's
-// upscale cost about 4 ms and the ambient occlusion about 4.5. So High draws every pixel too now
-// (nothing to scale up, no FSR) and leaves the ambient occlusion off; Very High keeps it, the
-// soft shading in corners and under the shelves. Medium and Low keep their pixel caps, for
-// weaker GPUs where pixels do cost.
+// Measured walking a real shift (29–30 November, the frame bench, M2, 2880 × 1800): the ambient
+// occlusion cost about 4.5 ms, so it's Very High only, the soft shading in corners and under the
+// shelves. Pixels do cost: every pixel without it ran 26 fps, Medium's 61% 40 fps. The owner
+// chose the balanced High (30 November): its cap of about 1440p with FSR, no ambient occlusion.
 public static class DisplaySettings
 {
     public enum Quality { Low, Medium, High, VeryHigh }   // saved as the number: add only at the end
@@ -120,9 +118,8 @@ public static class DisplaySettings
     // these the game draws fewer pixels and scales up, so High looks like a sharp 1440p and holds
     // its frame rate. 1 when the screen is smaller.
     // Very High has no cap: every pixel of the screen.
-    // High and Very High have no cap since 29 November: every pixel of the screen (it cost nothing
-    // measurable on the M2, and the upscale cost 4 ms).
-    public static readonly float[] MaxPixels = { 1.3e6f, 1.9e6f, float.PositiveInfinity, float.PositiveInfinity };   // Low, Medium, High, Very High
+    // Very High has no cap: every pixel of the screen.
+    public static readonly float[] MaxPixels = { 1.3e6f, 1.9e6f, 2.6e6f, float.PositiveInfinity };   // Low, Medium, High, Very High
 
     public static readonly float[] SmallMeshPercent = { 1.0f, 0.6f, 0.4f, 0.2f };   // Low, Medium, High, Very High
 
