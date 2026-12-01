@@ -100,7 +100,7 @@ public static class RoadsideArtImport
         if (data.version != 1) throw new InvalidDataException("Unsupported exchange version");
         Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(GameShader);
         if (!shader || ShaderUtil.ShaderHasError(shader)) throw new InvalidOperationException("The game's RoadsideArt.shader is missing or broken: " + GameShader);
-        foreach (string folder in new[] { Root + "/Textures", Root + "/Meshes", Root + "/Materials", Prefabs + "/Products" })
+        foreach (string folder in new[] { Root + "/Textures", Root + "/Meshes", Root + "/Materials", Prefabs + "/Products", Prefabs + "/Modules" })
             Directory.CreateDirectory(folder);
         var names = new HashSet<string>(data.materials.SelectMany(d => new[] { d.tex, d.finish }))
             { "Illumination.png", "ReflectionRoad.png", "ReflectionShop.png" };
@@ -132,6 +132,14 @@ public static class RoadsideArtImport
                     try { PrefabUtility.SaveAsPrefabAsset(go, Prefabs + "/Products/" + d.sku + ".prefab"); }
                     finally { UnityEngine.Object.DestroyImmediate(go); }
                 }
+                else if (d.role == "Module")
+                {
+                    // A fixture model's look for the full store (M2): modelled in the fixture's own
+                    // frame, so it's saved at the origin and the game stands it on every fixture of
+                    // that model (StoreRoadside). Not in Art.prefab: the mini store never shows it.
+                    try { PrefabUtility.SaveAsPrefabAsset(go, Prefabs + "/Modules/" + ModuleModel(d.name) + ".prefab"); }
+                    finally { UnityEngine.Object.DestroyImmediate(go); }
+                }
                 else
                 {
                     go.transform.SetParent(art.transform, false);
@@ -143,6 +151,13 @@ public static class RoadsideArtImport
             AssetDatabase.SaveAssets();
         }
         finally { UnityEngine.Object.DestroyImmediate(art); }
+    }
+
+    // Module_Retail_Chiller → Retail_Chiller.
+    public static string ModuleModel(string name)
+    {
+        if (!name.StartsWith("Module_") || name.Length <= 7) throw new InvalidDataException($"A Module mesh is named Module_<model>, not {name}");
+        return name.Substring(7);
     }
 
     static void ConfigureTexture(string name)

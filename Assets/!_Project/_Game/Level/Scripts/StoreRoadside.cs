@@ -6,7 +6,9 @@ using UnityEngine;
 // Codex's roadside art on the full store (the full-store art plan, M1, 30 November): Codex's 57
 // product models stand in for the game's looks on every shelf and in your hands, and Codex's
 // gondola goes onto each of the store's double-sided gondolas (tall and low) in place of the
-// game's own look. Everything that plays stays the game's: the slots, the items, the colliders,
+// game's own look. Any other fixture model Codex has made a module for (M2: Prefabs/Modules/<model>,
+// modelled in the fixture's own frame) goes onto every fixture of that model; moving parts (a
+// chiller's doors) keep the game's look. Everything that plays stays the game's: the slots, the items, the colliders,
 // the doors, the lamps, her map, the saves. As in the mini store (MiniStoreRoadside), the art only
 // changes how things look.
 //
@@ -39,6 +41,7 @@ public sealed class StoreRoadside : MonoBehaviour
 
     public static StoreRoadside Instance { get; private set; }
     public int Dressed { get; private set; }
+    public int Modules { get; private set; }
     public int Skipped { get; private set; }
     static Texture2D power;
 
@@ -91,9 +94,10 @@ public sealed class StoreRoadside : MonoBehaviour
     {
         yield return null;   // after the store has placed and woken its fixtures
         Dress();
+        DressModules();
         Lighting();
         PowerSystem.PowerChanged += Mains;
-        Debug.Log($"StoreRoadside: Codex's gondola on {Dressed} shelves ({Skipped} skipped); Codex's products on the shelves");
+        Debug.Log($"StoreRoadside: Codex's gondola on {Dressed} shelves ({Skipped} skipped), Codex's modules on {Modules} fixtures; Codex's products on the shelves");
     }
 
     void OnDestroy()
@@ -140,6 +144,57 @@ public sealed class StoreRoadside : MonoBehaviour
             }
         }
     }
+
+    // ---- the other fixtures (M2) ----
+
+    void DressModules()
+    {
+        var byModel = FindObjectsByType<ShelfUnit>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID)
+            .GroupBy(u => Model(u.name)).Where(g => !Gondolas.Any(x => x.model == g.Key));
+        foreach (var group in byModel)
+        {
+            GameObject module = RoadsideArt.Load("Modules/" + group.Key);
+            var filter = module != null ? module.GetComponent<MeshFilter>() : null;
+            var look = module != null ? module.GetComponent<MeshRenderer>() : null;
+            if (filter == null || filter.sharedMesh == null || look == null) continue;
+            foreach (ShelfUnit unit in group)
+            {
+                Transform fixture = unit.transform;
+                var piece = new GameObject("Codex " + group.Key + " on " + fixture.name);
+                piece.transform.SetParent(transform, false);
+                ModulePose(fixture, out Vector3 at, out Quaternion rot, out Vector3 scale);
+                piece.transform.SetPositionAndRotation(at, rot);
+                piece.transform.localScale = scale;
+                piece.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
+                var r = piece.AddComponent<MeshRenderer>();
+                r.sharedMaterials = look.sharedMaterials;
+                foreach (Renderer own in fixture.GetComponentsInChildren<Renderer>(true))
+                    if (own != r && !Moves(own.transform, fixture)) own.forceRenderingOff = true;
+                Modules++;
+            }
+        }
+    }
+
+    // A module is modelled in its fixture's frame: it stands exactly where the fixture does.
+    public static void ModulePose(Transform fixture, out Vector3 at, out Quaternion rot, out Vector3 scale)
+    {
+        at = fixture.position;
+        rot = fixture.rotation;
+        scale = fixture.lossyScale;
+    }
+
+    // A part that moves (a chiller's door, a hinged leaf) keeps the game's look: the module is the body.
+    public static bool Moves(Transform part, Transform fixture)
+    {
+        for (Transform t = part; t != null && t != fixture.parent; t = t.parent)
+            if (t.GetComponent<FurnitureDoor>() != null || t.GetComponent<HingeDoor>() != null) return true;
+        foreach (FurnitureDoor door in fixture.GetComponentsInChildren<FurnitureDoor>(true))
+            if (door.assembly != null && part.IsChildOf(door.assembly)) return true;
+        return false;
+    }
+
+    // A fixture's model: its name without its copy number (Retail_Chiller_07 → Retail_Chiller).
+    public static string Model(string name) => System.Text.RegularExpressions.Regex.Replace(name, @"(_\d+|\s*\(\d+\))+$", "");
 
     // One of the store's gondolas of this model, not a part inside one.
     public static bool IsFixture(Transform t, string model) =>

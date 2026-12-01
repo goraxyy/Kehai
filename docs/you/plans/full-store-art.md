@@ -15,7 +15,7 @@ full size). Checked in Codex's Blender files on 30 November:
 |---|---|---|
 | **57 product models** (of 80) | one model per product id | ✅ **as they are**: they replace the game's look anywhere |
 | **Gondola shelves** (23 in the mini store) | **4 variants** of one 4 m × 1.08 m gondola: short (1.26 m) and tall (2.01 m), each with or without an overhead sign | ✅ **by type**, in code: one variant per matching shelf |
-| **Fridges, freezers, produce crates, bakery, checkout** | in Codex's source file as parts (7 fridges and the checkout are game-ready) | 🟡 **export each type once** from a copy of the source file, then by type |
+| **The other shelving**: end and corner pieces, chillers, freezers, wall shelves, till shelves (15 models, 138 fixtures, [listed](../../agents/art/FIXTURES.md)) | in Codex's source file as parts | 🟡 **one module per model**, from a copy of Codex's file ([brief](../../agents/art/M2_BRIEF.md)) |
 | **Building**: walls, floor, ceiling, storefront, canopy, rooms | baked in 52 chunks of the mini store's half-size shape, with its own lighting bake | ❌ **rebuilt at full size** in Blender from Codex's pieces, and re-baked |
 
 The full store has **215 shelf bays** in 13 aisles: most are gondolas (soft drinks, snacks, tins,
@@ -62,5 +62,5 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 - [ ] **M0 [You]** the frame test on the PC, `walk.txt` back to Claude
 - [ ] **Y-link [You]** the Mac–PC link ([`PC_SETUP.md`](../../../tools/run/PC_SETUP.md)), before M3's bake
 - [x] **M1** products and gondolas on the full store (80 shelves); art costs about 5% (39 vs 41 fps walking on the Mac's High); Mac and Windows builds; private release
-- [ ] **M2** fridges, freezers, produce, bakery, checkout
+- [ ] **M2** the other 15 fixture models (138 fixtures: end pieces, chillers, freezers, wall shelves, till shelves): **[Codex's brief](../../agents/art/M2_BRIEF.md)** ready to hand over; the game side already knows Codex's modules
 - [ ] **M3** the building at full size, re-baked
