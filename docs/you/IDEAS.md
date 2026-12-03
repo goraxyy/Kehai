@@ -322,7 +322,7 @@ players, the held-out cautious one included.
 ## 8. A style vector for each player
 
 From the 2026-11-11 talk about a deeper ML layer. Not built, and not in the
-[0.4.0 plan](../plans/0.4.0-build-plan.md): you asked for it to wait here.
+[0.4.0 plan](plans/0.4.0-build-plan.md): you asked for it to wait here.
 
 > **Embedding.** *What:* a short list of numbers that sums something up.
 > *In Kehai:* about 8 numbers that describe how you play.
@@ -368,7 +368,7 @@ players do next: finish the shift, start another, or quit.
 
 **Today.** One curve for everyone. The Director holds your panic near a target that rises through
 the shift, by rule (a PI controller), and Basic is paid for staying near that target
-([0.4.0 plan §5.4](../plans/0.4.0-build-plan.md#54-what-each-is-paid-for)). Nobody has checked
+([0.4.0 plan §5.4](plans/0.4.0-build-plan.md#54-what-each-is-paid-for)). Nobody has checked
 that this curve is the one people enjoy.
 
 **Why.** "Fear near the target" is a stand-in for "a good night". The target itself is a guess.

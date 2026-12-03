@@ -1,7 +1,7 @@
 # Sandboxes
 
 Part of the [Kehai 0.5.2 plan](../0.5.2-plan.md), focus items 1, 2 and 4 (21 November). The tasks
-are the plan's [Phase 11](../0.5.2-plan.md#phase-11-sandboxes-c-with-you--opus-55-for-karens-sandbox-mode-sonnet-55-for-the-kit--this-mac).
+are the plan's [Phase 11](../0.5.2-plan.md#phase-11-the-mini-store-sandbox-c-with-you--opus-55--this-mac).
 The questions (Q numbers) are in the plan's [open questions](../0.5.2-plan.md#11-open-questions).
 
 1. [What you asked for](#1-what-you-asked-for)
