@@ -54,7 +54,7 @@ copies that fit in memory still require a real build check (C7.3).
 | C. Three branches | one git branch per edition | each is clean | they drift; every fix is merged three times; art isn't in git anyway |
 | D. Three projects | a folder each | fully separate | the disk (§1), and the same drift |
 
-**Version numbers:** one line of versions for all three, as the [release plan](../../RELEASE_PLAN.md#versions)
+**Version numbers:** one line of versions for all three, as the [release plan](../../../you/RELEASE_PLAN.md#versions)
 says, with the edition as a label: `0.5.0-training`, `0.5.0-testing`, `0.5.0`. Each build
 already records its commit.
 

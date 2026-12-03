@@ -9,7 +9,7 @@ and the [0.5.0 plan](https://github.com/goraxyy/Kehai/pull/82).
 
 **14 November: merge 0.5.0 now, continue testing later.** The owner approved the source merge
 using the correctness evidence already recorded. Remaining checks, setup and long runs stay
-open in the [build status](plans/0.5.0/implementation-status.md); heavy work waits for Windows access.
+open in the [build status](../agents/archive/0.5.0/implementation-status.md); heavy work waits for Windows access.
 
 ## Recorded pass after the 0.5.2 merge
 
@@ -148,7 +148,7 @@ These aren't the testing phase. They're how each PR shows it didn't break anythi
 
 **Answered: A+ adaptive ML bots; no outside language-model player or judge.** The bots gain
 within-shift recurrent memory and a fair record of Karen across shifts. Their fear reflexes
-remain scripted. The [benchmark](plans/0.5.0/benchmark.md) fixes metrics and schedules before
+remain scripted. The [benchmark](../agents/archive/0.5.0/benchmark.md) fixes metrics and schedules before
 runs; reports show paired standard errors and unavailable human references explicitly.
 
 All careers now have four shifts. Gameplay has no Karen during shift 1; Testing may show her

@@ -89,5 +89,5 @@ each shift's first minutes lost.
 The kinds of place (§2) carry what she learned in shifts 1–2 into shifts 3 and 4, which is why
 they matter so much in a 4-shift game. Shifts 1–2 are today's store; 3 and 4 are Labyrinth and Brick bond respectively (latest Q36 answer). Training careers do the same, with the pair drawn at random (C4.11).
 
-For a hard mode or the endless-maze idea ([IDEAS.md §2](../../IDEAS.md#2-the-endless-maze)),
+For a hard mode or the endless-maze idea ([IDEAS.md §2](../../../you/IDEAS.md#2-the-endless-maze)),
 "every shift" is a fair setting to offer later.

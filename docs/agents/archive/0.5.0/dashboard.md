@@ -39,7 +39,7 @@ No accounts exist yet; marketing collectors wait for credentials. No dashboard i
 
 | Number | Source | Today |
 |---|---|---|
-| Milestones and their exit tests | the tick boxes in [`RELEASE_PLAN.md`](../../RELEASE_PLAN.md) | yes |
+| Milestones and their exit tests | the tick boxes in [`RELEASE_PLAN.md`](../../../you/RELEASE_PLAN.md) | yes |
 | Plot | a plot page in `docs/you/`, once one exists | no |
 | Assets: models made, still placeholder | Milestone 7's tick boxes; the releases of the private `kehai-assets` repo | partly |
 | Scripts | lines and files of C# per area, counted from git | yes |
@@ -69,7 +69,7 @@ No accounts exist yet; marketing collectors wait for credentials. No dashboard i
 
 | Number | Source | Today |
 |---|---|---|
-| Recent videos, and what's planned | the marketing pipeline's own records (drafts, approvals, the Showrunner's plan in the [marketing agents plan](../marketing-agents.md)) | partly |
+| Recent videos, and what's planned | the marketing pipeline's own records (drafts, approvals, the Showrunner's plan in the [marketing agents plan](../../../you/plans/marketing-agents.md)) | partly |
 | Views, likes, subscribers | the YouTube Data API's statistics for the channel and each video [2]; Buffer for the other channels | no: the weekly report says these join "when the YouTube key and Buffer are set up" |
 | Wishlists | Steamworks' wishlist reports, once the Steam page is live [3]. **Not confirmed from Valve's own docs:** an API for wishlist data, reported by third parties | no Steam page yet |
 

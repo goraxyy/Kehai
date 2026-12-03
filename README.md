@@ -168,8 +168,6 @@ docs/
 │   └── plans/
 │       ├── full-store-art.md         Codex's roadside art on the full store (approved; M1 built, M2 next)
 │       ├── 0.5.2-plan.md, 0.5.2/     Kehai 0.5.2, being built, and its pages (mini store, placement, scenes, testing…)
-│       ├── 0.5.1-plan.md             Kehai 0.5.1, fourteen playtest fixes (merged)
-│       ├── 0.5.0-plan.md, 0.5.0/     Kehai 0.5.0 (merged) and its pages, with the build status
 │       ├── 0.4.0-build-plan.md       Karen 0.4.0: two trained Karens, players that feel real (built; its runs wait)
 │       ├── playtest-v2.md            finish the test build: instructions, cloud uploads, a dataset for Windows
 │       ├── 0.2.0-tuning-plan.md      turning her down: the levers and the test (open questions)
@@ -200,6 +198,8 @@ docs/
     ├── marketing/MARKETING.md        the pitch, the videos, the automation
     ├── research/whiteboard-2026-11-05.md   how Alien: Isolation and Hello Neighbor hunt you; Kehai's three pillars
     └── archive/                      finished and replaced plans
+        ├── 0.5.1-plan.md             Kehai 0.5.1, fourteen playtest fixes (merged)
+        ├── 0.5.0-plan.md, 0.5.0/     Kehai 0.5.0 (merged) and its pages, with the build status
         ├── 0.3.0-build-plan.md       Karen 0.3.0, the tricks rebuilt (merged)
         ├── 0.2.0-build-plan.md       Karen 0.2.0, task by task (merged)
         ├── 0.2.0-design-notes.md     why 0.2.0 is built that way

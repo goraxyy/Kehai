@@ -23,7 +23,7 @@ own page: [versions](versions.md).
 - **One store scene,** `SampleScene.unity`: 22.6 MB of text (Unity's "Force Text" setting is on,
   so scenes and prefabs are readable, mergeable text). The parked endless maze is a second scene.
   The main folder also holds a crash-recovery scene in `Assets/_Recovery`.
-- **Three editions from one project** (0.5.0, [versions](../0.5.0/versions.md)). All three build
+- **Three editions from one project** (0.5.0, [versions](../../../agents/archive/0.5.0/versions.md)). All three build
   from the same scene list, which lives in the project settings, not in git. The Training
   edition is stripped **only when a player is built** (`EditionBuildProcessor`: no UI, no audio,
   no materials, cameras off). In the editor, every test, ablation and training run loads the
@@ -225,7 +225,7 @@ the same day, with no conflict, because it's a different layer.
 |---|---|---|---|
 | Code | — | git, as today | — |
 | Project files: art, scenes, `Packages/`, `ProjectSettings/` | 88.6 MB zipped, 4,413 files (the 11 November release) | **option A of §5:** `kehai-pull` on the PC | a script that makes the zip and the release (no hand-made zips, but no history) |
-| Game data: the Ledger, shift records, datasets, results | 508 MB zipped (11 November); sizes now in [storage](../0.5.0/storage.md) | **copied directly** over the private network of [testing §6](testing.md#6-running-on-the-windows-pc-from-this-mac) (`rsync` or `scp` over SSH); a scripted zip until the link exists | in LFS (uses the free download allowance fast) |
+| Game data: the Ledger, shift records, datasets, results | 508 MB zipped (11 November); sizes now in [storage](../../../agents/archive/0.5.0/storage.md) | **copied directly** over the private network of [testing §6](testing.md#6-running-on-the-windows-pc-from-this-mac) (`rsync` or `scp` over SSH); a scripted zip until the link exists | in LFS (uses the free download allowance fast) |
 | Training results back to the Mac | — | the same direct copy, and the run register's `import` (exists) | — |
 
 **Your answer (Q18, 21 November): my suggestion:** a direct copy once the link exists, and a zip
@@ -235,7 +235,7 @@ made by a script until then (C7.7). The link to the PC is still Q8, and the PC i
 
 ## 8. Disk and cost
 
-The project's measured sizes and the budgets for later are on the [storage page](../0.5.0/storage.md);
+The project's measured sizes and the budgets for later are on the [storage page](../../../agents/archive/0.5.0/storage.md);
 the free disk on 17 November is on the [testing page](testing.md#11-how-this-was-measured).
 
 | Option | Money (checked 17 November 2026) | Disk on this Mac | Limits |

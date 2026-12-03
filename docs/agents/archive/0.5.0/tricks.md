@@ -66,7 +66,7 @@ Each builds on something 0.4.0 or 0.4.1 added.
 | | |
 |---|---|
 | **What she does** | switches one room's lights off, not the whole circuit |
-| **Builds on** | the lights already stay in their own room for rendering (`RoomLighting.cs`); [IDEAS.md §6.2](../../IDEAS.md#62-room-by-room-lights) |
+| **Builds on** | the lights already stay in their own room for rendering (`RoomLighting.cs`); [IDEAS.md §6.2](../../../you/IDEAS.md#62-room-by-room-lights) |
 | **Your chore** | a light switch by that room's door: one press |
 | **Tell** | the lights flicker twice first |
 | **Kind** | a building trick; leaves a chore, so not after closing |
