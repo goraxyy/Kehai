@@ -228,7 +228,6 @@ The short rules are in [`RULES.md`](RULES.md). The longer how-to:
   | `-kehai-edition <training\|testing\|gameplay>` | `EditionRules.cs` | an editor run plays as that edition |
   | `-kehai-layout <name>` | `StoreLayoutRuntime.cs` | force one of the maze layouts |
   | `-kehai-navmesh-report <file>` | `StoreLayoutRuntime.cs` | what each NavMesh rebake read |
-  | `-kehai-timing` | `ShiftTiming.cs` | where a batch shift's wall time goes |
   | `-kehai-build-out <path>`, `-kehai-build-dev`, `-kehai-product <name>` | `KehaiBuild.cs` | where a build goes, a development build, a verify clone's product name |
   | `-kehai-inventory-out <file>` | `FixtureInventory.cs` | where [`FIXTURES.md`](art/FIXTURES.md) is written |
 
