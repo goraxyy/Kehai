@@ -180,7 +180,7 @@ redesigned inside the [0.4.0 plan](../you/plans/0.4.0-build-plan.md).
 - Karen can stand on a stuck player without catching them.
 - The Director nudges her belief toward the player's true region after 45 s without a sighting (`KarenDirector.MaybeBias`). Published out-of-view belief numbers include this hint.
 - On 0.2.0, Cut rarely fires: never on a 25 m dash, sometimes on a 45–60 m run (Karen.md §16.4), and never in the ablation's 144 shifts.
-- On 0.2.0, `main` runs 2 to 4.6 times slower per simulated second than the branch in batch mode, for a reason not yet found; its log repeats a particle-system warning tens of thousands of times. Allow for it when timing a run against `main`.
+- On 0.2.0, `main` runs 2 to 4.6 times slower per simulated second than the branch in batch mode, for a reason not yet found; its log repeats a particle-system warning tens of thousands of times. Allow for it when timing a run against `main`. A later 2× slowdown, 0.5.0's room test in her light sense, was found and fixed on 26 November (PR #107, [results](results/KAREN_RESULTS.md#karen-052-the-batch-slowdown-found-and-fixed-26-november)).
 
 ### 12 November owner answers
 

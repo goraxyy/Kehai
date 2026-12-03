@@ -1,5 +1,9 @@
 # Playtest v2 build plan: finish the test build
 
+> **Status, 3 December 2026:** the code is built (0.5.2 C13.1, PRs #112–#117, 27 November) and
+> checked against a local stand-in for the cloud; the ticks below say what's done. Deploying waits
+> on Y0.1. The note that follows is the plan as written on 12 November.
+>
 > **Updated 12 November 2026. Planning PR only; implementation is not started by this PR.**
 > The original pipeline is built ([current behavior](../../agents/game/PLAYTEST.md)); its live
 > connection is not configured on this Mac. V2 has a merged homepage draft, but no live signup,
