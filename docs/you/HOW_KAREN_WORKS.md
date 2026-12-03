@@ -159,8 +159,8 @@ the bots that play against her, and two versions of her brain.
 |---|---|---|
 | 0.2.0 | her eyes, the Hunt, guesses at your route, two new tricks | merged |
 | 0.3.0 | the tricks rebuilt; no new chore after closing; she finishes what she starts | merged |
-| 0.4.0 | two trained Karens: Vital (paid for catching you) and Basic (paid for pacing your fear) | being built |
-| 0.4.1 | eyes judged eye to eye, twice as far and as quick; six cameras and two tricks; closing on the PA | in a pull request |
+| 0.4.0 | two trained Karens: Vital (paid for catching you) and Basic (paid for pacing your fear) | merged as code; not trained yet |
+| 0.4.1 | eyes judged eye to eye, twice as far and as quick; six cameras and two tricks; closing on the PA | merged |
 
 ## How she's tested
 
