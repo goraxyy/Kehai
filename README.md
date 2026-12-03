@@ -125,23 +125,33 @@ Assets/!_Project/
 │   ├── Blink/        blink sources, tracker, calibration
 │   ├── Eval/         headless environment, simulated players, ablation runner, trick check
 │   ├── Level/        shelves, planogram, doors, power, bins, spills, the store's cameras and wall boxes
+│   ├── Look/         the screen's look: film grain, vignette, the FPS counter, the look lab
 │   ├── Map/          the store map Karen uses, and the floor plan people look at
 │   ├── Replay/       recording shifts and the 3D replay
 │   ├── Playtest/     playtest builds: session log, consent, questions, upload
+│   ├── Sandbox/      the mini store sandbox, the check rooms, Codex's art hooks
 │   ├── Characters/   customers
 │   ├── Items/        products and tools
 │   └── Player/       movement, hands, eyelids, menus, the HUD
 └── _Tests/Editor/    EditMode tests
 
 tools/
+├── assets/           public and private project files: which repo a file belongs in
 ├── belief/           where you go when she can't see you: recordings and fits (0.4.0)
+├── benchmark/        the frozen Karen benchmark
 ├── blink/            webcam helpers (Apple Vision, MediaPipe) and model training
+├── build/            compile checks without a Unity project
 ├── eval/             Python clients for the AI test environment; ablation analysis
+├── git/              the guard that keeps art out of this repo, and its hooks
+├── layouts/          the maze layouts' shelf topology, checked without Unity
 ├── marketing/        the video automation (Python, Remotion)
 ├── learn/            Karen 0.4.0's learning: records, fits, the model pack, the scorecard
-├── playtest/         the playtest upload service (Cloudflare)
+├── playtest/         the playtest upload service (Cloudflare), the dataset download, START HERE
+├── reports/          private run reports
 ├── rl/               training Karen's brains and the bots (ML-Agents)
+├── run/              kehai-run: tests, builds, releases and runs on a safe clone; the PC set-up
 ├── scene/            the scene map generator
+├── status/           a private local status summary
 ├── tricks/           records the trick videos shown in the Esc menu
 └── website/          the home page draft
 
@@ -149,19 +159,22 @@ docs/
 ├── you/                              short pages for the owner
 │   ├── NOW.md                        start here: what's being built, what waits on the owner, what's next
 │   ├── HOW_KAREN_WORKS.md            Karen in plain words, with pictures
+│   ├── HOW_KAREN_LEARNS_040.md       four pages for the How Karen Learns guide (0.4.0)
 │   ├── DECISIONS.md                  the owner's calls, one dated line each
 │   ├── IDEAS.md                      blink, the endless maze, the AI test environment, ablation, memory ideas
 │   ├── RELEASE_PLAN.md               everything left until release, in order
 │   ├── TESTING.md                    the testing and training left, in order, by stage, with Mac and Windows times
 │   ├── SYSTEM_REQUIREMENTS.md        what a Mac or Windows PC needs to play Kehai, and to work on it
 │   └── plans/
-│       ├── full-store-art.md         Codex's roadside art on the full store (plan, waits on your approval)
+│       ├── full-store-art.md         Codex's roadside art on the full store (approved; M1 built, M2 next)
+│       ├── 0.5.2-plan.md, 0.5.2/     Kehai 0.5.2, being built, and its pages (mini store, placement, scenes, testing…)
 │       ├── 0.4.0-build-plan.md       Karen 0.4.0: two trained Karens, players that feel real (built; its runs wait)
 │       ├── playtest-v2.md            finish the test build: instructions, cloud uploads, a dataset for Windows
 │       ├── 0.2.0-tuning-plan.md      turning her down: the levers and the test (open questions)
 │       └── marketing-agents.md       hands-off video publishing
 └── agents/                           long and exact, for coding agents
     ├── RULES.md                      the working rules, in one place (CLAUDE.md and AGENTS.md point here)
+    ├── notes-template.md             the shape of a step's note
     ├── HANDOVER.md                   where everything is on the Mac; how to test, build and verify
     ├── DECISIONS.md                  the big technical choices and why
     ├── CHANGELOG.md                  changes players will notice
@@ -175,13 +188,18 @@ docs/
     │   ├── SCENE_MAP.md              where everything is in the Unity scene (generated)
     │   ├── STORE_MAP.md              Karen's map of the store: regions, links, chokepoints (generated)
     │   ├── LEVEL_DESIGN.md           plans for the parking lot, the outside, the lobby and the staff rooms
-    │   └── INTERIOR_MODELS.md        the staff room, office and model library as built
+    │   ├── INTERIOR_MODELS.md        the staff room, office and model library as built
+    │   └── layouts/0.5.0/            the six maze layouts
     ├── game/
     │   ├── CONTROLS.md               every key (the same list is in the game: Esc, then Keys)
-    │   └── PLAYTEST.md               how playtests run
+    │   ├── PLAYTEST.md               how playtests run
+    │   └── SANDBOX.md                the mini store sandbox and the check rooms
+    ├── integration/                  0.5.0's and 0.5.1's technical notes
     ├── marketing/MARKETING.md        the pitch, the videos, the automation
     ├── research/whiteboard-2026-11-05.md   how Alien: Isolation and Hello Neighbor hunt you; Kehai's three pillars
     └── archive/                      finished and replaced plans
+        ├── 0.5.1-plan.md             Kehai 0.5.1, fourteen playtest fixes (merged)
+        ├── 0.5.0-plan.md, 0.5.0/     Kehai 0.5.0 (merged) and its pages, with the build status
         ├── 0.3.0-build-plan.md       Karen 0.3.0, the tricks rebuilt (merged)
         ├── 0.2.0-build-plan.md       Karen 0.2.0, task by task (merged)
         ├── 0.2.0-design-notes.md     why 0.2.0 is built that way

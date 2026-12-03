@@ -89,7 +89,7 @@ tools/run/kehai-run unity --graphics -- -executeMethod MiniStoreCheck.Run -mini-
 
 > Out of the menu since 24 November (the mini store replaced it); the checks below still open it in code.
 
-**Open it:** in the Unity editor, **Kehai → Sandbox → Sight**. Unity offers to save your open
+**Open it:** in code only, `SandboxMenu.OpenSight()` (it was **Kehai → Sandbox → Sight**). Unity offers to save your open
 scene, opens an empty one and enters Play. Leave Play to stop; open the store scene again as usual.
 
 **What's there:** a 16 × 12 m room with one door in the south wall. Inside: a stock fridge against
@@ -152,7 +152,7 @@ The furniture is plain boxes at real sizes.
 
 > Out of the menu since 24 November (the mini store replaced it); the checks below still open it in code.
 
-**Open it:** **Kehai → Sandbox → Pursuit**, the same way.
+**Open it:** `SandboxMenu.OpenPursuit()`, the same way (it was **Kehai → Sandbox → Pursuit**).
 
 **What's there:** a 24 × 16 m room with two long rows of tall shelves, a gap through the middle of
 the north row, aisles all round, a stock fridge on the east wall and a stock rack on the north
@@ -229,7 +229,7 @@ been rendered and verified. The pursuit suite has replays and still needs its cl
 
 > Out of the menu since 24 November (the mini store replaced it); the checks below still open it in code.
 
-**Kehai → Sandbox → Tricks** (C11.8) opens the real store in Play, muted, on a private shift
+`TricksSandboxMenu.Open()` (C11.8; it was **Kehai → Sandbox → Tricks**, and the mini store opens its private shift through it) opens the real store in Play, muted, on a private shift
 four: its own career numbers and a fresh temporary Ledger each time, so your save is never read
 or written. A row of stalls stands on the sandbox island (out of the front door, north across the parking lot to the road, then west), near its south edge: one plate per
 live trick (the same list the trick check uses, `TrickCheck.Tricks`).
@@ -257,8 +257,8 @@ tools/run/kehai-run unity -- -noaudio -executeMethod EvalBatch.Play -kehai-trick
 
 > Out of the menu since 24 November (the mini store replaced it); the checks below still open it in code.
 
-Open **Kehai → Sandbox → Interactions**, or walk to the room north of the sight area in
-**Kehai → Sandbox → Island**. Its panel switches the camera feed, asks the nearby shopper,
+Open it with `SandboxMenu.OpenInteractions()`, or walk to the room north of the sight area on
+the island (`SandboxIslandMenu.Open()`; both were **Kehai → Sandbox** items). Its panel switches the camera feed, asks the nearby shopper,
 and clears the readings. Pick up the torch with E. Switch it on and aim out through the open
 fridge door while hidden to see whether the light reaches a surface Karen can see.
 

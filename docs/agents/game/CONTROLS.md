@@ -115,9 +115,9 @@ timeline. Open it with **R** after a shift, or in the editor with Kehai → Repl
 ## Settings (Esc)
 
 - **Sound**: **all sounds** at once, then effects, Karen (the sounds of her tricks), music (the radio) and announcements (the PA). A sample plays when you let go of a slider.
-- **Display**: resolution, full screen, and quality (Low, Medium, High). High is the game as designed; Medium and Low draw fewer pixels, with less anti-aliasing and shorter shadows.
+- **Display**: resolution, full screen, quality (Low, Medium, High, Very High), **Film grain and vignette** and **Show FPS**. High, the default, draws up to about 1440p and stretches it to the screen, without ambient occlusion; Very High draws every pixel, with ambient occlusion; Medium and Low draw fewer pixels and scale up with FSR (the owner's calls of 30 November, [CHANGELOG](../CHANGELOG.md)).
 - **Mouse**: sensitivity.
-- **Webcam blinking** opens the same panel as F8. The shift pauses while the panel is open.
+- **Webcam blinking**: a switch. Off stops the camera helper at once; on opens the same panel as F8 at its consent page. The shift pauses while the panel is open.
 - Along the bottom: **Resume**, **Restart shift** (the store resets and the same shift begins again; Karen still remembers earlier shifts), **Main menu** and **Quit**. Restart and Main menu ask first.
 
 The game pauses while the menu is open, and your choices are remembered.
@@ -125,7 +125,21 @@ The game pauses while the menu is open, and your choices are remembered.
 ## Developer only
 
 In the Unity editor and development builds, **V on the F1 map** toggles Karen's footsteps and floor cone (F3 until the squashed keys, 0.5.2 C11.16).
+**G on the F1 map** opens the list that forces one of her tricks (and frees the mouse for its buttons).
 **L on the F1 map** cuts the store's power.
 It starts off each Play session. It is absent from release builds and is not a player setting.
 The cone is blue on her rounds, orange while investigating and red while hunting or seeing you.
 Player replays omit her footsteps and floor cone.
+
+### In a sandbox
+
+The editor's sandboxes only (`Controls.Developer`), never the game:
+
+| Key | What it does |
+|---|---|
+| F5 | Start her, or freeze her where she is |
+| F6 | Restart: back to her spot, frozen |
+| P | Mini store: start her, or freeze her (F5 without the Fn key) |
+| F4 | Hide the sandbox's indicators, or show them again |
+| [ ] | Tricks sandbox: choose a trick |
+| Return | Tricks sandbox: fire the chosen trick |

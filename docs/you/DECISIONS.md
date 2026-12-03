@@ -6,6 +6,7 @@ bring the detailed docs in line. The technical choices and their reasons are in
 
 | Date | Your call | Detail |
 |---|---|---|
+| 2026-12-03 | The 0.5.0 and 0.5.1 plans are finished: they move to the archive, 0.5.0's open checks with them | [0.5.0](../agents/archive/0.5.0-plan.md), [0.5.1](../agents/archive/0.5.1-plan.md) |
 | 2026-11-30 | Private test builds may carry Codex's art (reverses 28 November); public builds and the repo never do. The full-size building includes the back alley and the car park; its lighting bake runs on the PC | [the plan](plans/full-store-art.md) |
 | 2026-11-30 | Codex's art on the full store: Codex does the Blender work (M2, M3) from Claude's briefs; the 23 products Codex didn't model keep the game's look; the art may cost at most 10% of the Mac's High frame rate; Codex's art went privately to `kehai-assets` | [the plan](plans/full-store-art.md) |
 | 2026-11-30 | High scales its frame up with a plain stretch, not FSR: softer edges, about 20% faster (38 fps walking on the M2 against 31–32) | [CHANGELOG](../agents/CHANGELOG.md) |
@@ -21,7 +22,7 @@ bring the detailed docs in line. The technical choices and their reasons are in
 | 2026-11-26 | Q27: build playtest v2's code now against a stand-in; the first draft builds are Testing for Mac and Windows | [0.5.2 plan Q27](plans/0.5.2-plan.md#q27-the-test-pipeline-and-the-draft-builds) |
 | 2026-11-26 | Q8: reach the PC through Tailscale and SSH; it may stay on overnight. Q19: the PC is ready next week | [testing](plans/0.5.2/testing.md) |
 | 2026-11-26 | Q5: the old 480 MB belief dataset goes (moved to the Trash) | [0.4.0 plan Q5](plans/0.4.0-build-plan.md#42-questions-only-you-can-answer) |
-| 2026-11-26 | The coffee machine stays on the staff room's kitchen counter | [0.5.1 plan](plans/0.5.1-plan.md) |
+| 2026-11-26 | The coffee machine stays on the staff room's kitchen counter | [0.5.1 plan](../agents/archive/0.5.1-plan.md) |
 | 2026-11-26 | Go for the real smoke training of C5.2 (a crashed training resumes from its checkpoint) | [0.5.2 plan C5.2](plans/0.5.2-plan.md#phase-5-runs-that-survive-interruption-c--opus-55-for-c51-and-c54-sonnet-55-for-c52c53--the-mac-to-build-checks-on-the-pc) |
 | 2026-11-25 | Q26: build all three new interactions: the locker check, the decoy throw, the swinging door | [interactions](plans/0.5.2/interactions.md) |
 | 2026-11-25 | Karen does her tricks at the thing: she walks to it, faces it for 3 s (every trick), then it happens; Blackout and Fog at the power box, Camera break at the cameras' box, Flash sale, the understudy and Phantom chime at the PA, Block door at the door; if she sees you within about 4 m in those 3 s she gives it up and comes for you; a sound and a visible action show she's at it. Planned, not built | [tricks at things](plans/0.5.2/tricks-at-things.md) |
@@ -40,20 +41,20 @@ bring the detailed docs in line. The technical choices and their reasons are in
 | 2026-11-21 | The Karens' names: Hotaru (an easy mode, later), Satori (the game's, `basic`), Oni (the catcher, `vital`); code ids unchanged | [0.5.2 plan](plans/0.5.2-plan.md), Q21 |
 | 2026-11-21 | 0.5.2: start now, one PR; test everything once after it merges, recording every test shift. Hunt the batch slowdown first; usage-limit rules into RULES.md; game data by direct copy; Git LFS in private repos with locks; four scenes as a base and layers (Testing, Training, a shared Workshop, dev layers); camera, customer and torch interactions, with what she saw counting for more | [0.5.2 plan](plans/0.5.2-plan.md), Q1–Q20 |
 | 2026-11-17 | 0.5.1 ships visible hiding; 0.5.2 extends it | [0.5.2 plan](plans/0.5.2-plan.md), Q12 |
-| 2026-11-16 | Finish all fourteen 0.5.1 items now, in one PR from branch `0.5.1` built on the saved 15 November work; Opus for Karen, doors and burnout, Sonnet for the smaller items; no training or long runs | [0.5.1 plan](plans/0.5.1-plan.md) |
-| 2026-11-15 | Start 0.5.1 with Astra and extra sight supervision: low shelves do not conceal, hiding interiors and 80% under-stock-shelf coverage do; witnessed hiding allows approach and a catch within 3 m. Place fixtures logically and label clock/puncher and other interactables | [0.5.1 plan](plans/0.5.1-plan.md) |
-| 2026-11-15 | Create a 0.5.1 branch and planning PR for fourteen playtest fixes; no building yet. Karen approaches witnessed hiding and catches if reachable; manual doors open both ways and E reverses a closing door | [0.5.1 plan](plans/0.5.1-plan.md) |
-| 2026-11-14 | Merge 0.5.0 now with the completed correctness checks; defer further playtesting, platform builds, visual review, remaining setup and long training until later. Keep unverified acceptance tasks open | [build status](plans/0.5.0/implementation-status.md) |
-| 2026-11-14 | 0.5.0 uses adaptive trained bots with within-shift memory and across-shift sensed history; no language-model players or judges | [0.5.0](plans/0.5.0/agents.md) |
-| 2026-11-14 | Escape learning combines consented central refits on Windows with local counts settled at shift end; no local neural training or player warning | [0.5.0](plans/0.5.0/build-decisions.md) |
-| 2026-11-14 | Keep Racetrack, Labyrinth, Fishbone, Rings, Split and Brick bond; train on the first, second, third and sixth; reserve Rings/Split | [0.5.0](plans/0.5.0/maze-and-karen.md) |
-| 2026-11-14 | Four successful shifts; Gameplay Karen absent on shift 1, Testing present; today’s map at 1–2, Labyrinth at 3, Brick bond at 4 | [0.5.0](plans/0.5.0/build-decisions.md) |
-| 2026-11-14 | Flash sale raises only the shopper cap to 4; end it with a 20-second staff-room microphone hold; add screen loop, room lights, freezer alarm and complaint | [0.5.0](plans/0.5.0/tricks.md) |
-| 2026-11-14 | First-shift guidance is text, outlines and prompts only; tired/wry lines, first shift only | [0.5.0](plans/0.5.0/first-shift-lines.md) |
-| 2026-11-14 | One gameplay project produces Training, Testing and Gameplay; the realistic Look Lab is a separate private external project with simple products | [0.5.0](plans/0.5.0/versions.md) |
-| 2026-11-14 | Progress lives on an owner-only private summary; no mandatory Projects board; unavailable accounts remain unavailable | [0.5.0](plans/0.5.0/dashboard.md) |
-| 2026-11-14 | Authorise the complete 0.5.0 implementation in one PR, using suitable models and parallel workers; long training remains after 0.5.0 | [build decisions](plans/0.5.0/build-decisions.md) |
-| 2026-11-14 | Approve the implemented 0.5.0 scope and benchmark design; update/open Unity on `0.5.0` and proceed with correctness checks. Long training still waits | [benchmark](plans/0.5.0/benchmark.md) |
+| 2026-11-16 | Finish all fourteen 0.5.1 items now, in one PR from branch `0.5.1` built on the saved 15 November work; Opus for Karen, doors and burnout, Sonnet for the smaller items; no training or long runs | [0.5.1 plan](../agents/archive/0.5.1-plan.md) |
+| 2026-11-15 | Start 0.5.1 with Astra and extra sight supervision: low shelves do not conceal, hiding interiors and 80% under-stock-shelf coverage do; witnessed hiding allows approach and a catch within 3 m. Place fixtures logically and label clock/puncher and other interactables | [0.5.1 plan](../agents/archive/0.5.1-plan.md) |
+| 2026-11-15 | Create a 0.5.1 branch and planning PR for fourteen playtest fixes; no building yet. Karen approaches witnessed hiding and catches if reachable; manual doors open both ways and E reverses a closing door | [0.5.1 plan](../agents/archive/0.5.1-plan.md) |
+| 2026-11-14 | Merge 0.5.0 now with the completed correctness checks; defer further playtesting, platform builds, visual review, remaining setup and long training until later. Keep unverified acceptance tasks open | [build status](../agents/archive/0.5.0/implementation-status.md) |
+| 2026-11-14 | 0.5.0 uses adaptive trained bots with within-shift memory and across-shift sensed history; no language-model players or judges | [0.5.0](../agents/archive/0.5.0/agents.md) |
+| 2026-11-14 | Escape learning combines consented central refits on Windows with local counts settled at shift end; no local neural training or player warning | [0.5.0](../agents/archive/0.5.0/build-decisions.md) |
+| 2026-11-14 | Keep Racetrack, Labyrinth, Fishbone, Rings, Split and Brick bond; train on the first, second, third and sixth; reserve Rings/Split | [0.5.0](../agents/archive/0.5.0/maze-and-karen.md) |
+| 2026-11-14 | Four successful shifts; Gameplay Karen absent on shift 1, Testing present; today’s map at 1–2, Labyrinth at 3, Brick bond at 4 | [0.5.0](../agents/archive/0.5.0/build-decisions.md) |
+| 2026-11-14 | Flash sale raises only the shopper cap to 4; end it with a 20-second staff-room microphone hold; add screen loop, room lights, freezer alarm and complaint | [0.5.0](../agents/archive/0.5.0/tricks.md) |
+| 2026-11-14 | First-shift guidance is text, outlines and prompts only; tired/wry lines, first shift only | [0.5.0](../agents/archive/0.5.0/first-shift-lines.md) |
+| 2026-11-14 | One gameplay project produces Training, Testing and Gameplay; the realistic Look Lab is a separate private external project with simple products | [0.5.0](../agents/archive/0.5.0/versions.md) |
+| 2026-11-14 | Progress lives on an owner-only private summary; no mandatory Projects board; unavailable accounts remain unavailable | [0.5.0](../agents/archive/0.5.0/dashboard.md) |
+| 2026-11-14 | Authorise the complete 0.5.0 implementation in one PR, using suitable models and parallel workers; long training remains after 0.5.0 | [build decisions](../agents/archive/0.5.0/build-decisions.md) |
+| 2026-11-14 | Approve the implemented 0.5.0 scope and benchmark design; update/open Unity on `0.5.0` and proceed with correctness checks. Long training still waits | [benchmark](../agents/archive/0.5.0/benchmark.md) |
 | 2026-11-14 | Reconcile 0.4.1 with `main` now that 0.4.0 is merged, push it and open its PR; then build 0.5.0 | this list; the 0.4.1 pull request |
 | 2026-11-14 | Build first, test later: 0.4.1, then 0.5.0, then the vertical slice and the test build; every test and training run comes after, once ([TESTING.md](TESTING.md)) | [NOW.md](NOW.md#next-in-order) |
 | 2026-11-14 | Confirmed: no yes needed for each published model (the 12 November call), now in 0.4.0's plan too | [0.4.0 plan, D15](plans/0.4.0-build-plan.md#41-defaults-i-picked-change-any) |

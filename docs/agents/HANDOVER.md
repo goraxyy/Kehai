@@ -180,7 +180,7 @@ redesigned inside the [0.4.0 plan](../you/plans/0.4.0-build-plan.md).
 - Karen can stand on a stuck player without catching them.
 - The Director nudges her belief toward the player's true region after 45 s without a sighting (`KarenDirector.MaybeBias`). Published out-of-view belief numbers include this hint.
 - On 0.2.0, Cut rarely fires: never on a 25 m dash, sometimes on a 45–60 m run (Karen.md §16.4), and never in the ablation's 144 shifts.
-- On 0.2.0, `main` runs 2 to 4.6 times slower per simulated second than the branch in batch mode, for a reason not yet found; its log repeats a particle-system warning tens of thousands of times. Allow for it when timing a run against `main`.
+- On 0.2.0, `main` runs 2 to 4.6 times slower per simulated second than the branch in batch mode, for a reason not yet found; its log repeats a particle-system warning tens of thousands of times. Allow for it when timing a run against `main`. A later 2× slowdown, 0.5.0's room test in her light sense, was found and fixed on 26 November (PR #107, [results](results/KAREN_RESULTS.md#karen-052-the-batch-slowdown-found-and-fixed-26-november)).
 
 ### 12 November owner answers
 
@@ -215,6 +215,22 @@ The short rules are in [`RULES.md`](RULES.md). The longer how-to:
   - `Kehai → Training Scene → Generate` writes `Assets/KehaiGeneratedTraining/Training.unity` from the store, and `Check` flags a stale copy or anything that isn't grey and silent. A run plays it with `-executeMethod EvalBatch.PlayTraining` (through `kehai-run unity`), which generates and checks it in the clone first.
   - `Kehai → Dev Layer → Open Mine` (or the sound designer's or the artist's) opens `Assets/KehaiDevLayers/Dev_<who>.unity` over the open scene. Both folders are gitignored, and a build with a dev layer in its list stops.
   - Her map must come out the same on both scenes. Compare the `-belief-trace` exports. `-kehai-navmesh-report <file>` lists what each rebake read. [Results](results/KAREN_RESULTS.md#the-training-scene-c81c83-27-november)
+- **Command-line switches outside Karen's** (hers are in [Karen.md §18.1](karen/Karen.md#181-the-switches)). Each is inert without its flag.
+
+  | Flag | Where | What it does |
+  |---|---|---|
+  | `-kehai-frame-bench <file>` [`-kehai-bench-minutes 2.5`] | `FrameBench.cs` | built game: muted, clocks in, walks half a shift, writes frame times and screenshots, then the cost of each feature and graphics setting, and quits |
+  | `-kehai-frame-log <file>` | `FrameLog.cs` | a line a second while you play: frame, main thread, render thread and GPU times, quality, what's on |
+  | `-kehai-upscale fsr\|linear`, `-kehai-small-mesh <percent>` | `DisplaySettings.cs` | measuring only: force the upscaler, or the small-mesh culling share |
+  | `-kehai-outline-unculled` | `HighlightOutlines.cs` | measuring only: the old restock outline, drawn everywhere |
+  | `-kehai-art roadside` | `KehaiBuild.cs`, `RoadsideArt.cs` | a private build carries Codex's art (on a `kehai-run` clone only) |
+  | `-kehai-no-art` | `StoreRoadside.cs` | the full store without Codex's art at runtime |
+  | `-kehai-edition <training\|testing\|gameplay>` | `EditionRules.cs` | an editor run plays as that edition |
+  | `-kehai-layout <name>` | `StoreLayoutRuntime.cs` | force one of the maze layouts |
+  | `-kehai-navmesh-report <file>` | `StoreLayoutRuntime.cs` | what each NavMesh rebake read |
+  | `-kehai-build-out <path>`, `-kehai-build-dev`, `-kehai-product <name>` | `KehaiBuild.cs` | where a build goes, a development build, a verify clone's product name |
+  | `-kehai-inventory-out <file>` | `FixtureInventory.cs` | where [`FIXTURES.md`](art/FIXTURES.md) is written |
+
 - **Audio.** Batch runs are silent (`SoundSettings.Audible()` returns 0 in batch mode). In the GUI editor, set `EditorUtility.audioMasterMute = true` before entering Play or running tests that do. Never change the Mac's volume.
 - **The Unity bridges.**
   - The editor has an MCP bridge (`Unity_RunCommand`).

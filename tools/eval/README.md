@@ -154,3 +154,15 @@ Rung F (a trained tactic chooser) isn't in the default list, as it needs the ML-
 and a model: add it with `-ablation-rungs EF` (`tools/rl/README.md`). `-ablation-interleave`
 plays the profiles in turn, career by career, rather than one profile's careers at a time; RL
 training uses it to keep the profiles mixed.
+
+The other ablation switches (`AblationRunner.cs`), with their defaults:
+
+| Flag | Default | What it sets |
+|---|---|---|
+| `-ablation-start` | 3 | the first shift of each career |
+| `-ablation-seconds` | 150 | a shift's length in simulated seconds |
+| `-ablation-fps` | 15 | frames a simulated second (the owner's call: keep 15) |
+| `-ablation-seed` | 1000 | the base seed |
+| `-ablation-out` | the eval folder | the folder the jsonl goes in |
+| `-ablation-resume` | — | a jsonl to carry on from: rows already in it aren't played again |
+| `-ablation-verbose` | off | more lines in the log |

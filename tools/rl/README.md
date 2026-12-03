@@ -62,7 +62,7 @@ results.
 
 | piece | where |
 |---|---|
-| the seam in the planner | `Assets/!_Project/_Game/AI/Scripts/Decision/Goals.cs` (`HtnPlanner.Plan`, `Shielded`) |
+| the seam in the planner | `Assets/!_Project/_Game/AI/Scripts/Decision/Actions.cs` (`HtnPlanner.Plan`, `Shielded`) |
 | what the policy sees, its mask and reward | `Decision/Policy/PolicyObservation.cs`, `Decision/Policy/TacticPolicy.cs` |
 | the ML-Agents agent | `Decision/Policy/MlAgentsTacticPolicy.cs` (compiled only with `KAREN_MLAGENTS`) |
 | setup and training builds | `Assets/!_Project/_Core/Editor/KehaiRl.cs` (Kehai → RL) |

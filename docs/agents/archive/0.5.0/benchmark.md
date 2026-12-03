@@ -29,7 +29,7 @@ four groups below from the start (Q37).
 
 ## 2. What it scores
 
-The immutable source definition is `tools/benchmark/v1.json` (`kehai-0.5-v1`). The [0.4.0 plan's §11](../0.4.0-build-plan.md#11-how-its-judged) already
+The immutable source definition is `tools/benchmark/v1.json` (`kehai-0.5-v1`). The [0.4.0 plan's §11](../../../you/plans/0.4.0-build-plan.md#11-how-its-judged) already
 defines most of these; the benchmark fixes them in one place.
 
 | Group | Score | Better is | Example (made up) |
@@ -89,12 +89,12 @@ defines most of these; the benchmark fixes them in one place.
 
 | Piece | Where | What the benchmark adds |
 |---|---|---|
-| The two ladders and their primary metrics | [0.4.0 plan §11](../0.4.0-build-plan.md#11-how-its-judged) | fixed as v1, run on every version, not once |
+| The two ladders and their primary metrics | [0.4.0 plan §11](../../../you/plans/0.4.0-build-plan.md#11-how-its-judged) | fixed as v1, run on every version, not once |
 | Seeds and held-out players in code | `EvalSplits.cs` (0.4.0) | a hidden half, and held-out layouts |
 | The scorecard of how human the bots are | `tools/learn/scorecard.py` (0.4.0) | adaptation, and shown beside her scores |
 | Ablation analysis with standard errors | `tools/eval/analyze_ablation.py` | the scoreboard over versions |
-| The testing order | [TESTING.md](../../TESTING.md) | one benchmark run per version, on Windows |
+| The testing order | [TESTING.md](../../../you/TESTING.md) | one benchmark run per version, on Windows |
 
 **Later:** the same suite could score other AIs playing the store (the agent test environment,
-[IDEAS.md §3](../../IDEAS.md#3-an-agent-test-environment)), and a public version could sit on the
+[IDEAS.md §3](../../../you/IDEAS.md#3-an-agent-test-environment)), and a public version could sit on the
 website. Neither is in 0.5.0.

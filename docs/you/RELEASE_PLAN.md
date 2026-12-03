@@ -84,7 +84,7 @@ redesigned before launch (Milestone 7). It's what the first trailer and Steam pa
 ### The game around the shift
 - [x] Main menu, Esc menu, saved career, shift summary and endings
 - [x] Real products on full shelves, aisle signs, lamps
-- [x] Options: sound, resolution, full screen, quality (Low / Medium / High), sensitivity,
+- [x] Options: sound, resolution, full screen, quality (Low / Medium / High / Very High), sensitivity,
       Karen's floor cone and the webcam, on one simple page in black, red and white
 
 ### Builds

@@ -2,7 +2,7 @@
 
 Part of the [Kehai 0.5.0 plan](../0.5.0-plan.md), item 8. A quick pass, like everything before
 the redesign: the choice made here is a direction for the style guide of
-[Milestone 7](../../RELEASE_PLAN.md#milestone-7-redesign-before-launch), not the final art.
+[Milestone 7](../../../you/RELEASE_PLAN.md#milestone-7-redesign-before-launch), not the final art.
 
 1. [Six styles](#1-six-styles)
 2. [Light, shadow and filters, style by style](#2-light-shadow-and-filters-style-by-style)

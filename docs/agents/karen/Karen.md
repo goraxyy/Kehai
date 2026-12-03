@@ -2017,7 +2017,7 @@ fail capability checks instead of silently becoming scripted opponents.
 
 ## 21. Kehai 0.5.1: the playtest fixes that touch Karen
 
-The owner's 0.5.0 playtest; the items are in [the 0.5.1 plan](../../you/plans/0.5.1-plan.md), the
+The owner's 0.5.0 playtest; the items are in [the 0.5.1 plan](../archive/0.5.1-plan.md), the
 code entry points in [the implementation notes](../integration/0.5.1-plan.md).
 
 ### 21.1 Her eyes (item 1)
