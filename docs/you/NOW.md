@@ -1,28 +1,30 @@
 # Now
 
-Updated 2026-11-28. One page: what's being built, what waits on you, what's next. Agents keep it
+Updated 2026-12-03. One page: what's being built, what waits on you, what's next. Agents keep it
 current. The rules for agents are in [`docs/agents/RULES.md`](../agents/RULES.md).
 
 ## Being built
 
 | What | State | Where |
 |---|---|---|
-| **Codex's art on the full store** | plan written 30 November, waits on your approval and 7 questions: products and gondolas first (M1), then the other fixtures (M2), then the building at full size (M3) | [the plan](plans/full-store-art.md) |
-| **Kehai 0.5.2** | merged up to [PR #119](https://github.com/goraxyy/Kehai/pull/119) (Codex's roadside art taken into the game: its code is the game's own, no build carries the art, it fogs, the doorway bin moved). Before that, [PR #118](https://github.com/goraxyy/Kehai/pull/118) (your fixes from trying Codex's art: door frames, doors that open both ways and stop mid-swing, a clean screen-drawn highlight, anti-aliasing, film look and FPS switches, hand-placed stock; [what changed](../agents/CHANGELOG.md)). Before that, [PR #117](https://github.com/goraxyy/Kehai/pull/117) (the short-map numbers rerun, playtest v2's service, game side, owner tools, walkthrough, START HERE, website pages and training import; the draft builds for all three editions; the PC set-up steps): the mini store, the hide checks and the bots' counters, the placement fixes, tagging and rebuilding a version, faster runs (the batch slowdown fixed, the Training player connecting), runs that resume, and the sharper fitted senses (S1). Then the generated Training scene, dev layers, and a fix for her map in editor runs (Phase 8, PR #111). 54 of 91 done. The recorded game-wide test pass follows the completed build | [the plan](plans/0.5.2-plan.md), [the mini store](plans/0.5.2/mini-store.md) |
+| **Codex's art on the full store** | plan approved 30 November, all seven questions answered. **M1 merged** ([PR #131](https://github.com/goraxyy/Kehai/pull/131)): Codex's products and gondolas on the full store, in private builds only, within your frame-rate budget ([measured](../agents/CHANGELOG.md)). **M2 prepared** ([PR #132](https://github.com/goraxyy/Kehai/pull/132)): Codex's brief for the other 15 fixture models is ready, and the game already takes Codex's modules. Next: M2 and M3 from Codex | [the plan](plans/full-store-art.md) |
+| **Kehai 0.5.2** | merged up to [PR #132](https://github.com/goraxyy/Kehai/pull/132) (30 November); 786 of 786 tests pass there. Since 28 November: the frame rate measured in a built game and fixed where it lost most (camera feeds only in view, fewer freezes, the restock outline that made play run at 6 fps, a frame bench and a frame log, a Very High quality, High drawn at about 1440p with a plain stretch: PRs #120 and #122–#129), ad banners over the aisles (#121), and the full-store art's first steps (#130–#132). Before that: Codex's roadside art taken into the game (#118, #119), playtest v2's code and the draft builds of all three editions (#112–#117), the generated Training scene and dev layers (#111), the mini store, the placement fixes and faster batch runs (#92–#110). Every change players notice is in [the changelog](../agents/CHANGELOG.md). 54 of 91 done. The recorded game-wide test pass follows the completed build | [the plan](plans/0.5.2-plan.md), [the mini store](plans/0.5.2/mini-store.md) |
 | **Kehai 0.5.1** | merged 18 November (PR #89) | [the plan](plans/0.5.1-plan.md) |
 | **Karen 0.4.0:** two trained Karens, players that feel real | **merged into `main` 14 November as code (PR #83).** 430 of 430 tests pass, and the game plays as `main` with every switch off. The belief fits (C4.10) ran on 13 November: fitted senses (S1) and P1 beat today's; P2 and P3 lost, even to today's step ([results](../agents/results/KAREN_RESULTS.md#c410-the-belief-fits-13-november)). Nothing is trained: every training and test run comes after the building, once ([TESTING.md](TESTING.md)) | [the plan](plans/0.4.0-build-plan.md) |
 | **Kehai 0.4.1:** your 17 items of 12 November: her eyes (eye to eye, twice as far and as quick), six cameras and two camera tricks, closing on the PA, 20 s fixes, fog rooms, doors, the F1 map, the soft look, the eyelids, the trick videos tab, the docs | merged as PR #85 on 14 November | [what players notice](../agents/CHANGELOG.md), [what changed in Karen](../agents/karen/Karen.md#19-kehai-041-her-eyes-the-stores-cameras-closing-time) |
 | **Kehai 0.5.0** | source delivered in PR #82; owner chose merge now, further checks later on 14 November. Completed native checks and open follow-ups are in the [build status](plans/0.5.0/implementation-status.md) | [PR #82](https://github.com/goraxyy/Kehai/pull/82) |
-| **Finish the test build / playtest v2** | 0.5.2 C13.1, steps 1 and 2 built (27 November): the upload service (rows, six-month limit, deletion requests, a read-only key for the PC) and the game side (consent with training, typed answers, funnel, summary, new-build line, honest send states). Next: the walkthrough, START HERE and the owner tools. Deploying waits on your Cloudflare account | [the build plan](plans/playtest-v2.md) |
+| **Finish the test build / playtest v2** | 0.5.2 C13.1: the code is built (PRs #112–#117, 27 November): the upload service, the game side, the first-launch walkthrough, START HERE in each zip, the owner tools, the website pages, the Windows dataset download and the training import, all checked against a local stand-in for the cloud. Draft Testing builds for Mac and Windows exist. Left: deploying, which waits on your Cloudflare account, and trying a Testing build as a tester | [the build plan](plans/playtest-v2.md) |
 
 ## Waiting on you
 
 | What | Why it waits |
 |---|---|
-| 0.5.1: turn webcam blinking on, consent, calibrate | the camera helper is built and found, but nobody has started your camera |
-| **Walk the store** (Y12.1): the audit flags nothing now; what to look at is on the [placement page](plans/0.5.2/placement.md#4-where-it-stands-26-november); **try the mini store** (Y11.1) once its whole-store version is merged | the checks passed in batch runs; nobody has played them |
+| 0.5.1: turn webcam blinking on (Settings → Webcam blinking), consent, calibrate | the camera helper is built and found, but nobody has started your camera |
+| **Walk the store** (Y12.1): the audit flags nothing now; what to look at is on the [placement page](plans/0.5.2/placement.md#4-where-it-stands-26-november); **try the mini store** (Y11.1): the whole store at half size, merged 25 November | the checks passed in batch runs; nobody has played them |
 | **Try the Training scene and your dev layer** (Y8.1): `Kehai → Training Scene → Generate`, then `Kehai → Dev Layer → Open Mine` | built and checked in batch; nobody has played them |
 | Play a shift: 0.5.1's hiding, pursuit, stun and light, 0.4.1's eyes, and now the sharper senses (S1), the moved cold-room islands, the door fit and Karen's props as real models | they're tested in code, not played |
+| **Codex's art, M0 and M2:** run the frame test on the PC and send back `walk.txt`; give Codex [the M2 brief](../agents/art/M2_BRIEF.md) | the PC's frame rate before any art; M2 is Codex's work |
+| **Try a Testing build as a tester** (Y13.2), on the Mac and on the PC | the drafts were built 27 November; nobody has opened them on their platforms |
 | 0.5.0 scope is settled; later art review and external storage setup remain | adaptive ML bots are selected; long training remains after the build |
 | Cloudflare account/R2 and browser authorization; optional Telegram setup | [account steps](plans/playtest-v2.md#13-setting-up-the-accounts); no real-player upload connection is configured on this Mac |
 
@@ -53,7 +55,13 @@ Build everything first, then test and train once (your call, 14 November).
 
 ## Done lately
 
-- **14 November:** Karen 0.4.0 merged as code (PR #83). Kehai 0.4.1 reconciled with it and opened as a PR.
+- **30 November:** the full-store art plan (#130), its M1 (#131) and M2's brief (#132). High scales up with a plain stretch, your call (#129).
+- **28–30 November:** the frame rate measured in a built game and raised (#120, #122–#129); ad banners over the aisles (#121).
+- **27–28 November:** playtest v2's code and the draft builds (#112–#117); your look fixes and Codex's roadside art taken into the game (#118, #119).
+- **21–27 November:** 0.5.2's first parts: the mini store, placement, tags and rebuilds, the batch slowdown fixed, the Training scene (#92–#111).
+- **18 November:** Kehai 0.5.1 merged (PR #89).
+- **14 November:** Kehai 0.5.0 merged (PR #82).
+- **14 November:** Karen 0.4.0 merged as code (PR #83). Kehai 0.4.1 reconciled with it and merged (PR #85).
 - **12–13 November:** Kehai 0.4.1 built.
 - **11 November:** the docs split merged as PR #80.
 - **11 November:** `main` passes all 360 EditMode tests and all 222 marketing tests.
