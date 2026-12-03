@@ -1,6 +1,6 @@
 # Scene map: SampleScene
 
-Generated on 2026-11-17 by `tools/scene/scene_map.py` from `Assets/!_Project/_Core/Scenes/SampleScene.unity`. Don't edit by hand: rerun the script after changing the scene.
+Generated on 2026-12-03 by `tools/scene/scene_map.py` from `Assets/!_Project/_Core/Scenes/SampleScene.unity`. Don't edit by hand: rerun the script after changing the scene.
 
 The scene and the art aren't in git (the repository is code and docs only), so this file is how the repository records **where everything is**. Karen's own map of the same store (regions, links, chokepoints) is [`STORE_MAP.md`](STORE_MAP.md); the building, products and stocking are in [`STORE.md`](STORE.md); room plans in [`LEVEL_DESIGN.md`](LEVEL_DESIGN.md) and [`INTERIOR_MODELS.md`](INTERIOR_MODELS.md).
 
@@ -354,12 +354,12 @@ Three levels down from each root. Long lists of similar objects are summarised b
       - **Mall_Speakers_01** at (0.0, 0.0, 0.0) — 64 objects inside
       - **Ceiling_Light_Sources_01** at (0.0, 0.0, 0.0) — 240 objects inside
     - **Wall_Finishes** at (0.0, 0.0, 0.0) — 7 objects inside
-      - **Shared_Room_Wall_02** at (25.0, 5.3, -142.5)
-      - **Shared_Room_Wall_06** at (25.0, 5.3, -116.7)
-      - **Shared_Room_Wall_07** at (25.0, 4.0, -112.9)
-      - **Shared_Room_Wall_04** at (25.0, 5.3, -130.0)
       - **Shared_Room_Wall_05** at (25.0, 4.0, -123.3)
+      - **Shared_Room_Wall_07** at (25.0, 4.0, -112.9)
+      - **Shared_Room_Wall_06** at (25.0, 5.3, -116.7)
       - **Shared_Room_Wall_03** at (25.0, 4.0, -136.2)
+      - **Shared_Room_Wall_02** at (25.0, 5.3, -142.5)
+      - **Shared_Room_Wall_04** at (25.0, 5.3, -130.0)
       - **Shared_Room_Wall_01** at (25.0, 4.0, -146.7)
     - **Doors** at (0.0, 0.0, 0.0) — 80 objects inside
       - **Automatic_Doors_01** at (20.0, 0.0, -124.9) — 52 objects inside
@@ -631,10 +631,10 @@ Three levels down from each root. Long lists of similar objects are summarised b
     - **Staff_Room_Furnished_01** at (0.0, 0.0, 0.0)
     - **Office_Furnished_01** at (0.0, 0.0, 0.0)
     - **Cold_Chain_Retail_And_Storage_01** at (0.0, 0.0, 0.0)
+    - **Environment_Fit_Corrections_01** at (0.0, 0.0, 0.0)
     - **Parking_Finished_01** at (0.0, 0.0, 0.0)
     - **Environment_Refined_01** at (0.0, 0.0, 0.0)
     - **Lobby_Furnished_01** at (0.0, 0.0, 0.0)
-    - **Environment_Fit_Corrections_01** at (0.0, 0.0, 0.0)
   - **Inactive_Prototypes** at (0.0, 0.0, 0.0) — 2 objects inside
     - **Trashcan_02** `Trashcan.prefab` *(inactive)* at (38.7, 0.0, -124.3)
     - **Trashcan_01** `Trashcan.prefab` *(inactive)* at (38.9, 0.0, -127.0)
@@ -721,7 +721,7 @@ The time clock, tools, doors, coolers, bins, spawn points and the like (first of
 | Supermarket / Sales_Floor / Doors | (0.0, 0.0, 0.0) |  |
 | Supermarket / Sales_Floor / Doors / Sales_Entrance_Greenery_01 | (28.0, 0.0, -120.4) | LobbyPlanter.prefab |
 | Supermarket / Sales_Floor / Doors_And_Wall_Finishes | (0.0, 0.0, 0.0) |  |
-| Supermarket / Sales_Floor / Doors_And_Wall_Finishes / White_Frame_Door_01 | (43.5, 0.0, -175.0) |  |
+| Supermarket / Sales_Floor / Doors_And_Wall_Finishes / White_Frame_Door_01 | (68.5, 0.0, -175.0) |  |
 | Supermarket / Sales_Floor / Refrigeration / Retail_Chillers_01 | (0.0, 0.0, 0.0) |  |
 | Supermarket / Sales_Floor / Signs_And_Notices / Sign_CHECKOUT_01 | (29.9, 2.8, -130.5) |  |
 | Supermarket / Shared_Building / Doors | (0.0, 0.0, 0.0) |  |
