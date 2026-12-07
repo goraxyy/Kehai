@@ -177,6 +177,7 @@ namespace Kehai.Sandbox
                     }
                 }
             Shader.SetGlobalMatrix("_MarketWorldToLocal", transform.worldToLocalMatrix);
+            Shader.SetGlobalFloat("_MarketFrame", 0f);   // the mini store's own frame (the full store sets 1)
             Shader.SetGlobalTexture("_MarketPower", power);
             Shader.SetGlobalFloat("_MarketPowerBound", 1f);
             PowerSystem.PowerChanged += MainsChanged;

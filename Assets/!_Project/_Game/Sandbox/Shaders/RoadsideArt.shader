@@ -36,8 +36,16 @@ Shader "Kehai/Roadside Art"
    float4x4 _MarketWorldToLocal;
    float _MarketPowerBound;
    TEXTURE2D(_MarketPower); SAMPLER(sampler_MarketPower);
-   half Circuit(float3 local){
-       return _MarketPowerBound > .5 ? SAMPLE_TEXTURE2D(_MarketPower,sampler_MarketPower,saturate(local.xz/94+.5)).r : 1;
+   // 0: the mini store's frame (its inside is a box, its reflections turn with it); 1: the full
+   // store's (StoreRoadside, M3): what's outside is the power field's green, nothing turns.
+   float _MarketFrame;
+   half2 Field(float3 local){
+       return _MarketPowerBound > .5 ? SAMPLE_TEXTURE2D(_MarketPower,sampler_MarketPower,saturate(local.xz/94+.5)).rg : half2(1,0);
+   }
+   half Circuit(float3 local){ return Field(local).r; }
+   half Outside(float3 local){
+       if(_MarketFrame>.5)return Field(local).g;
+       return step(20.05,local.z)+step(18.9,abs(local.x))+step(local.z,-20.15);
    }
    struct In{float4 pos:POSITION;float3 normal:NORMAL;float2 uv:TEXCOORD0;UNITY_VERTEX_INPUT_INSTANCE_ID};
   ENDHLSL
@@ -93,8 +101,8 @@ Shader "Kehai/Roadside Art"
     }
     half3 albedo=t.rgb;
     if(_Wall>.5 && i.local.y>2.8)albedo*=half3(.111,.145,.157);
-    half outside=step(20.05,i.local.z)+step(18.9,abs(i.local.x))+step(i.local.z,-20.15);
-    float3 R=reflect(-v,n); if(_MarketPowerBound>.5)R=normalize(mul((float3x3)_MarketWorldToLocal,R));
+    half outside=Outside(i.local);
+    float3 R=reflect(-v,n); if(_MarketPowerBound>.5&&_MarketFrame<.5)R=normalize(mul((float3x3)_MarketWorldToLocal,R));
     half nov=saturate(abs(dot(n,v)));half3 refl=Environment(R,rough,outside)*lerp(outside>.5?.17:.012,1,power);
     if(_Mode>2.5&&_Mode<3.5){
        half fres=.044+.89*pow(1-nov,5);return half4(MixFog(refl+half3(.019,.031,.033),i.fog),min(.82,fres+.035));
