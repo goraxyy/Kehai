@@ -62,6 +62,7 @@ public class StoreShellExportTests
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Sales_Floor_Bin_02"), "a bin, whatever floor it's on");
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Door_Lining_Header_01"), "the doors' own");
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Upright_02"));
+        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Sales_Floor_Security_Antenna_01"), "the security gates at the doors");
     }
 
     [Test]
@@ -73,6 +74,7 @@ public class StoreShellExportTests
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "Mesh", "Architecture" }));
         Assert.AreEqual(StoreShellExport.Kind.Wall, StoreShellExport.KindOf(new[] { "Finished_Wall_Wall_01", "Doors_And_Wall_Finishes" }),
             "the walls' own folder doesn't make them doors");
+        Assert.AreEqual(StoreShellExport.Kind.Facade, StoreShellExport.KindOf(new[] { "Entrance_Canopy_01", "Doors" }), "the canopy over the doors is the building's");
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "Panel", "Ceiling_Lamp_Models_01", "Lighting" }));
     }
 

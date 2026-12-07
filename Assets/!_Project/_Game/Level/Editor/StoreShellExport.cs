@@ -33,7 +33,6 @@ public static class StoreShellExport
     public const string Folder = "docs/agents/art";
     public const string JsonName = "store_shell.json", DocName = "STORE_SHELL.md";
     static readonly string[] Roots = { "Supermarket", "Exterior" };
-    static readonly string[] OutdoorRoots = { "Exterior/Storefront", "Exterior/Service_Yard", "Exterior/Parking" };
 
     // A wall's collider stands across the wall's line (within this), and is no thicker than a wall.
     const float LineSlack = 0.15f, MaxThickness = 0.8f;
@@ -78,6 +77,7 @@ public static class StoreShellExport
         "tree", "planting", "greenery", "car", "vehicle", "container", "drain", "grille", "downpipe", "vent", "speaker",
         "clock", "notice", "noticeboard", "board", "banner", "screen", "bench", "bike", "pallet", "bale", "door",
         "recycling", "furnished", "counter", "checkout", "cabinet", "locker", "chiller", "freezer", "fridge", "refrigeration",
+        "antenna",
     };
 
     // A name's words: lower case, split at underscores, spaces and brackets, copy numbers and plural s dropped.
@@ -104,7 +104,7 @@ public static class StoreShellExport
     public static Kind KindOf(IEnumerable<string> namesUp)
     {
         var names = namesUp.ToList();
-        if (names.Any(n => !BuildingFolders.Contains(n) && WordsOf(n).Any(NotBuilding.Contains))) return Kind.None;
+        if (names.Any(n => !BuildingFolders.Contains(n) && n != "Doors" && WordsOf(n).Any(NotBuilding.Contains))) return Kind.None;
         foreach (string name in names)
         {
             Kind k = KindOfName(name);
@@ -172,7 +172,7 @@ public static class StoreShellExport
         public Vector2 a, b;
         public float[] gaps;
         public bool alongX;
-        public float line, from, to, thickness, colliderTop, lookTop;
+        public float line, from, to, thickness, lookThickness, colliderTop, lookTop;
         public List<Vector2> openings = new List<Vector2>();
         public List<float> heads = new List<float>();
         public List<string> doors = new List<string>();
@@ -225,22 +225,15 @@ public static class StoreShellExport
         var walls = MiniStore.Walls.Select(w => Measure(w.a, w.b, w.gaps, colliders, pieces, doors)).ToList();
 
         var lamps = roots.SelectMany(t => t.GetComponentsInChildren<Light>(false)).Where(l => l.enabled).ToList();
-        Light sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional && l.enabled);
+        Light sun = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude).FirstOrDefault(l => l.type == LightType.Directional && l.enabled);
 
-        var rooms = MiniStore.Rooms.Select(r => (r.name, r.store, r.outdoors, floor: FloorAt(r.store, pieces), ceilings: CeilingsOver(r.store, pieces),
+        var rooms = MiniStore.Rooms.Select(r => (r.name, r.store, r.outdoors, floor: FloorAt(r.store, pieces), ceilings: r.outdoors ? new List<float>() : CeilingsOver(r.store, pieces),
             lamps: lamps.Count(l => r.store.Contains(new Vector2(l.transform.position.x, l.transform.position.z))))).ToList();
 
-        var outdoors = new List<(string name, Bounds box)>();
-        foreach (string path in OutdoorRoots)
-        {
-            GameObject g = GameObject.Find(path);
-            if (g == null) continue;
-            var rs = g.GetComponentsInChildren<Renderer>(false);
-            if (rs.Length == 0) continue;
-            Bounds b = rs[0].bounds;
-            foreach (Renderer r in rs) b.Encapsulate(r.bounds);
-            outdoors.Add((path.Substring(path.IndexOf('/') + 1).Replace('_', ' '), b));
-        }
+        // Outside: each ground piece that isn't an indoor room's floor (the car park, the road, the backstreet).
+        var indoor = new HashSet<string>(MiniStore.Rooms.Where(r => !r.outdoors).Select(r => r.name));
+        var outdoors = pieces.Where(p => p.kind == Kind.Floor && !indoor.Contains(p.area))
+            .Select(p => (p.path.Substring(p.path.LastIndexOf('/') + 1), p.box)).ToList();
 
         string sceneSaved = File.GetLastWriteTime(Path.Combine(KehaiBuild.ProjectRoot, MiniStore.StoreScene)).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         Directory.CreateDirectory(folder);
@@ -322,6 +315,9 @@ public static class StoreShellExport
         w.colliderTop = mine.Count > 0 ? mine.Max(c => c.max.y) : 0f;
         var looks = pieces.Where(p => p.kind == Kind.Wall || p.kind == Kind.Facade).Select(p => p.box).Where(OnLine).ToList();
         w.lookTop = looks.Count > 0 ? looks.Max(c => c.max.y) : 0f;
+        // The look's thickness: from the outermost faces of the wall pieces at standing height.
+        var lookStanding = looks.Where(c => c.min.y <= StandingHeight && c.max.y >= StandingHeight).ToList();
+        w.lookThickness = lookStanding.Count > 0 ? lookStanding.Max(c => Across(c.max)) - lookStanding.Min(c => Across(c.min)) : 0f;
 
         foreach (Vector2 o in w.openings)
         {
@@ -406,7 +402,7 @@ public static class StoreShellExport
                 $"{{\"from\": {F(o.x)}, \"to\": {F(o.y)}, \"head_y\": {F(w.heads[i])}, \"door\": {Q(w.doors[i])}}}");
             var layout = Enumerable.Range(0, w.gaps.Length / 2).Select(i => $"{{\"centre\": {F(w.gaps[2 * i])}, \"width\": {F(w.gaps[2 * i + 1])}}}");
             return $"    {{\"from\": {V2(w.a.x, w.a.y)}, \"to\": {V2(w.b.x, w.b.y)}, \"along\": {Q(w.alongX ? "x" : "z")}, " +
-                   $"\"thickness\": {F(w.thickness)}, \"collider_top_y\": {F(w.colliderTop)}, \"look_top_y\": {F(w.lookTop)},\n" +
+                   $"\"thickness\": {F(w.thickness)}, \"look_thickness\": {F(w.lookThickness)}, \"collider_top_y\": {F(w.colliderTop)}, \"look_top_y\": {F(w.lookTop)},\n" +
                    $"     \"layout_doorways\": [{string.Join(", ", layout)}],\n" +
                    $"     \"openings\": [{string.Join(", ", openings)}],\n" +
                    $"     \"differences\": [{string.Join(", ", w.notes.Select(Q))}]}}";
@@ -462,21 +458,21 @@ public static class StoreShellExport
         md.AppendLine("|---|---|---|---|---|---|---|---|");
         foreach (var r in rooms)
             md.AppendLine($"| {r.name} | {F(r.store.xMin)}..{F(r.store.xMax)} | {F(r.store.yMin)}..{F(r.store.yMax)} | {F(r.store.width)} × {F(r.store.height)} | " +
-                          $"{(r.outdoors ? "yes" : "")} | {F(r.floor)} | {(r.ceilings.Count > 0 ? string.Join(", ", r.ceilings.Select(F)) : "none found")} | {r.lamps} |");
+                          $"{(r.outdoors ? "yes" : "")} | {F(r.floor)} | {(r.outdoors ? "open" : r.ceilings.Count > 0 ? string.Join(", ", r.ceilings.Select(F)) : "none found")} | {r.lamps} |");
         md.AppendLine();
 
         md.AppendLine("## Walls");
         md.AppendLine();
-        md.AppendLine("Thickness and height from the colliders on the line (what plays); \"look\" is the top of the renderers on it (parapets).");
+        md.AppendLine("Thickness and top from the colliders on the line (what plays); \"look\" from the renderers on it (linings both sides, parapets).");
         md.AppendLine("Openings are where nothing stands at 1 m: (from..to along the wall, the head's height, the door in it).");
         md.AppendLine();
-        md.AppendLine("| Wall | Thickness | Top (collider / look) | Openings |");
+        md.AppendLine("| Wall | Thickness (collider / look) | Top (collider / look) | Openings |");
         md.AppendLine("|---|---|---|---|");
         foreach (var w in walls)
         {
             var openings = w.openings.Select((o, i) =>
                 $"{F(o.x)}..{F(o.y)}, head {(w.heads[i] < 0 ? "open" : F(w.heads[i]))}{(w.doors[i].Length > 0 ? ", `" + w.doors[i].Substring(w.doors[i].LastIndexOf('/') + 1) + "`" : "")}");
-            md.AppendLine($"| ({F(w.a.x)}, {F(w.a.y)}) → ({F(w.b.x)}, {F(w.b.y)}) | {F(w.thickness)} | {F(w.colliderTop)} / {F(w.lookTop)} | {(w.openings.Count > 0 ? string.Join("; ", openings) : "none")} |");
+            md.AppendLine($"| ({F(w.a.x)}, {F(w.a.y)}) → ({F(w.b.x)}, {F(w.b.y)}) | {F(w.thickness)} / {F(w.lookThickness)} | {F(w.colliderTop)} / {F(w.lookTop)} | {(w.openings.Count > 0 ? string.Join("; ", openings) : "none")} |");
         }
         md.AppendLine();
 
@@ -506,7 +502,7 @@ public static class StoreShellExport
             md.AppendLine($"| {Name(g.Key)} | {g.Count()} | {string.Join(", ", g.GroupBy(p => p.area).OrderByDescending(a => a.Count()).Select(a => $"{a.Key} {a.Count()}"))} |");
         md.AppendLine();
         md.AppendLine("Each one's path, box, turn, mesh and materials are in the JSON's `building_renderers`. \"patch\" is the rooms' floor and");
-        md.AppendLine("ceiling patches (`RoomLighting`), which the game rebuilds at load.");
+        md.AppendLine($"ceiling patches (`RoomLighting`), which the game builds at load ({pieces.Count(p => p.kind == Kind.Patch)} in the scene as saved).");
         md.AppendLine();
         md.AppendLine("Kept in the building's folders but not taken as building (they stay the game's look), by count:");
         md.AppendLine(skipped.Count == 0 ? "none." : string.Join(", ", skipped.OrderByDescending(k => k.Value).ThenBy(k => k.Key).Select(k => $"`{k.Key}` {k.Value}")) + ".");
