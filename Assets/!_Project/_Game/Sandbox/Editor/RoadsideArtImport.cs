@@ -104,6 +104,9 @@ public static class RoadsideArtImport
             Directory.CreateDirectory(folder);
         var names = new HashSet<string>(data.materials.SelectMany(d => new[] { d.tex, d.finish }))
             { "Illumination.png", "ReflectionRoad.png", "ReflectionShop.png" };
+        // The full store's own light (M3), when the exchange has it: the mini store's stays as it is.
+        foreach (string file in StoreLight)
+            if (File.Exists(Path.Combine(exchange, "Textures", file))) names.Add(file);
         foreach (string file in names)
             File.Copy(Path.Combine(exchange, "Textures", file), Root + "/Textures/" + file, true);
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -151,7 +154,15 @@ public static class RoadsideArtImport
             }
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing data");
             PrefabUtility.SaveAsPrefabAsset(art, Prefabs + "/Art.prefab");
-            if (building.transform.childCount > 0) PrefabUtility.SaveAsPrefabAsset(building, Prefabs + "/" + BuildingPrefab + ".prefab");
+            if (building.transform.childCount > 0)
+            {
+                var light = building.AddComponent<RoadsideStoreLight>();
+                light.irradiance = Texture(RoadsideStoreLight.Irradiance);
+                light.shopReflection = Texture(RoadsideStoreLight.ShopReflection);
+                light.roadReflection = Texture(RoadsideStoreLight.RoadReflection);
+                if (!light.Complete) Debug.LogWarning("RoadsideArtImport: the building came without its light (" + string.Join(", ", StoreLight) + "); the full store lights it with the mini store's");
+                PrefabUtility.SaveAsPrefabAsset(building, Prefabs + "/" + BuildingPrefab + ".prefab");
+            }
             AssetDatabase.SaveAssets();
         }
         finally
@@ -161,7 +172,8 @@ public static class RoadsideArtImport
         }
     }
 
-    public const string BuildingRole = "Building", BuildingPrefab = "Building";
+    public const string BuildingRole = "Building", BuildingPrefab = StoreRoadside.BuildingPrefab;
+    static readonly string[] StoreLight = { RoadsideStoreLight.Irradiance, RoadsideStoreLight.ShopReflection, RoadsideStoreLight.RoadReflection };
 
     // Module_Retail_Chiller → Retail_Chiller.
     public static string ModuleModel(string name)
@@ -175,13 +187,14 @@ public static class RoadsideArtImport
         string path = Root + "/Textures/" + name;
         var imp = (TextureImporter)AssetImporter.GetAtPath(path);
         bool reflection = name.StartsWith("Reflection");
-        bool data = reflection || name.StartsWith("Finish_") || name == "Illumination.png";
+        bool illumination = name.StartsWith("Illumination");   // the mini store's, and the full store's (M3)
+        bool data = reflection || name.StartsWith("Finish_") || illumination;
         imp.sRGBTexture = !data;
         imp.npotScale = TextureImporterNPOTScale.None;
         imp.alphaIsTransparency = false;
         imp.maxTextureSize = 2048;
-        imp.mipmapEnabled = !reflection && !name.Contains("Finishes") && name != "Illumination.png";
-        bool clamp = name.Contains("Print") || name.Contains("Finishes") || name == "Illumination.png";
+        imp.mipmapEnabled = !reflection && !name.Contains("Finishes") && !illumination;
+        bool clamp = name.Contains("Print") || name.Contains("Finishes") || illumination;
         imp.wrapMode = clamp ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
         imp.anisoLevel = name.Contains("Print") ? 2 : 1;
         imp.textureCompression = (data || name == "Finishes.png") ? TextureImporterCompression.Uncompressed : TextureImporterCompression.Compressed;

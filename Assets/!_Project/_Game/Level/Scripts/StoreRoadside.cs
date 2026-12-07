@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Kehai.Store;
 using UnityEngine;
 
 // Codex's roadside art on the full store (the full-store art plan, M1, 30 November): Codex's 57
@@ -19,6 +20,14 @@ using UnityEngine;
 //   - the art's lighting (an indirect-light map and reflections laid over the mini store, which
 //     Codex's shader reads by position) is read through a half-size frame: a point in the store
 //     reads the matching point in the mini store.
+// With Codex's building (M3: Prefabs/Building, docs/agents/art/M3_BRIEF.md) the full store gets its
+// own look and light instead:
+//   - the building stands at its own metres, and the store's walls, floors, ceilings and storefront
+//     (StoreShell) stop drawing; their colliders stay;
+//   - when the building carries the full store's light (RoadsideStoreLight: a bake and two
+//     reflections over a 160 m square), the building, the gondolas, the modules and the products are
+//     lit by it, through copies of their materials (the mini store keeps its own), and each lamp
+//     dims what's around it, room by room, as in the mini store.
 // The art is private (Assets/KehaiRoadsideArt, never in git). In the editor it's read from its
 // folder; a player has it only when built with -kehai-art roadside (RoadsideArt). Without the art,
 // in batch runs, in the mini store sandbox, or with -kehai-no-art, nothing here does anything.
@@ -39,11 +48,28 @@ public sealed class StoreRoadside : MonoBehaviour
         ("Shelf_Double_Sided_Low", "Shelf_Double_Sided_Low_01", 90f, 1.26f),
     };
 
+    // The full store's light (M3): a 160 m square centred here (M3_BRIEF.md, step 8), and the
+    // per-lamp power field laid over it.
+    public const string BuildingPrefab = "Building";
+    public static readonly Vector3 FieldCentre = new Vector3(50f, 0f, -120f);
+    public const float FieldSize = 160f;
+    public const int FieldResolution = 192;
+    const float ShaderSpan = 94f;   // Codex's shader reads its maps over ±47 of its frame
+
     public static StoreRoadside Instance { get; private set; }
     public int Dressed { get; private set; }
     public int Modules { get; private set; }
     public int Skipped { get; private set; }
+    public bool BuildingShown { get; private set; }
+    public int Hidden { get; private set; }
+    public static bool StoreLit => storeLight != null;
     static Texture2D power;
+    static RoadsideStoreLight storeLight;
+    static readonly Dictionary<Material, Material> copies = new Dictionary<Material, Material>();
+    Light[] lamps;
+    int[] nearest;
+    byte[] outside, previous, pixels;
+    Texture2D field;
 
     static bool Wanted
     {
@@ -63,6 +89,10 @@ public sealed class StoreRoadside : MonoBehaviour
     static void Early()
     {
         if (!Wanted) return;
+        GameObject building = RoadsideArt.Load(BuildingPrefab);
+        RoadsideStoreLight light = building != null ? building.GetComponent<RoadsideStoreLight>() : null;
+        storeLight = light != null && light.Complete ? light : null;
+        copies.Clear();
         ProductLook.SetVisualLayer(Resolve, ShelfPresentation);
     }
 
@@ -81,7 +111,33 @@ public sealed class StoreRoadside : MonoBehaviour
         var filter = visual.GetComponent<MeshFilter>();
         var renderer = visual.GetComponent<MeshRenderer>();
         if (filter == null || filter.sharedMesh == null || renderer == null) return original;
-        return new ProductLook.Look(filter.sharedMesh, renderer.sharedMaterials, original.Mass);
+        return new ProductLook.Look(filter.sharedMesh, Lit(renderer.sharedMaterials), original.Mass);
+    }
+
+    // The art's materials as the full store lights them (M3), or as they are.
+    static Material[] Lit(Material[] materials) =>
+        storeLight == null ? materials : StoreMaterials(materials, storeLight.irradiance, storeLight.shopReflection, storeLight.roadReflection, copies);
+
+    // Copies of the art's materials with the full store's light, one copy per material: the assets
+    // (and the mini store, which shares them) keep their own.
+    public static Material[] StoreMaterials(Material[] materials, Texture irradiance, Texture shop, Texture road, Dictionary<Material, Material> made)
+    {
+        var lit = new Material[materials.Length];
+        for (int i = 0; i < materials.Length; i++)
+        {
+            Material m = materials[i];
+            if (m == null || !m.HasProperty("_Irradiance")) { lit[i] = m; continue; }
+            if (!made.TryGetValue(m, out Material copy))
+            {
+                copy = new Material(m) { name = m.name + " (full store)" };
+                copy.SetTexture("_Irradiance", irradiance);
+                copy.SetTexture("_ShopReflection", shop);
+                copy.SetTexture("_RoadReflection", road);
+                made[m] = copy;
+            }
+            lit[i] = copy;
+        }
+        return lit;
     }
 
     // Shelf stock takes light and shadow but casts none (the fixtures cast), as everywhere else.
@@ -93,11 +149,18 @@ public sealed class StoreRoadside : MonoBehaviour
     IEnumerator Start()
     {
         yield return null;   // after the store has placed and woken its fixtures
+        Building();
         Dress();
         DressModules();
         Lighting();
         PowerSystem.PowerChanged += Mains;
-        Debug.Log($"StoreRoadside: Codex's gondola on {Dressed} shelves ({Skipped} skipped), Codex's modules on {Modules} fixtures; Codex's products on the shelves");
+        Debug.Log($"StoreRoadside: Codex's gondola on {Dressed} shelves ({Skipped} skipped), Codex's modules on {Modules} fixtures; Codex's products on the shelves" +
+            (BuildingShown ? $"; Codex's building ({Hidden} of the store's own pieces hidden), lit by {(StoreLit ? $"the full store's light and {lamps?.Length ?? 0} lamps" : "the mini store's light")}" : ""));
+    }
+
+    void LateUpdate()
+    {
+        if (field != null) Refresh(false);
     }
 
     void OnDestroy()
@@ -105,6 +168,27 @@ public sealed class StoreRoadside : MonoBehaviour
         PowerSystem.PowerChanged -= Mains;
         if (Instance == this) Instance = null;
         Shader.SetGlobalFloat("_MarketPowerBound", 0f);
+        Shader.SetGlobalFloat("_MarketFrame", 0f);
+        if (field != null) Destroy(field);
+    }
+
+    // ---- the building (M3) ----
+
+    void Building()
+    {
+        GameObject prefab = RoadsideArt.Load(BuildingPrefab);
+        if (prefab == null) return;
+        // Modelled at the store's own metres: under this root, which stands at the origin.
+        GameObject building = Instantiate(prefab, transform);
+        building.name = "Codex building";
+        if (storeLight == null) Debug.LogWarning("StoreRoadside: Codex's building has no full-store light yet; it's lit with the mini store's");
+        foreach (Renderer r in building.GetComponentsInChildren<Renderer>(true)) r.sharedMaterials = Lit(r.sharedMaterials);
+        foreach (Renderer own in StoreShell.Renderers())
+        {
+            own.forceRenderingOff = true;
+            Hidden++;
+        }
+        BuildingShown = true;
     }
 
     // ---- the gondolas ----
@@ -137,7 +221,7 @@ public sealed class StoreRoadside : MonoBehaviour
                 piece.transform.SetPositionAndRotation(at, rot);
                 piece.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = piece.AddComponent<MeshRenderer>();
-                r.sharedMaterials = materials;
+                r.sharedMaterials = Lit(materials);
                 foreach (Renderer own in fixture.GetComponentsInChildren<Renderer>(true))
                     if (own != r) own.forceRenderingOff = true;
                 Dressed++;
@@ -167,7 +251,7 @@ public sealed class StoreRoadside : MonoBehaviour
                 piece.transform.localScale = scale;
                 piece.AddComponent<MeshFilter>().sharedMesh = filter.sharedMesh;
                 var r = piece.AddComponent<MeshRenderer>();
-                r.sharedMaterials = look.sharedMaterials;
+                r.sharedMaterials = Lit(look.sharedMaterials);
                 foreach (Renderer own in fixture.GetComponentsInChildren<Renderer>(true))
                     if (own != r && !Moves(own.transform, fixture)) own.forceRenderingOff = true;
                 Modules++;
@@ -244,8 +328,73 @@ public sealed class StoreRoadside : MonoBehaviour
     public static Matrix4x4 HalfFrame =>
         Matrix4x4.Scale(new Vector3(HalfSize, 1f, HalfSize)) * Matrix4x4.Translate(-StoreCentre);
 
+    // A point in the store, as the full store's light reads it (M3): the 160 m square onto the
+    // shader's ±47, heights unchanged, nothing turned.
+    public static Matrix4x4 StoreLightFrame =>
+        Matrix4x4.Scale(new Vector3(ShaderSpan / FieldSize, 1f, ShaderSpan / FieldSize)) * Matrix4x4.Translate(-FieldCentre);
+
+    // Where the shader reads a point's maps (0–1 each way), in a frame like the two above.
+    public static Vector2 MapUV(Matrix4x4 frame, Vector3 world)
+    {
+        Vector3 local = frame.MultiplyPoint3x4(world);
+        return new Vector2(local.x / ShaderSpan + .5f, local.z / ShaderSpan + .5f);
+    }
+
+    // The middle of a texel of the power field, in the store.
+    public static Vector3 FieldPoint(int x, int y, int resolution) =>
+        FieldCentre + new Vector3(((x + .5f) / resolution - .5f) * FieldSize, 0f, ((y + .5f) / resolution - .5f) * FieldSize);
+
+    // Which lamps can light a place: those of its own room. Outside (the street, the car park, the
+    // alleys, the yard, the pavement under the canopy) is one space; the walled backstreet is its own.
+    public static string LightGroup(string area) => StoreMap.IsOutdoors(area) && area != "Backstreet" ? "Outside" : area;
+
+    // Each texel's lamp (the nearest of its room's, or of all if its room has none; −1 without
+    // lamps) and whether it's outdoors (255), where the shader takes the road's reflection.
+    public static void LampField(IList<Vector3> lampsAt, int resolution, out int[] nearestLamp, out byte[] outdoors)
+    {
+        var groups = new Dictionary<string, int>();
+        int Group(Vector3 p)
+        {
+            string g = LightGroup(StoreMap.AreaAt(p));
+            if (!groups.TryGetValue(g, out int id)) groups[g] = id = groups.Count;
+            return id;
+        }
+        int[] lampGroup = lampsAt.Select(Group).ToArray();
+        nearestLamp = new int[resolution * resolution];
+        outdoors = new byte[resolution * resolution];
+        for (int y = 0; y < resolution; y++)
+            for (int x = 0; x < resolution; x++)
+            {
+                int t = y * resolution + x;
+                Vector3 p = FieldPoint(x, y, resolution);
+                outdoors[t] = StoreMap.IsOutdoors(StoreMap.AreaAt(p)) ? (byte)255 : (byte)0;
+                int g = Group(p);
+                int best = Nearest(lampsAt, p, i => lampGroup[i] == g);
+                nearestLamp[t] = best >= 0 ? best : Nearest(lampsAt, p, i => true);
+            }
+    }
+
+    static int Nearest(IList<Vector3> lampsAt, Vector3 p, System.Func<int, bool> allowed)
+    {
+        int best = -1;
+        float bestDistance = float.PositiveInfinity;
+        for (int i = 0; i < lampsAt.Count; i++)
+        {
+            if (!allowed(i)) continue;
+            float dx = lampsAt[i].x - p.x, dz = lampsAt[i].z - p.z, d = dx * dx + dz * dz;
+            if (d < bestDistance) { bestDistance = d; best = i; }
+        }
+        return best;
+    }
+
     void Lighting()
     {
+        if (storeLight != null && BuildingShown)
+        {
+            StoreLighting();
+            return;
+        }
+        Shader.SetGlobalFloat("_MarketFrame", 0f);
         if (power == null)
             power = new Texture2D(1, 1, TextureFormat.R8, false, true) { name = "Store art power", filterMode = FilterMode.Point };
         Shader.SetGlobalMatrix("_MarketWorldToLocal", HalfFrame);
@@ -258,8 +407,51 @@ public sealed class StoreRoadside : MonoBehaviour
     // follows each lamp; the full store's lamps get that with the building, M3).
     void Mains(bool on)
     {
+        if (field != null) { Refresh(true); return; }
         if (power == null) return;
         power.SetPixel(0, 0, new Color(on ? 1f : 0f, 0f, 0f));
         power.Apply(false, false);
+    }
+
+    // The full store's light (M3): its own maps, read in its own frame, and a lamp-by-lamp power
+    // field, so a lamp that goes out darkens the light the bake gave its patch of the store.
+    void StoreLighting()
+    {
+        lamps = StoreShell.Roots.Select(n => GameObject.Find("/" + n)).Where(g => g != null)
+            .SelectMany(g => g.GetComponentsInChildren<Light>(false))
+            .Where(l => l.enabled && l.type != LightType.Directional).ToArray();
+        LampField(lamps.Select(l => l.transform.position).ToList(), FieldResolution, out nearest, out outside);
+        previous = new byte[lamps.Length];
+        pixels = new byte[FieldResolution * FieldResolution * 2];
+        field = new Texture2D(FieldResolution, FieldResolution, TextureFormat.RG16, false, true)
+            { name = "Full store live circuits", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        Shader.SetGlobalMatrix("_MarketWorldToLocal", StoreLightFrame);
+        Shader.SetGlobalFloat("_MarketFrame", 1f);
+        Shader.SetGlobalTexture("_MarketPower", field);
+        Shader.SetGlobalFloat("_MarketPowerBound", 1f);
+        Refresh(true);
+    }
+
+    // Each lamp's state into its texels, when any changed.
+    void Refresh(bool force)
+    {
+        bool changed = force;
+        for (int i = 0; i < lamps.Length; i++)
+        {
+            Light lamp = lamps[i];
+            byte on = (byte)(PowerSystem.PowerOn && lamp != null && lamp.isActiveAndEnabled && lamp.intensity > .001f ? 255 : 0);
+            if (previous[i] == on) continue;
+            previous[i] = on;
+            changed = true;
+        }
+        if (!changed) return;
+        byte mains = (byte)(PowerSystem.PowerOn ? 255 : 0);
+        for (int t = 0; t < nearest.Length; t++)
+        {
+            pixels[2 * t] = nearest[t] >= 0 ? previous[nearest[t]] : mains;
+            pixels[2 * t + 1] = outside[t];
+        }
+        field.SetPixelData(pixels, 0);
+        field.Apply(false, false);
     }
 }
