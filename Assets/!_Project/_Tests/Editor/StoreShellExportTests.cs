@@ -49,37 +49,37 @@ public class StoreShellExportTests
     [Test]
     public void Kinds_FromTheSceneNames()
     {
-        Assert.AreEqual(StoreShellExport.Kind.Wall, StoreShellExport.KindOfName("Finished_Wall_Wall_03"));
-        Assert.AreEqual(StoreShellExport.Kind.Wall, StoreShellExport.KindOfName("Cream_Wall_Panel_07"));
-        Assert.AreEqual(StoreShellExport.Kind.Wall, StoreShellExport.KindOfName("Panel_Rib_12"), "a panel isn't a pane of glass");
-        Assert.AreEqual(StoreShellExport.Kind.Wall, StoreShellExport.KindOfName("Original_Walls"), "plurals count");
-        Assert.AreEqual(StoreShellExport.Kind.Ceiling, StoreShellExport.KindOfName("Lobby_Lowered_Ceiling"));
-        Assert.AreEqual(StoreShellExport.Kind.Ceiling, StoreShellExport.KindOfName("Original_Roof_01"));
-        Assert.AreEqual(StoreShellExport.Kind.Floor, StoreShellExport.KindOfName("Backstreet_Floor"));
-        Assert.AreEqual(StoreShellExport.Kind.Facade, StoreShellExport.KindOfName("Canopy_Underside_01"), "the canopy before the ceiling");
-        Assert.AreEqual(StoreShellExport.Kind.Facade, StoreShellExport.KindOfName("Red_Brand_Fascia"));
-        Assert.AreEqual(StoreShellExport.Kind.Glazing, StoreShellExport.KindOfName("Storefront_Glass_02"), "glass before the storefront");
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Sales_Floor_Bin_02"), "a bin, whatever floor it's on");
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Door_Lining_Header_01"), "the doors' own");
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Upright_02"));
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Sales_Floor_Security_Antenna_01"), "the security gates at the doors");
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Portal_Header_01"), "an automatic door's frame is the door's");
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "White_Jamb_01", "White_Automatic_Portal_01", "Doors_And_Wall_Finishes" }));
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Portal_Protection_01"), "the bollards");
+        Assert.AreEqual(StoreShell.Kind.Wall, StoreShell.KindOfName("Finished_Wall_Wall_03"));
+        Assert.AreEqual(StoreShell.Kind.Wall, StoreShell.KindOfName("Cream_Wall_Panel_07"));
+        Assert.AreEqual(StoreShell.Kind.Wall, StoreShell.KindOfName("Panel_Rib_12"), "a panel isn't a pane of glass");
+        Assert.AreEqual(StoreShell.Kind.Wall, StoreShell.KindOfName("Original_Walls"), "plurals count");
+        Assert.AreEqual(StoreShell.Kind.Ceiling, StoreShell.KindOfName("Lobby_Lowered_Ceiling"));
+        Assert.AreEqual(StoreShell.Kind.Ceiling, StoreShell.KindOfName("Original_Roof_01"));
+        Assert.AreEqual(StoreShell.Kind.Floor, StoreShell.KindOfName("Backstreet_Floor"));
+        Assert.AreEqual(StoreShell.Kind.Facade, StoreShell.KindOfName("Canopy_Underside_01"), "the canopy before the ceiling");
+        Assert.AreEqual(StoreShell.Kind.Facade, StoreShell.KindOfName("Red_Brand_Fascia"));
+        Assert.AreEqual(StoreShell.Kind.Glazing, StoreShell.KindOfName("Storefront_Glass_02"), "glass before the storefront");
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOfName("Sales_Floor_Bin_02"), "a bin, whatever floor it's on");
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOfName("Door_Lining_Header_01"), "the doors' own");
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOfName("Upright_02"));
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOfName("Sales_Floor_Security_Antenna_01"), "the security gates at the doors");
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOfName("Portal_Header_01"), "an automatic door's frame is the door's");
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOf(new[] { "White_Jamb_01", "White_Automatic_Portal_01", "Doors_And_Wall_Finishes" }));
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOfName("Portal_Protection_01"), "the bollards");
     }
 
     [Test]
     public void Kinds_FromAboveWhenTheRendererIsUnnamed_StoppingAtFurniture()
     {
-        Assert.AreEqual(StoreShellExport.Kind.Wall, StoreShellExport.KindOf(new[] { "Body", "Walls_01", "Original_Walls" }));
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "Panel", "Sign_WELCOME_01", "Signs_And_Notices" }),
+        Assert.AreEqual(StoreShell.Kind.Wall, StoreShell.KindOf(new[] { "Body", "Walls_01", "Original_Walls" }));
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOf(new[] { "Panel", "Sign_WELCOME_01", "Signs_And_Notices" }),
             "a sign's panel is the sign's");
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "Mesh", "Architecture" }));
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "West_Wall_Centre_Pair_North_01", "WC_Finishing_01", "Furniture_And_Props" }), "the WC's fittings");
-        Assert.AreEqual(StoreShellExport.Kind.Wall, StoreShellExport.KindOf(new[] { "Finished_Wall_Wall_01", "Doors_And_Wall_Finishes" }),
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOf(new[] { "Mesh", "Architecture" }));
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOf(new[] { "West_Wall_Centre_Pair_North_01", "WC_Finishing_01", "Furniture_And_Props" }), "the WC's fittings");
+        Assert.AreEqual(StoreShell.Kind.Wall, StoreShell.KindOf(new[] { "Finished_Wall_Wall_01", "Doors_And_Wall_Finishes" }),
             "the walls' own folder doesn't make them doors");
-        Assert.AreEqual(StoreShellExport.Kind.Facade, StoreShellExport.KindOf(new[] { "Entrance_Canopy_01", "Doors" }), "the canopy over the doors is the building's");
-        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "Panel", "Ceiling_Lamp_Models_01", "Lighting" }));
+        Assert.AreEqual(StoreShell.Kind.Facade, StoreShell.KindOf(new[] { "Entrance_Canopy_01", "Doors" }), "the canopy over the doors is the building's");
+        Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOf(new[] { "Panel", "Ceiling_Lamp_Models_01", "Lighting" }));
     }
 
     [Test]

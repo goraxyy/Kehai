@@ -8,6 +8,7 @@ using Kehai.Store;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Kind = StoreShell.Kind;
 
 // The store's shape, for the art (the full-store art plan, M3 step 1, 7 December): Codex rebuilds
 // the building at full size in Blender from it ([M3_BRIEF.md](docs/agents/art/M3_BRIEF.md)).
@@ -43,8 +44,6 @@ public static class StoreShellExport
     // How far a found doorway may sit from the layout's, or differ in width, and still match.
     const float GapSlack = 0.35f;
 
-    public enum Kind { None, Wall, Floor, Ceiling, Facade, Glazing, Patch }
-
     [MenuItem("Kehai/Art/Export store shell")]
     static void Menu() => Debug.Log("StoreShellExport: " + Write(Path.Combine(KehaiBuild.ProjectRoot, Folder)));
 
@@ -56,61 +55,6 @@ public static class StoreShellExport
         EditorSceneManager.OpenScene(MiniStore.StoreScene, OpenSceneMode.Single);
         Debug.Log("StoreShellExport: " + Write(folder));
         EditorApplication.Exit(0);
-    }
-
-    // ---- what a renderer is ----
-
-    static readonly (Kind kind, string[] words)[] Words =
-    {
-        (Kind.Glazing, new[] { "glass", "glazing", "window", "pane" }),
-        (Kind.Facade, new[] { "parapet", "fascia", "canopy", "column", "awning", "storefront", "shopfront", "coping" }),
-        (Kind.Ceiling, new[] { "ceiling", "roof", "soffit" }),
-        (Kind.Floor, new[] { "floor", "pavement", "ground", "asphalt", "forecourt", "tarmac" }),
-        (Kind.Wall, new[] { "wall", "lining", "partition", "panel", "rib", "plinth", "cladding", "infill", "header", "jamb", "lintel", "doorway", "frame" }),
-    };
-
-    // Words that make a thing furniture, a sign, a lamp or a road marking, whatever else its name says.
-    static readonly HashSet<string> NotBuilding = new HashSet<string>
-    {
-        "bin", "upright", "sign", "signage", "label", "light", "lighting", "lamp", "mat", "bollard", "planter", "rack",
-        "shelf", "shelving", "trolley", "cage", "marking", "mark", "line", "arrow", "stripe", "dash", "hatching",
-        "tree", "planting", "greenery", "car", "vehicle", "container", "drain", "grille", "downpipe", "vent", "speaker",
-        "clock", "notice", "noticeboard", "board", "banner", "screen", "bench", "bike", "pallet", "bale", "door",
-        "recycling", "furnished", "counter", "checkout", "cabinet", "locker", "chiller", "freezer", "fridge", "refrigeration",
-        "antenna", "portal", "protection", "finishing",   // the automatic doors' frames are the doors', as the hinged doors' are
-    };
-
-    // A name's words: lower case, split at underscores, spaces and brackets, copy numbers and plural s dropped.
-    public static IEnumerable<string> WordsOf(string name) =>
-        name.Split('_', ' ', '(', ')', '-', '.')
-            .Where(w => w.Length > 0 && !char.IsDigit(w[0]))
-            .Select(w => w.ToLowerInvariant())
-            .Select(w => w.Length > 3 && w.EndsWith("s") && !w.EndsWith("ss") ? w.Substring(0, w.Length - 1) : w);
-
-    // What one name says, or None. "Not building" wins over any building word.
-    public static Kind KindOfName(string name)
-    {
-        var words = WordsOf(name).ToList();
-        if (words.Any(NotBuilding.Contains)) return Kind.None;
-        foreach (var (kind, list) in Words)
-            if (words.Any(w => list.Contains(w))) return kind;
-        return Kind.None;
-    }
-
-    // What a renderer is: its own name if that says, else the nearest name above it that does
-    // (a wall's pieces are often named Body or Mesh). Anything that says "not building" anywhere
-    // on the way up (a sign holding a panel, a lamp's frame) makes it not building, except the
-    // building's own folders (Doors_And_Wall_Finishes holds walls). Names from the renderer up.
-    public static Kind KindOf(IEnumerable<string> namesUp)
-    {
-        var names = namesUp.ToList();
-        if (names.Any(n => !BuildingFolders.Contains(n) && n != "Doors" && WordsOf(n).Any(NotBuilding.Contains))) return Kind.None;
-        foreach (string name in names)
-        {
-            Kind k = KindOfName(name);
-            if (k != Kind.None) return k;
-        }
-        return Kind.None;
     }
 
     // ---- a wall's openings ----
@@ -195,12 +139,12 @@ public static class StoreShellExport
         foreach (Transform root in roots)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(false))
             {
-                if (!r.enabled || Moving(r.transform)) continue;
-                Kind kind = KindOf(NamesUp(r.transform));
+                if (!r.enabled || StoreShell.Moving(r.transform)) continue;
+                Kind kind = StoreShell.KindOf(r.transform);
                 if (kind == Kind.None)
                 {
                     string path = PathOf(r.transform);
-                    if (BuildingFolders.Any(f => path.Contains("/" + f + "/")))
+                    if (StoreShell.BuildingFolders.Any(f => path.Contains("/" + f + "/")))
                     {
                         string model = StoreRoadside.Model(r.name);
                         skipped[model] = skipped.TryGetValue(model, out int n) ? n + 1 : 1;
@@ -215,23 +159,23 @@ public static class StoreShellExport
         foreach (Transform root in roots)
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
             {
-                if ((r.enabled && r.gameObject.activeInHierarchy) || Moving(r.transform)) continue;
+                if ((r.enabled && r.gameObject.activeInHierarchy) || StoreShell.Moving(r.transform)) continue;
                 string path = PathOf(r.transform);
                 if (path.Contains("/Inactive_Originals/")) continue;
-                Kind kind = KindOf(NamesUp(r.transform));
+                Kind kind = StoreShell.KindOf(r.transform);
                 if (kind == Kind.None) continue;
                 Piece hidden = Describe(r, kind);
                 hidden.hidden = true;
                 pieces.Add(hidden);
             }
-        GameObject patches = GameObject.Find(RoomLighting.PatchesName);
+        GameObject patches = GameObject.Find(RoomLighting.PatchesName);   // none in the saved scene: built at load
         if (patches != null)
             foreach (Renderer r in patches.GetComponentsInChildren<Renderer>(false))
                 pieces.Add(Describe(r, Kind.Patch));
 
         // The colliders that stand still: what the walls are made of where it counts.
         var colliders = roots.SelectMany(t => t.GetComponentsInChildren<Collider>(false))
-            .Where(c => c.enabled && !c.isTrigger && !Moving(c.transform) && c.GetComponentInParent<ShelfUnit>() == null)
+            .Where(c => c.enabled && !c.isTrigger && !StoreShell.Moving(c.transform) && c.GetComponentInParent<ShelfUnit>() == null)
             .Select(c => c.bounds).Where(b => b.size.sqrMagnitude > 1e-6f).ToList();
 
         var doors = new List<(string path, string kind, Bounds box, float turn, string[] rooms)>();
@@ -264,23 +208,6 @@ public static class StoreShellExport
         int notes = walls.Sum(w => w.notes.Count);
         return $"{rooms.Count} rooms, {walls.Count} walls ({notes} differences, {offLayout.Count} wall pieces off them), {doors.Count} doors, {lamps.Count} lamps, " +
                $"{pieces.Count(p => !p.hidden)} building renderers ({pieces.Count(p => p.hidden)} hidden) → {folder}";
-    }
-
-    // Doors, a chiller's glass, anything with a rigidbody: the game's own, never the building.
-    static bool Moving(Transform t) =>
-        t.GetComponentInParent<AutoDoubleDoor>() != null || t.GetComponentInParent<HingeDoor>() != null ||
-        t.GetComponentInParent<FurnitureDoor>() != null || t.GetComponentInParent<Rigidbody>() != null;
-
-    // The folders the building's pieces are kept in (SceneHierarchyOrganizer).
-    static readonly string[] BuildingFolders = { "Architecture", "Doors_And_Wall_Finishes", "Wall_Finishes", "Original_Walls", "Original_Surfaces" };
-
-    // The names from a thing up to its kind of folder (Architecture, Wall_Finishes), not the room
-    // folders above that (Sales_Floor, Storefront), whose names say nothing about what's in them.
-    static IEnumerable<string> NamesUp(Transform t)
-    {
-        var chain = new List<string>();
-        for (; t != null; t = t.parent) chain.Add(t.name);
-        return chain.Take(Mathf.Max(0, chain.Count - 2));
     }
 
     static string PathOf(Transform t)
