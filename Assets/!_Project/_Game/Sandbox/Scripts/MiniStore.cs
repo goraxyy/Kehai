@@ -81,7 +81,7 @@ namespace Kehai.Sandbox
 
         // Its walls, in the store's metres: (from, to, doorways as centre and width in metres).
         // The doorways keep their real width; the store's own doors are copied into them.
-        static readonly (Vector2 a, Vector2 b, float[] gaps)[] Walls =
+        public static readonly (Vector2 a, Vector2 b, float[] gaps)[] Walls =
         {
             (new Vector2(10f, -110f), new Vector2(85f, -110f), new[] { 42.5f, AutoDoorGap, 67.5f, AutoDoorGap }),   // the front
             (new Vector2(10f, -190f), new Vector2(85f, -190f), new float[0]),                                       // the back
