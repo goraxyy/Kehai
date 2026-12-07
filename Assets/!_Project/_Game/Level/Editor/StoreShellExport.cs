@@ -98,14 +98,15 @@ public static class StoreShellExport
     }
 
     // What a renderer is: its own name if that says, else the nearest name above it that does
-    // (a wall's pieces are often named Body or Mesh). A name above it that says "not building"
-    // (a sign's panel, a lamp's frame) stops the search. Names from the renderer up.
+    // (a wall's pieces are often named Body or Mesh). Anything that says "not building" anywhere
+    // on the way up (a sign holding a panel, a lamp's frame) makes it not building, except the
+    // building's own folders (Doors_And_Wall_Finishes holds walls). Names from the renderer up.
     public static Kind KindOf(IEnumerable<string> namesUp)
     {
-        foreach (string name in namesUp)
+        var names = namesUp.ToList();
+        if (names.Any(n => !BuildingFolders.Contains(n) && WordsOf(n).Any(NotBuilding.Contains))) return Kind.None;
+        foreach (string name in names)
         {
-            var words = WordsOf(name).ToList();
-            if (words.Any(NotBuilding.Contains)) return Kind.None;
             Kind k = KindOfName(name);
             if (k != Kind.None) return k;
         }
