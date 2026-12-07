@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -123,6 +124,125 @@ public sealed class StoreRoadsideTests
             Assert.IsTrue(StoreRoadside.Moves(leaf.transform, chiller.transform));
         }
         finally { UnityEngine.Object.DestroyImmediate(chiller); }
+    }
+
+    [Test]
+    public void TheFullStoresLight_ReadsItsOwn160MetreSquare()
+    {
+        // M3_BRIEF.md step 8: the texel at (u, v) is x = 50 + (u − .5)·160, z = −120 + (v − .5)·160.
+        foreach (var (u, v) in new[] { (0f, 0f), (.5f, .5f), (1f, 1f), (.25f, .8f) })
+        {
+            Vector2 uv = StoreRoadside.MapUV(StoreRoadside.StoreLightFrame, new Vector3(50f + (u - .5f) * 160f, 3f, -120f + (v - .5f) * 160f));
+            Assert.AreEqual(u, uv.x, 1e-4f);
+            Assert.AreEqual(v, uv.y, 1e-4f);
+        }
+        Assert.AreEqual(3f, StoreRoadside.StoreLightFrame.MultiplyPoint3x4(new Vector3(60f, 3f, -150f)).y, 1e-4f, "heights unchanged");
+        // M1 still reads the mini store's bake: the store's middle is the mini store's.
+        Vector2 middle = StoreRoadside.MapUV(StoreRoadside.HalfFrame, StoreRoadside.StoreCentre);
+        Assert.AreEqual(.5f, middle.x, 1e-4f);
+        Assert.AreEqual(.5f, middle.y, 1e-4f);
+    }
+
+    [Test]
+    public void EachLamp_LightsOnlyItsOwnRoom()
+    {
+        Assert.AreEqual("Outside", StoreRoadside.LightGroup("Pavement"));
+        Assert.AreEqual("Outside", StoreRoadside.LightGroup("Street"));
+        Assert.AreEqual("Backstreet", StoreRoadside.LightGroup("Backstreet"), "walled: its own");
+        Assert.AreEqual("Office", StoreRoadside.LightGroup("Office"));
+        var lamps = new[] { new Vector3(55f, 3f, -147f), new Vector3(17f, 3f, -130f), new Vector3(50f, 5f, -90f) };   // sales floor, office, car park
+        const int resolution = 64;
+        StoreRoadside.LampField(lamps, resolution, out int[] nearest, out byte[] outdoors);
+        int checkedRooms = 0, fellBack = 0;
+        for (int y = 0; y < resolution; y++)
+            for (int x = 0; x < resolution; x++)
+            {
+                int t = y * resolution + x;
+                Vector3 p = StoreRoadside.FieldPoint(x, y, resolution);
+                string area = Kehai.Store.StoreMap.AreaAt(p);
+                Assert.AreEqual(Kehai.Store.StoreMap.IsOutdoors(area) ? 255 : 0, outdoors[t], area);
+                int expected = area == "Sales floor" ? 0 : area == "Office" ? 1 : StoreRoadside.LightGroup(area) == "Outside" ? 2 : -1;
+                if (expected >= 0) { Assert.AreEqual(expected, nearest[t], $"{area} at {p}"); checkedRooms++; continue; }
+                // A room without lamps (the stockroom, the backstreet): the nearest lamp of all.
+                int closest = Enumerable.Range(0, lamps.Length).OrderBy(i => new Vector2(lamps[i].x - p.x, lamps[i].z - p.z).sqrMagnitude).First();
+                Assert.AreEqual(closest, nearest[t], $"{area} at {p}");
+                fellBack++;
+            }
+        Assert.Greater(checkedRooms, 0);
+        Assert.Greater(fellBack, 0);
+        // The sales floor beside the office wall takes the sales floor's lamp, not the nearer office one.
+        Assert.AreEqual(0, nearest[Texel(new Vector3(26f, 0f, -130f), resolution)]);
+        StoreRoadside.LampField(new Vector3[0], 8, out int[] none, out _);
+        Assert.IsTrue(none.All(i => i == -1), "no lamps: the mains alone");
+    }
+
+    static int Texel(Vector3 p, int resolution)
+    {
+        int x = Mathf.FloorToInt(((p.x - StoreRoadside.FieldCentre.x) / StoreRoadside.FieldSize + .5f) * resolution);
+        int y = Mathf.FloorToInt(((p.z - StoreRoadside.FieldCentre.z) / StoreRoadside.FieldSize + .5f) * resolution);
+        return y * resolution + x;
+    }
+
+    [Test]
+    public void TheFullStoresLight_GoesOnCopies_AndLeavesTheMiniStoresAlone()
+    {
+        var shader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/!_Project/_Game/Sandbox/Shaders/RoadsideArt.shader");
+        Assert.IsNotNull(shader);
+        var miniLight = new Texture2D(2, 2);
+        var storeLight = new Texture2D(2, 2);
+        var shop = new Texture2D(2, 2);
+        var road = new Texture2D(2, 2);
+        var art = new Material(shader);
+        var other = new Material(Shader.Find("Hidden/InternalErrorShader"));
+        var made = new System.Collections.Generic.Dictionary<Material, Material>();
+        try
+        {
+            art.SetTexture("_Irradiance", miniLight);
+            Material[] lit = StoreRoadside.StoreMaterials(new[] { art, other, null, art }, storeLight, shop, road, made);
+            Assert.AreNotSame(art, lit[0]);
+            Assert.AreSame(lit[0], lit[3], "one copy per material");
+            Assert.AreSame(other, lit[1], "not Codex's: as it is");
+            Assert.IsNull(lit[2]);
+            Assert.AreSame(storeLight, lit[0].GetTexture("_Irradiance"));
+            Assert.AreSame(shop, lit[0].GetTexture("_ShopReflection"));
+            Assert.AreSame(road, lit[0].GetTexture("_RoadReflection"));
+            Assert.AreSame(miniLight, art.GetTexture("_Irradiance"), "the asset keeps the mini store's light");
+            Assert.AreSame(lit[0], StoreRoadside.StoreMaterials(new[] { art }, storeLight, shop, road, made)[0], "and keeps its copy");
+        }
+        finally
+        {
+            foreach (Material m in made.Values) UnityEngine.Object.DestroyImmediate(m);
+            foreach (UnityEngine.Object o in new UnityEngine.Object[] { art, other, miniLight, storeLight, shop, road }) UnityEngine.Object.DestroyImmediate(o);
+        }
+    }
+
+    [Test]
+    public void TheStoresShell_IsReadFromWhereThePiecesHang()
+    {
+        var root = new GameObject("Supermarket");
+        try
+        {
+            Transform room = new GameObject("Sales_Floor").transform;
+            room.SetParent(root.transform);
+            Transform folder = new GameObject("Architecture").transform;
+            folder.SetParent(room);
+            Transform wall = new GameObject("Finished_Wall_03").transform;
+            wall.SetParent(folder);
+            Transform body = new GameObject("Body").transform;
+            body.SetParent(wall);
+            Transform loose = new GameObject("Mesh").transform;
+            loose.SetParent(room);
+            Assert.AreEqual(StoreShell.Kind.Wall, StoreShell.KindOf(body), "from the wall it's part of");
+            Assert.AreEqual(StoreShell.Kind.None, StoreShell.KindOf(loose), "the room's own folder says nothing");
+            Assert.IsFalse(StoreShell.Moving(body));
+            Transform door = new GameObject("Office_Door").transform;
+            door.SetParent(room);
+            door.gameObject.AddComponent<Rigidbody>();
+            Transform panel = new GameObject("Panel").transform;
+            panel.SetParent(door);
+            Assert.IsTrue(StoreShell.Moving(panel), "what moves is the game's");
+        }
+        finally { UnityEngine.Object.DestroyImmediate(root); }
     }
 
     static void Add(GameObject art, string name, float height, int materials)
