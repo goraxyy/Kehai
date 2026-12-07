@@ -78,17 +78,19 @@ Optionally, the 23 missing products in Codex's style (owner's Q3). Then repeat M
    [`STORE_SHELL.md`](STORE_SHELL.md), both generated. Codex's brief is [`M3_BRIEF.md`](M3_BRIEF.md).
    - **The layout** (rooms, wall lines, doorways) is `MiniStore.Rooms` and `MiniStore.Walls` in store metres: the one Codex's mini store already follows.
    - **Measured in the scene:**
-     - each wall's thickness and top, from the still, non-trigger colliders straddling its line;
+     - each wall's two faces (the median of its pieces' sides at 1 m) and top, from the still, non-trigger colliders straddling its line;
      - its openings (nothing at 1 m), each with its head and its door;
-     - the rooms' floors and ceilings, the doors, the lamps (`Light` components, not the lamp models), the outdoor ground;
+     - the rooms' floors and ceilings, on the pieces' own triangles (not their boxes); the doors; the lamps (`Light` components, not the lamp models), with `intensity_in_play` (`PowerSystem.LampBoost`, 1.5); the outdoor ground;
+     - pieces that draw nothing themselves (`hidden`), and wall pieces on none of the lines (`off_layout_walls`);
      - every building renderer, sorted by name (`KindOf`: walls, floors, ceilings, facade, glazing). A sign, a lamp, a door, a door frame or furniture anywhere above a piece keeps it the game's. This list is what step 4 hides.
    - **Found:**
      - the backstreet's west side is open below a wall band at 4 m (the mini store closes it);
      - the office–staff room door is 1.5 m at x 23.5 (the mini store moved it);
-     - the `Original_Walls` and `Original_Floor` pieces only collide (no renderer);
+     - the `Original_Walls` pieces (202) have their renderers off: they only collide. `Original_Floor_01`'s is off too; the stockroom's and cold room's floors are the patches `RoomLighting` cuts from it at load;
+     - the roof has a hole over the backstreet (its triangles, not its box), as `RoomLighting`'s "open service yard" says;
      - the front wall has no windows (owner's Q8 in the brief);
      - the room patches (`RoomLighting`) are built at load, so none are in the saved scene.
-   - **Tests:** `StoreShellExportTests` (7, all pass).
+   - **Tests:** `StoreShellExportTests` (8, all pass), with `StoreRoadsideTests` and `MiniStoreTests`.
 2. **A new Blender file** (`Roadside Market Full Store.blend`). A script builds it from copies of Codex's envelope, glazing, canopy, ceiling, lighting and finish pieces, laid out from `store_shell.json`:
    - at full metres;
    - the backstreet and the parking lot per the owner's Q2;
@@ -99,7 +101,7 @@ Optionally, the 23 missing products in Codex's style (owner's Q3). Then repeat M
    - **Separate names,** so the mini store's `Illumination.png` and reflections stay its own.
    - On the PC's RTX 4090 if the Mac–PC link exists (owner's Q6), else overnight on the Mac.
 4. **Export, import, bind** (the game side, Claude's: build it while Codex works):
-   - `RoadsideArtImport` takes the `Building` role into `Prefabs/Building.prefab` at its pivots. The building's materials are copies with the `_Store` pictures, since the importer gives every material today's `Illumination.png` and reflections;
+   - `RoadsideArtImport` takes the `Building` role into `Prefabs/Building.prefab` at its pivots (**done 7 December**, so an export with it can't reach the mini store's `Art.prefab`). Left: the building's materials as copies with the `_Store` pictures, since the importer gives every material today's `Illumination.png` and reflections;
    - `StoreRoadside` places it at the world origin and hides the renderers `StoreShellExport` lists (colliders stay). That needs `KindOf` moved where a player can run it, with the same tests;
    - `_MarketPower` widens to the full store (the 96² field over 94 m becomes about 192² over 190 m, or one per room).
 5. **Gate and builds as in M1.**

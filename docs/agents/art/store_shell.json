@@ -338,8 +338,7 @@
     {"name": "Backstreet_Floor_01", "min": [10.08,0.00,-174.93], "max": [24.93,0.02,-150.08]}
   ],
   "off_layout_walls": [
-    {"path": "Supermarket/WC/Furniture_And_Props/WC_Finishing_01/West_Wall_Centre_Pair_North_01", "area": "WC", "centre": [10.66,0.91,-115.41], "size": [0.98,1.77,0.99]},
-    {"path": "Supermarket/WC/Furniture_And_Props/WC_Finishing_01/West_Wall_Centre_Pair_South_01", "area": "WC", "centre": [10.66,0.91,-117.91], "size": [0.98,1.77,0.99]}
+
   ],
   "building_renderers": [
     {"path": "Exterior/Service_Yard/Architecture/Panel_Rib_01", "kind": "wall", "area": "West alley", "centre": [9.88,5.50,-174.00], "size": [0.21,3.00,0.04], "turn": 0.00, "hidden": false, "mesh": "Cube", "materials": ["Facade Steel"]},
@@ -1032,8 +1031,6 @@
     {"path": "Supermarket/WC/Doors_And_Wall_Finishes/Finished_Wall_Wall_06", "kind": "wall", "area": "West alley", "centre": [9.99,6.00,-122.50], "size": [0.03,4.00,5.00], "turn": 0.00, "hidden": false, "mesh": "Cube", "materials": ["Room Walls"]},
     {"path": "Supermarket/WC/Doors_And_Wall_Finishes/Finished_Wall_Wall_07", "kind": "wall", "area": "West alley", "centre": [9.99,2.00,-117.50], "size": [0.03,4.00,5.00], "turn": 0.00, "hidden": false, "mesh": "Cube", "materials": ["Room Walls"]},
     {"path": "Supermarket/WC/Doors_And_Wall_Finishes/Finished_Wall_Wall_08", "kind": "wall", "area": "West alley", "centre": [9.99,6.00,-117.50], "size": [0.03,4.00,5.00], "turn": 0.00, "hidden": false, "mesh": "Cube", "materials": ["Room Walls"]},
-    {"path": "Supermarket/WC/Furniture_And_Props/WC_Finishing_01/West_Wall_Centre_Pair_North_01", "kind": "wall", "area": "WC", "centre": [10.66,0.91,-115.41], "size": [0.98,1.77,0.99], "turn": 270.00, "hidden": false, "mesh": "TallPlant Body", "materials": ["Warm White","Soil","Light Oak","Leaf Dark","Leaf Light"]},
-    {"path": "Supermarket/WC/Furniture_And_Props/WC_Finishing_01/West_Wall_Centre_Pair_South_01", "kind": "wall", "area": "WC", "centre": [10.66,0.91,-117.91], "size": [0.98,1.77,0.99], "turn": 270.00, "hidden": false, "mesh": "TallPlant Body", "materials": ["Warm White","Soil","Light Oak","Leaf Dark","Leaf Light"]},
     {"path": "Exterior/Parking/Roads_And_Furniture/Parking_Floor_01", "kind": "floor", "area": "Street", "centre": [49.00,0.01,-79.50], "size": [98.00,0.02,52.00], "turn": 0.00, "hidden": false, "mesh": "Cube", "materials": ["Parking Asphalt"]},
     {"path": "Exterior/Parking/Roads_And_Furniture/Public_Approach_Road_Floor_01", "kind": "floor", "area": "Street", "centre": [49.00,0.01,-48.50], "size": [112.00,0.02,10.00], "turn": 0.00, "hidden": false, "mesh": "Cube", "materials": ["Parking Asphalt"]},
     {"path": "Exterior/Service_Yard/Architecture/Backstreet_Floor_01", "kind": "floor", "area": "Backstreet", "centre": [17.50,0.01,-162.50], "size": [14.85,0.02,24.85], "turn": 0.00, "hidden": false, "mesh": "Cube", "materials": ["Backstreet floor"]},

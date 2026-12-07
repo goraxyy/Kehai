@@ -51,8 +51,7 @@ Openings are where nothing stands at 1 m: (from..to along the wall, the head's h
 
 Wall pieces on none of the layout's lines (walls, or the sides of openings, the layout doesn't have):
 
-- `West_Wall_Centre_Pair_North` in WC (1): at (10.66, -115.41), 0.98 × 1.77 × 0.99 m
-- `West_Wall_Centre_Pair_South` in WC (1): at (10.66, -117.91), 0.98 × 1.77 × 0.99 m
+none.
 
 ## Doors, lamps, outside
 
@@ -66,7 +65,7 @@ Wall pieces on none of the layout's lines (walls, or the sides of openings, the 
 
 | Kind | Renderers | By area |
 |---|---|---|
-| wall | 480 | Sales floor 100, South yard 91, West alley 84, Lobby 77, Pavement 67, Cold storage 20, Backstreet 18, WC 9, Stockroom 7, Office 4, Staff room 3 |
+| wall | 478 | Sales floor 100, South yard 91, West alley 84, Lobby 77, Pavement 67, Cold storage 20, Backstreet 18, Stockroom 7, WC 7, Office 4, Staff room 3 |
 | floor | 8 | Street 2, Lobby 1, Office 1, Sales floor 1, Staff room 1, WC 1, Backstreet 1 |
 | ceiling | 5 | Lobby 1, Office 1, Sales floor 1, Staff room 1, WC 1 |
 | facade | 14 | Pavement 5, Sales floor 3, South yard 3, Street 3 |

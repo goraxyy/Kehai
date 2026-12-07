@@ -25,12 +25,13 @@ so read the JSON rather than copying numbers out of it.
 
 | In the JSON | What it is |
 |---|---|
-| `rooms` | the rooms as rectangles (`min`, `max` in x and z), with each one's floor height and ceiling height(s); `outdoors` for the backstreet |
-| `walls` | the wall lines (`from` → `to`), with each wall's thickness and top (`collider_top_y` is what plays, `look_top_y` is with the parapet), and its `openings` (`from`..`to` along the wall, `head_y`, the `door` in it) |
+| `rooms` | the rooms as rectangles (`min`, `max` in x and z), with each one's floor height (`floor_y`, and `floor_from`: what it was read from) and ceiling height(s), measured on the pieces' own triangles; `outdoors` for the backstreet |
+| `walls` | the wall lines (`from` → `to`), with where each wall's two faces are across its line (`collider_faces` is what plays, `look_faces` is the game's look), its top (`collider_top_y`, `look_top_y` with the parapet), and its `openings` (`from`..`to` along the wall, `head_y`, the `door` in it) |
 | `doors` | the doors (automatic pairs and hinged doors): where they are, their size, the rooms each side |
-| `lamps`, `sun` | every light: position, aim, type, range, angle, intensity and colour |
+| `lamps`, `sun` | every light: position, aim, type, range, angle, colour, and its intensity as saved and as played (`intensity_in_play`: the game plays every lamp 1.5 times as bright and the sun off) |
 | `outdoor_areas` | the ground outside: the car park, the approach road, the backstreet |
-| `building_renderers` | the pieces of the game's building that your art replaces: path, kind (wall, floor, ceiling, facade), box, turn, mesh and materials. They show where every panel, plinth, rib, fascia and parapet is today |
+| `building_renderers` | the pieces of the game's building that your art replaces: path, kind (wall, floor, ceiling, facade), box, turn, mesh and materials. They show where every panel, plinth, rib, fascia and parapet is today. `"hidden": true` marks pieces that draw nothing themselves (the walls' colliders, the whole floor the game cuts room patches from) |
+| `off_layout_walls` | wall pieces on none of the wall lines: walls the layout doesn't have (none today) |
 
 **The frame: the store's own metres, at full size.** It's not the mini store's half size, and the origin is
 not moved. Blender X = the game's x (east), Blender Y = the game's z (north, toward the street), Blender Z = up.
@@ -58,8 +59,9 @@ door (the office's door to the staff room). The full store's doors are where `op
    - **A floor in every room,** and a ceiling in every indoor room at its `ceiling_y`: lowered ceilings in
      the lobby, WC, office and staff room, and the roof's underside over the sales floor, stockroom and cold
      storage.
-   - **The backstreet open to the sky.** Its west side is open too, below a band of wall, onto the alley
-     west of the building (the first difference in [`STORE_SHELL.md`](STORE_SHELL.md#where-the-scene-and-the-layout-differ)).
+   - **The backstreet open to the sky** (the roof has a hole over it). Its west side is open too, below a
+     band of wall, onto the alley west of the building (the first difference in
+     [`STORE_SHELL.md`](STORE_SHELL.md#where-the-scene-and-the-layout-differ)).
    - **The storefront:** the front wall, the two entrances, the fascia and parapet, and the canopy with its
      columns, where `building_renderers` has them today (`Canopy_Underside`, `Canopy_Column`, `Entrance_Canopy`).
    - **Outside** (the owner's Q2): the backstreet's ground, the car park and the approach road (`outdoor_areas`).
@@ -68,12 +70,16 @@ door (the office's door to the staff room). The full store's doors are where `op
 4. **The look must agree with what plays.** Karen's sight, her hearing, hiding and walking all use the
    game's colliders, which stay as they are:
    - **Solid where the game is solid.** No see-through glass in a solid wall. The game's front wall has no
-     windows, so windows wait on the owner's Q8 (see below). Until then, any window you draw is opaque, with
-     blinds or frosted glass on an opaque material.
+     windows, so windows wait on the owner's
+     [Q8](../../you/plans/full-store-art.md#questions-for-you). Until then, any window you draw is opaque,
+     with blinds or frosted glass on an opaque material.
    - **Open where the game is open.** Each opening is clear from the floor to its `head_y`, across its whole
      width.
-   - **Faces within 2 cm of the game's.** Wall faces on the wall's thickness, floors at `floor_y`: a floor
-     drawn higher would hide your feet in it.
+   - **Faces within 2 cm of the game's.** Each wall's faces at its `collider_faces`. The game's walls are
+     thin panels, so yours are too where you can walk up to them: a face drawn further out than the
+     collider lets the camera into the wall. Ribs, plinths and skirting may stand out from a face as the
+     game's own do (see them in `building_renderers`). Floors at `floor_y`: a floor drawn higher would hide
+     your feet in it.
 5. **What stays the game's (don't model it, and leave room for it):**
    - the doors: the automatic pairs, the hinged doors and their frames (`White_Jamb`, `White_Header`,
      `Portal_Header`, `Door_Lining_Header`);
@@ -99,16 +105,18 @@ door (the office's door to the staff room). The full store's doors are where `op
    - **Reflections:** two captures as before, encoded like today's. `ReflectionShop_Store.png` is taken in
      the middle of the sales floor (55, 1.6, −147.5), and `ReflectionRoad_Store.png` in the car park
      (49, 1.6, −80).
-   - **Lit by the game's lights:** each lamp in `lamps` at its place, aim, colour and range, all on. The sun
-     is the JSON's `sun` (it's night, so it's off).
+   - **Lit by the game's lights, as played:** each lamp in `lamps` at its place, aim, colour and range, at
+     its `intensity_in_play`, all on. No sun: the game turns it off (night).
    - **Don't overwrite** `Illumination.png`, `ReflectionShop.png` or `ReflectionRoad.png`: the mini store uses them.
 9. **The export.** Add `"Building"` to `roles` in `export_market.py`. Export the whole file to
    `Exchange-full-store`, as in M2, with the three `_Store` pictures in its `Textures` folder.
 
-## What the game does with it (Claude's part, not built yet)
+## What the game does with it (Claude's part)
 
-The game can't take in the building yet. Claude builds the game side while you work:
-- the importer takes the `Building` role into `Prefabs/Building.prefab`, at the store's own positions;
+**Already in:** the importer keeps `Building` cells out of the mini store. It saves them into
+`Prefabs/Building.prefab`, at the store's own positions, so exporting them with M2's modules is safe.
+
+**Not built yet** (Claude builds it while you work):
 - the building's materials get the three `_Store` pictures, so the mini store keeps its own;
 - in the full store, the game:
   - hides the pieces listed in `building_renderers` (their colliders stay);
@@ -133,8 +141,6 @@ frame rate (art on and off), and makes the Mac and Windows builds.
 
 Quick-pass quality is the goal: the owner redesigns the art before launch.
 
-## The owner's questions, before Codex starts
+## Before you start
 
-| # | Question | Options | Claude's pick |
-|---|---|---|---|
-| Q8 | The storefront's windows. Your mini store has shop windows, but the game's front wall is solid (only the two entrances are open), and Karen can't see through it. | **a)** opaque windows (blinds or frosted): the look and the game agree; **b)** clear windows you see through: Karen still can't, and you can't walk through. A hiding place you think is in view isn't; **c)** clear windows, and the game's wall gets glass Karen sees through (a gameplay change, tested like any other) | **a**, for now: c is a separate change to her senses |
+The owner answers [Q8](../../you/plans/full-store-art.md#questions-for-you), the storefront's windows.

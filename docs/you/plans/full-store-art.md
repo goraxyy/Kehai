@@ -56,7 +56,7 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 | Q5 | Builds may carry Codex's art? | **✅ yes, private builds only** (30 November; reverses 28 November's "no build carries it"). Public builds and the repo never do | |
 | Q6 | Where does M3's lighting bake run? | **✅ the PC** (30 November): needs the Mac–PC link first, [`PC_SETUP.md`](../../../tools/run/PC_SETUP.md), about 20 minutes of yours | |
 | Q7 | Upload Codex's art privately to `kehai-assets`, for the PC? | **✅ done 30 November** (your go): `Kehai-codex-roadside-art.zip`, 22 MB, in release `2026-11-30` | |
-| Q8 | **New, 7 December.** The storefront's windows: Codex's mini store has shop windows; the game's front wall is solid, and Karen can't see through it | **a)** opaque windows (blinds or frosted): look and play agree; **b)** clear windows you see through, Karen still can't, and a spot you think is in view isn't; **c)** clear windows and the game's wall gets glass Karen sees through (a change to her senses, tested like any) | **a** for now ([the brief](../../agents/art/M3_BRIEF.md#the-owners-questions-before-codex-starts)) |
+| Q8 | **New, 7 December.** The storefront's windows: Codex's mini store has shop windows; the game's front wall is solid, and Karen can't see through it | **a)** opaque windows (blinds or frosted): look and play agree; **b)** clear windows you see through, Karen still can't, and a spot you think is in view isn't; **c)** clear windows and the game's wall gets glass Karen sees through (a change to her senses, tested like any) | **a** for now: c is a separate change to her senses. Codex's mini store has glass along its front |
 
 ## Progress
 
