@@ -113,19 +113,18 @@ door (the office's door to the staff room). The full store's doors are where `op
 
 ## What the game does with it (Claude's part)
 
-**Already in:** the importer keeps `Building` cells out of the mini store. It saves them into
-`Prefabs/Building.prefab`, at the store's own positions. That route is built but hasn't yet run on a real
-exchange: Claude tries it on yours first.
+All built (7 December), but none of it has run on a real exchange yet: Claude tries it on yours first.
+- The importer keeps `Building` cells out of the mini store. It saves them into `Prefabs/Building.prefab`,
+  at the store's own positions, with the three `_Store` pictures when the `Textures` folder has them.
+- In the full store, the game:
+  - shows the building and hides the pieces listed in `building_renderers` (their colliders stay);
+  - lights the building, the gondolas, the modules and the products with the `_Store` pictures, read in
+    the frame above (copies of the materials, so the mini store keeps its own);
+  - dims the light around each lamp when it goes out, room by room, as the mini store does.
 
-**Not built yet** (Claude builds it while you work):
-- the building's materials get the three `_Store` pictures, so the mini store keeps its own;
-- in the full store, the game:
-  - hides the pieces listed in `building_renderers` (their colliders stay);
-  - reads the light map in the frame above;
-  - dims each fitting with the lamp under it, as the mini store does.
-
-Until that's in, check your work in Blender against `Shell reference`. Look at every wall face and every
-opening, and at each door's box from `doors`.
+If the `_Store` pictures are missing, the building is lit with the mini store's light, so send all three.
+Check your work in Blender against `Shell reference`: every wall face, every opening, and each door's box
+from `doors`.
 
 ## Handing it back
 

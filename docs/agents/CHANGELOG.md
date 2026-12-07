@@ -1,5 +1,11 @@
 # Changelog
 
+- **2026-12-07 — 0.5.2 branch, not released.** Codex's building on the full store, the game side (the full-store art plan, M3); waits on Codex's export to run for real.
+  - **The importer** keeps Codex's `Building` cells out of the mini store, in `Prefabs/Building.prefab` at the store's own metres, with the full store's own light bake and reflections (`_Store` pictures) when the export has them.
+  - **The full store** shows the building and stops drawing its own walls, floors, ceilings and storefront (their colliders stay). The building, the gondolas, the modules and the products are lit by the full store's bake, through copies of their materials, so the mini store keeps its own.
+  - **Each lamp dims its own patch** when it goes out, room by room, as in the mini store; outdoors takes the road's reflections. The art's shader learnt the full store's frame (`_MarketFrame`); the mini store's look is unchanged.
+  - **Not yet seen:** nothing has run on a real export or in Play, since Codex hasn't made the building yet. Without the art, nothing changes.
+
 - **2026-11-30 — 0.5.2 branch, not released.** Codex's art on the full store, first step (the full-store art plan, M1).
   - **Codex's 57 product models** stand in for the game's looks on every shelf and in your hands; the 23 Codex didn't model keep the game's (the owner's call).
   - **Codex's gondola** goes onto the full store's double-sided gondolas, tall and low: 80 shelves, placed the way the mini store places it on the same models. The game's own look is hidden; colliders, slots and stock stay the game's.

@@ -65,5 +65,5 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 - [x] **M1** products and gondolas on the full store (80 shelves); art costs about 5% (39 vs 41 fps walking on the Mac's High); Mac and Windows builds; private release
 - [ ] **M2** the other 15 fixture models (138 fixtures: end pieces, chillers, freezers, wall shelves, till shelves): **[Codex's brief](../../agents/art/M2_BRIEF.md)** ready to hand over; the game side already knows Codex's modules
 - [x] **M3 prep (7 December):** the store's shape exported from the scene ([summary](../../agents/art/STORE_SHELL.md)) and **[Codex's M3 brief](../../agents/art/M3_BRIEF.md)**, ready to hand over once you've answered Q8. Found: the backstreet's west side is open onto the alley; the front wall has no windows
-- [ ] **M3 game side** (Claude, while Codex works): the importer takes Codex's building, and the full store shows it with its own light bake
+- [x] **M3 game side (7 December)** (Claude, while Codex works): the importer takes Codex's building, and the full store shows it with its own light bake. Built and tested; it first runs for real on Codex's export
 - [ ] **M3** the building at full size, re-baked (Codex)
