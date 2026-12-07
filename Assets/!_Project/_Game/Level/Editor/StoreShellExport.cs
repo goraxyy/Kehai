@@ -63,7 +63,7 @@ public static class StoreShellExport
     static readonly (Kind kind, string[] words)[] Words =
     {
         (Kind.Glazing, new[] { "glass", "glazing", "window", "pane" }),
-        (Kind.Facade, new[] { "parapet", "fascia", "canopy", "column", "portal", "awning", "storefront", "shopfront", "coping" }),
+        (Kind.Facade, new[] { "parapet", "fascia", "canopy", "column", "awning", "storefront", "shopfront", "coping" }),
         (Kind.Ceiling, new[] { "ceiling", "roof", "soffit" }),
         (Kind.Floor, new[] { "floor", "pavement", "ground", "asphalt", "forecourt", "tarmac" }),
         (Kind.Wall, new[] { "wall", "lining", "partition", "panel", "rib", "plinth", "cladding", "infill", "header", "jamb", "lintel", "doorway", "frame" }),
@@ -77,7 +77,7 @@ public static class StoreShellExport
         "tree", "planting", "greenery", "car", "vehicle", "container", "drain", "grille", "downpipe", "vent", "speaker",
         "clock", "notice", "noticeboard", "board", "banner", "screen", "bench", "bike", "pallet", "bale", "door",
         "recycling", "furnished", "counter", "checkout", "cabinet", "locker", "chiller", "freezer", "fridge", "refrigeration",
-        "antenna",
+        "antenna", "portal", "protection",   // the automatic doors' frames are the doors', as the hinged doors' are
     };
 
     // A name's words: lower case, split at underscores, spaces and brackets, copy numbers and plural s dropped.

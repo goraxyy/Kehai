@@ -63,6 +63,9 @@ public class StoreShellExportTests
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Door_Lining_Header_01"), "the doors' own");
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Upright_02"));
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Sales_Floor_Security_Antenna_01"), "the security gates at the doors");
+        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Portal_Header_01"), "an automatic door's frame is the door's");
+        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "White_Jamb_01", "White_Automatic_Portal_01", "Doors_And_Wall_Finishes" }));
+        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOfName("Portal_Protection_01"), "the bollards");
     }
 
     [Test]
