@@ -9,6 +9,10 @@ public class PowerSystem : MonoBehaviour
 {
     public static PowerSystem Instance { get; private set; }
 
+    // Every lamp plays this much brighter than the scene saves it (set at load, below). The art's
+    // light bake reads it (StoreShellExport).
+    public const float LampBoost = 1.5f;
+
     [Header("What the power drives")]
     [Tooltip("Every Light underneath here goes out with the mains.")]
     public Transform lightRoot;
@@ -80,7 +84,7 @@ public class PowerSystem : MonoBehaviour
             if (light.type == LightType.Directional) light.intensity = 0f;
         Collect();
         foreach (Light light in lights)
-            if (light != null && light.type != LightType.Directional) light.intensity *= 1.5f;
+            if (light != null && light.type != LightType.Directional) light.intensity *= LampBoost;
         if (GetComponent<BlackoutRendering>() == null) gameObject.AddComponent<BlackoutRendering>();
     }
 

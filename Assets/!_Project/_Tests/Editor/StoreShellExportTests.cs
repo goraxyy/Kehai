@@ -82,6 +82,23 @@ public class StoreShellExportTests
     }
 
     [Test]
+    public void Heights_FollowTheTriangles_NotTheBox()
+    {
+        // A roof of two strips, 0..4 and 6..10 in x, at 8 m: the gap between has none, though the box spans it.
+        var v = new[]
+        {
+            new Vector3(0, 8, 0), new Vector3(4, 8, 0), new Vector3(4, 8, 10), new Vector3(0, 8, 10),
+            new Vector3(6, 8, 0), new Vector3(10, 8, 0), new Vector3(10, 8, 10), new Vector3(6, 8, 10),
+        };
+        var t = new[] { 0, 2, 1, 0, 3, 2, 4, 6, 5, 4, 7, 6 };
+        Matrix4x4 up = Matrix4x4.Translate(new Vector3(0, 0.5f, 0));
+        Assert.AreEqual(8.5f, StoreShellExport.HeightsAt(v, t, up, new Vector2(2f, 5f)).Single(), 1e-4f, "moved by its transform");
+        Assert.IsEmpty(StoreShellExport.HeightsAt(v, t, up, new Vector2(5f, 5f)), "the gap");
+        Assert.IsEmpty(StoreShellExport.HeightsAt(new[] { new Vector3(0, 0, 0), new Vector3(1, 3, 0), new Vector3(0, 3, 0) }, new[] { 0, 1, 2 }, Matrix4x4.identity, new Vector2(0.2f, 0f)),
+            "an upright face is neither floor nor ceiling");
+    }
+
+    [Test]
     public void TheLayoutsDoorways_LieOnTheirWalls()
     {
         foreach (var (a, b, gaps) in MiniStore.Walls)

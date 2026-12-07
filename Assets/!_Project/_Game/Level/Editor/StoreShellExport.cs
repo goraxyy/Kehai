@@ -165,6 +165,9 @@ public static class StoreShellExport
         public string mesh;
         public string[] materials;
         public string area;
+        public bool hidden;          // its renderer is off or it's inactive (the game may still draw from it)
+        public Mesh source;          // for where it actually covers
+        public Matrix4x4 toWorld;
     }
 
     sealed class WallLine
@@ -172,7 +175,8 @@ public static class StoreShellExport
         public Vector2 a, b;
         public float[] gaps;
         public bool alongX;
-        public float line, from, to, thickness, lookThickness, colliderTop, lookTop;
+        public float line, from, to, colliderTop, lookTop;
+        public Vector2 colliderFaces, lookFaces;   // the wall's two faces across its line (min, max)
         public List<Vector2> openings = new List<Vector2>();
         public List<float> heads = new List<float>();
         public List<string> doors = new List<string>();
@@ -205,6 +209,21 @@ public static class StoreShellExport
                 }
                 pieces.Add(Describe(r, kind));
             }
+        // Building pieces whose renderer is off or that are inactive (not the kept-for-reference
+        // originals): the game may still draw from them (RoomLighting cuts the rooms' floor and
+        // ceiling patches from the whole floor and roof at load).
+        foreach (Transform root in roots)
+            foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if ((r.enabled && r.gameObject.activeInHierarchy) || Moving(r.transform)) continue;
+                string path = PathOf(r.transform);
+                if (path.Contains("/Inactive_Originals/")) continue;
+                Kind kind = KindOf(NamesUp(r.transform));
+                if (kind == Kind.None) continue;
+                Piece hidden = Describe(r, kind);
+                hidden.hidden = true;
+                pieces.Add(hidden);
+            }
         GameObject patches = GameObject.Find(RoomLighting.PatchesName);
         if (patches != null)
             foreach (Renderer r in patches.GetComponentsInChildren<Renderer>(false))
@@ -227,20 +246,24 @@ public static class StoreShellExport
         var lamps = roots.SelectMany(t => t.GetComponentsInChildren<Light>(false)).Where(l => l.enabled).ToList();
         Light sun = Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude).FirstOrDefault(l => l.type == LightType.Directional && l.enabled);
 
-        var rooms = MiniStore.Rooms.Select(r => (r.name, r.store, r.outdoors, floor: FloorAt(r.store, pieces), ceilings: r.outdoors ? new List<float>() : CeilingsOver(r.store, pieces),
+        var rooms = MiniStore.Rooms.Select(r => (r.name, r.store, r.outdoors, floor: FloorAt(r.store, pieces), ceilings: CeilingsOver(r.store, pieces),
             lamps: lamps.Count(l => r.store.Contains(new Vector2(l.transform.position.x, l.transform.position.z))))).ToList();
 
         // Outside: each ground piece that isn't an indoor room's floor (the car park, the road, the backstreet).
         var indoor = new HashSet<string>(MiniStore.Rooms.Where(r => !r.outdoors).Select(r => r.name));
-        var outdoors = pieces.Where(p => p.kind == Kind.Floor && !indoor.Contains(p.area))
+        var outdoors = pieces.Where(p => !p.hidden && p.kind == Kind.Floor && !indoor.Contains(p.area))
             .Select(p => (p.path.Substring(p.path.LastIndexOf('/') + 1), p.box)).ToList();
+
+        // Wall pieces near none of the layout's lines: walls (or openings) the layout doesn't have.
+        var offLayout = pieces.Where(p => !p.hidden && p.kind == Kind.Wall && !walls.Any(w => NearLine(w, p.box))).OrderBy(p => p.path).ToList();
 
         string sceneSaved = File.GetLastWriteTime(Path.Combine(KehaiBuild.ProjectRoot, MiniStore.StoreScene)).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, JsonName), Json(sceneSaved, rooms, walls, doors, lamps, sun, outdoors, pieces));
-        File.WriteAllText(Path.Combine(folder, DocName), Doc(sceneSaved, rooms, walls, doors, lamps, outdoors, pieces, skipped));
+        File.WriteAllText(Path.Combine(folder, JsonName), Json(sceneSaved, rooms, walls, doors, lamps, sun, outdoors, pieces, offLayout));
+        File.WriteAllText(Path.Combine(folder, DocName), Doc(sceneSaved, rooms, walls, doors, lamps, outdoors, pieces, skipped, offLayout));
         int notes = walls.Sum(w => w.notes.Count);
-        return $"{rooms.Count} rooms, {walls.Count} walls ({notes} differences), {doors.Count} doors, {lamps.Count} lamps, {pieces.Count} building renderers → {folder}";
+        return $"{rooms.Count} rooms, {walls.Count} walls ({notes} differences, {offLayout.Count} wall pieces off them), {doors.Count} doors, {lamps.Count} lamps, " +
+               $"{pieces.Count(p => !p.hidden)} building renderers ({pieces.Count(p => p.hidden)} hidden) → {folder}";
     }
 
     // Doors, a chiller's glass, anything with a rigidbody: the game's own, never the building.
@@ -281,6 +304,8 @@ public static class StoreShellExport
             mesh = filter != null && filter.sharedMesh != null ? filter.sharedMesh.name : "",
             materials = r.sharedMaterials.Where(m => m != null).Select(m => m.name).ToArray(),
             area = StoreMap.AreaAt(r.bounds.center),
+            source = filter != null ? filter.sharedMesh : null,
+            toWorld = r.transform.localToWorldMatrix,
         };
     }
 
@@ -311,13 +336,13 @@ public static class StoreShellExport
         var mine = colliders.Where(OnLine).ToList();
         var standing = mine.Where(c => c.min.y <= StandingHeight && c.max.y >= StandingHeight).ToList();
         w.openings = Openings(standing.Select(c => new Vector2(Along(c.min), Along(c.max))), w.from, w.to, MinOpening);
-        w.thickness = standing.Count > 0 ? Median(standing.Select(c => Across(c.size))) : 0f;
+        w.colliderFaces = standing.Count > 0 ? new Vector2(Median(standing.Select(c => Across(c.min))), Median(standing.Select(c => Across(c.max)))) : Vector2.zero;
         w.colliderTop = mine.Count > 0 ? mine.Max(c => c.max.y) : 0f;
-        var looks = pieces.Where(p => p.kind == Kind.Wall || p.kind == Kind.Facade).Select(p => p.box).Where(OnLine).ToList();
+        var looks = pieces.Where(p => !p.hidden && (p.kind == Kind.Wall || p.kind == Kind.Facade)).Select(p => p.box).Where(OnLine).ToList();
         w.lookTop = looks.Count > 0 ? looks.Max(c => c.max.y) : 0f;
-        // The look's thickness: from the outermost faces of the wall pieces at standing height.
+        // The look's faces: the outermost faces of the pieces at standing height (linings both sides).
         var lookStanding = looks.Where(c => c.min.y <= StandingHeight && c.max.y >= StandingHeight).ToList();
-        w.lookThickness = lookStanding.Count > 0 ? lookStanding.Max(c => Across(c.max)) - lookStanding.Min(c => Across(c.min)) : 0f;
+        w.lookFaces = lookStanding.Count > 0 ? new Vector2(Median(lookStanding.Select(c => Across(c.min))), Median(lookStanding.Select(c => Across(c.max)))) : Vector2.zero;
 
         foreach (Vector2 o in w.openings)
         {
@@ -330,6 +355,12 @@ public static class StoreShellExport
         w.notes = CompareGaps(gaps, w.openings, GapSlack);
         if (standing.Count == 0) w.notes.Insert(0, "no wall colliders on this line at all");
         return w;
+    }
+
+    static bool NearLine(WallLine w, Bounds b)
+    {
+        float across = w.alongX ? b.center.z : b.center.x, lo = w.alongX ? b.min.x : b.min.z, hi = w.alongX ? b.max.x : b.max.z;
+        return Mathf.Abs(across - w.line) < 0.6f && hi > w.from - 0.6f && lo < w.to + 0.6f;
     }
 
     static float Median(IEnumerable<float> values)
@@ -347,22 +378,63 @@ public static class StoreShellExport
 
     static bool Over(Bounds b, Vector2 p) => p.x >= b.min.x && p.x <= b.max.x && p.y >= b.min.z && p.y <= b.max.z;
 
-    // The floor's top in a room: the highest floor piece under its middle, below a metre.
-    static float FloorAt(Rect room, List<Piece> pieces)
+    // The heights at which a piece's own triangles lie over a point (x, z), not just its box: a
+    // roof with a hole over the yard has a box that spans the yard. A mesh that can't be read
+    // falls back to its box's bottom and top.
+    public static List<float> HeightsAt(Vector3[] vertices, int[] triangles, Matrix4x4 toWorld, Vector2 p)
     {
-        Vector2 mid = room.center;
-        var under = pieces.Where(p => (p.kind == Kind.Floor) && p.box.max.y < 1f && Over(p.box, mid)).ToList();
-        return under.Count > 0 ? under.Max(p => p.box.max.y) : 0f;
+        var heights = new List<float>();
+        for (int i = 0; i + 2 < triangles.Length; i += 3)
+        {
+            Vector3 a = toWorld.MultiplyPoint3x4(vertices[triangles[i]]), b = toWorld.MultiplyPoint3x4(vertices[triangles[i + 1]]), c = toWorld.MultiplyPoint3x4(vertices[triangles[i + 2]]);
+            float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+            if (Mathf.Abs(d) < 1e-8f) continue;   // edge-on: a wall's face, not a floor or a ceiling
+            float u = ((b.z - c.z) * (p.x - c.x) + (c.x - b.x) * (p.y - c.z)) / d;
+            float v = ((c.z - a.z) * (p.x - c.x) + (a.x - c.x) * (p.y - c.z)) / d;
+            if (u < -1e-4f || v < -1e-4f || u + v > 1f + 1e-4f) continue;
+            heights.Add(u * a.y + v * b.y + (1f - u - v) * c.y);
+        }
+        return heights;
     }
 
-    // The ceiling heights over a room (lowest underside above 2 m, at nine points), distinct to 5 cm.
+    static List<float> HeightsAt(Piece piece, Vector2 p)
+    {
+        if (!Over(piece.box, p)) return new List<float>();
+        if (piece.source != null)   // the editor reads any mesh
+        {
+            Vector3[] vertices = piece.source.vertices;
+            if (vertices.Length > 0) return HeightsAt(vertices, piece.source.triangles, piece.toWorld, p);
+        }
+        return new List<float> { piece.box.min.y, piece.box.max.y };
+    }
+
+    // The floor in a room: the highest floor surface under its middle, below a metre, from a
+    // drawn floor if there is one, else from a hidden one the game draws patches of (where).
+    static (float? y, string from) FloorAt(Rect room, List<Piece> pieces)
+    {
+        Vector2 mid = room.center;
+        foreach (bool hidden in new[] { false, true })
+        {
+            var found = pieces.Where(p => p.kind == Kind.Floor && p.hidden == hidden)
+                .SelectMany(p => HeightsAt(p, mid).Where(y => y < 1f).Select(y => (y, p.path))).ToList();
+            if (found.Count > 0)
+            {
+                var top = found.OrderByDescending(f => f.y).First();
+                return (top.y, top.path + (hidden ? " (hidden: the game draws the room's floor patch from it at load)" : ""));
+            }
+        }
+        return (null, "");
+    }
+
+    // The ceiling heights over a room (the lowest ceiling surface above 2 m, at nine points),
+    // distinct to 5 cm; none where it's open to the sky.
     static List<float> CeilingsOver(Rect room, List<Piece> pieces)
     {
         var heights = new SortedSet<float>();
         foreach (Vector2 p in Samples(room))
         {
-            var over = pieces.Where(x => x.kind == Kind.Ceiling && x.box.min.y > 2f && Over(x.box, p)).ToList();
-            if (over.Count > 0) heights.Add(Mathf.Round(over.Min(x => x.box.min.y) * 20f) / 20f);
+            var over = pieces.Where(x => x.kind == Kind.Ceiling && !x.hidden).SelectMany(x => HeightsAt(x, p)).Where(y => y > 2f).ToList();
+            if (over.Count > 0) heights.Add(Mathf.Round(over.Min() * 20f) / 20f);
         }
         return heights.ToList();
     }
@@ -377,9 +449,9 @@ public static class StoreShellExport
     static string Name(Kind k) => k.ToString().ToLowerInvariant();
 
     static string Json(string sceneSaved,
-        List<(string name, Rect store, bool outdoors, float floor, List<float> ceilings, int lamps)> rooms,
+        List<(string name, Rect store, bool outdoors, (float? y, string from) floor, List<float> ceilings, int lamps)> rooms,
         List<WallLine> walls, List<(string path, string kind, Bounds box, float turn, string[] rooms)> doors,
-        List<Light> lamps, Light sun, List<(string name, Bounds box)> outdoors, List<Piece> pieces)
+        List<Light> lamps, Light sun, List<(string name, Bounds box)> outdoors, List<Piece> pieces, List<Piece> offLayout)
     {
         var j = new StringBuilder();
         j.Append("{\n");
@@ -392,7 +464,7 @@ public static class StoreShellExport
         j.Append("  \"rooms\": [\n");
         j.Append(string.Join(",\n", rooms.Select(r =>
             $"    {{\"name\": {Q(r.name)}, \"min\": {V2(r.store.xMin, r.store.yMin)}, \"max\": {V2(r.store.xMax, r.store.yMax)}, \"outdoors\": {(r.outdoors ? "true" : "false")}, " +
-            $"\"floor_y\": {F(r.floor)}, \"ceiling_y\": [{string.Join(",", r.ceilings.Select(F))}], \"lamps\": {r.lamps}}}")));
+            $"\"floor_y\": {(r.floor.y.HasValue ? F(r.floor.y.Value) : "null")}, \"floor_from\": {Q(r.floor.from)}, \"ceiling_y\": [{string.Join(",", r.ceilings.Select(F))}], \"lamps\": {r.lamps}}}")));
         j.Append("\n  ],\n");
 
         j.Append("  \"walls\": [\n");
@@ -402,7 +474,7 @@ public static class StoreShellExport
                 $"{{\"from\": {F(o.x)}, \"to\": {F(o.y)}, \"head_y\": {F(w.heads[i])}, \"door\": {Q(w.doors[i])}}}");
             var layout = Enumerable.Range(0, w.gaps.Length / 2).Select(i => $"{{\"centre\": {F(w.gaps[2 * i])}, \"width\": {F(w.gaps[2 * i + 1])}}}");
             return $"    {{\"from\": {V2(w.a.x, w.a.y)}, \"to\": {V2(w.b.x, w.b.y)}, \"along\": {Q(w.alongX ? "x" : "z")}, " +
-                   $"\"thickness\": {F(w.thickness)}, \"look_thickness\": {F(w.lookThickness)}, \"collider_top_y\": {F(w.colliderTop)}, \"look_top_y\": {F(w.lookTop)},\n" +
+                   $"\"collider_faces\": [{F(w.colliderFaces.x)},{F(w.colliderFaces.y)}], \"look_faces\": [{F(w.lookFaces.x)},{F(w.lookFaces.y)}], \"collider_top_y\": {F(w.colliderTop)}, \"look_top_y\": {F(w.lookTop)},\n" +
                    $"     \"layout_doorways\": [{string.Join(", ", layout)}],\n" +
                    $"     \"openings\": [{string.Join(", ", openings)}],\n" +
                    $"     \"differences\": [{string.Join(", ", w.notes.Select(Q))}]}}";
@@ -417,28 +489,32 @@ public static class StoreShellExport
         j.Append("  \"lamps\": [\n");
         j.Append(string.Join(",\n", lamps.Select(l =>
             $"    {{\"path\": {Q(PathOf(l.transform))}, \"area\": {Q(StoreMap.AreaAt(l.transform.position))}, \"at\": {V3(l.transform.position)}, \"aim\": {V3(l.transform.forward)}, " +
-            $"\"type\": {Q(l.type.ToString().ToLowerInvariant())}, \"range\": {F(l.range)}, \"spot_angle\": {F(l.spotAngle)}, \"intensity\": {F(l.intensity)}, \"colour\": {Q(Hex(l.color))}}}")));
+            $"\"type\": {Q(l.type.ToString().ToLowerInvariant())}, \"range\": {F(l.range)}, \"spot_angle\": {F(l.spotAngle)}, \"intensity\": {F(l.intensity)}, \"intensity_in_play\": {F(l.intensity * PowerSystem.LampBoost)}, \"colour\": {Q(Hex(l.color))}}}")));
         j.Append("\n  ],\n");
         j.Append(sun != null
-            ? $"  \"sun\": {{\"aim\": {V3(sun.transform.forward)}, \"intensity\": {F(sun.intensity)}, \"colour\": {Q(Hex(sun.color))}}},\n"
+            ? $"  \"sun\": {{\"aim\": {V3(sun.transform.forward)}, \"intensity\": {F(sun.intensity)}, \"intensity_in_play\": 0.00, \"colour\": {Q(Hex(sun.color))}}},\n"
             : "  \"sun\": null,\n");
 
         j.Append("  \"outdoor_areas\": [\n");
         j.Append(string.Join(",\n", outdoors.Select(o => $"    {{\"name\": {Q(o.name)}, \"min\": {V3(o.box.min)}, \"max\": {V3(o.box.max)}}}")));
         j.Append("\n  ],\n");
 
+        j.Append("  \"off_layout_walls\": [\n");
+        j.Append(string.Join(",\n", offLayout.Select(p => $"    {{\"path\": {Q(p.path)}, \"area\": {Q(p.area)}, \"centre\": {V3(p.box.center)}, \"size\": {V3(p.box.size)}}}")));
+        j.Append("\n  ],\n");
+
         j.Append("  \"building_renderers\": [\n");
         j.Append(string.Join(",\n", pieces.OrderBy(p => p.kind).ThenBy(p => p.path).Select(p =>
             $"    {{\"path\": {Q(p.path)}, \"kind\": {Q(Name(p.kind))}, \"area\": {Q(p.area)}, \"centre\": {V3(p.box.center)}, \"size\": {V3(p.box.size)}, " +
-            $"\"turn\": {F(p.turn)}, \"mesh\": {Q(p.mesh)}, \"materials\": [{string.Join(",", p.materials.Select(Q))}]}}")));
+            $"\"turn\": {F(p.turn)}, \"hidden\": {(p.hidden ? "true" : "false")}, \"mesh\": {Q(p.mesh)}, \"materials\": [{string.Join(",", p.materials.Select(Q))}]}}")));
         j.Append("\n  ]\n}\n");
         return j.ToString();
     }
 
     static string Doc(string sceneSaved,
-        List<(string name, Rect store, bool outdoors, float floor, List<float> ceilings, int lamps)> rooms,
+        List<(string name, Rect store, bool outdoors, (float? y, string from) floor, List<float> ceilings, int lamps)> rooms,
         List<WallLine> walls, List<(string path, string kind, Bounds box, float turn, string[] rooms)> doors,
-        List<Light> lamps, List<(string name, Bounds box)> outdoors, List<Piece> pieces, Dictionary<string, int> skipped)
+        List<Light> lamps, List<(string name, Bounds box)> outdoors, List<Piece> pieces, Dictionary<string, int> skipped, List<Piece> offLayout)
     {
         var md = new StringBuilder();
         md.AppendLine("# The store's shell, for the art");
@@ -458,21 +534,25 @@ public static class StoreShellExport
         md.AppendLine("|---|---|---|---|---|---|---|---|");
         foreach (var r in rooms)
             md.AppendLine($"| {r.name} | {F(r.store.xMin)}..{F(r.store.xMax)} | {F(r.store.yMin)}..{F(r.store.yMax)} | {F(r.store.width)} × {F(r.store.height)} | " +
-                          $"{(r.outdoors ? "yes" : "")} | {F(r.floor)} | {(r.outdoors ? "open" : r.ceilings.Count > 0 ? string.Join(", ", r.ceilings.Select(F)) : "none found")} | {r.lamps} |");
+                          $"{(r.outdoors ? "yes" : "")} | {(r.floor.y.HasValue ? F(r.floor.y.Value) + (r.floor.from.Contains("(hidden") ? " ¹" : "") : "none found")} | {(r.ceilings.Count > 0 ? string.Join(", ", r.ceilings.Select(F)) : "open to the sky")} | {r.lamps} |");
+        md.AppendLine();
+        md.AppendLine("¹ No floor is drawn there in the scene as saved: the game cuts the room's floor patch at load from a hidden piece");
+        md.AppendLine("(`floor_from` in the JSON). Ceilings are where the pieces' own triangles are, not their boxes.");
         md.AppendLine();
 
         md.AppendLine("## Walls");
         md.AppendLine();
-        md.AppendLine("Thickness and top from the colliders on the line (what plays); \"look\" from the renderers on it (linings both sides, parapets).");
+        md.AppendLine("Faces are where the wall's two sides are across its line (x for a wall along z, z for one along x), the median of its pieces");
+        md.AppendLine("at 1 m: from the colliders (what plays) and from the renderers (the look, linings included). Tops likewise, parapets included.");
         md.AppendLine("Openings are where nothing stands at 1 m: (from..to along the wall, the head's height, the door in it).");
         md.AppendLine();
-        md.AppendLine("| Wall | Thickness (collider / look) | Top (collider / look) | Openings |");
+        md.AppendLine("| Wall | Faces (collider / look) | Top (collider / look) | Openings |");
         md.AppendLine("|---|---|---|---|");
         foreach (var w in walls)
         {
             var openings = w.openings.Select((o, i) =>
                 $"{F(o.x)}..{F(o.y)}, head {(w.heads[i] < 0 ? "open" : F(w.heads[i]))}{(w.doors[i].Length > 0 ? ", `" + w.doors[i].Substring(w.doors[i].LastIndexOf('/') + 1) + "`" : "")}");
-            md.AppendLine($"| ({F(w.a.x)}, {F(w.a.y)}) → ({F(w.b.x)}, {F(w.b.y)}) | {F(w.thickness)} / {F(w.lookThickness)} | {F(w.colliderTop)} / {F(w.lookTop)} | {(w.openings.Count > 0 ? string.Join("; ", openings) : "none")} |");
+            md.AppendLine($"| ({F(w.a.x)}, {F(w.a.y)}) → ({F(w.b.x)}, {F(w.b.y)}) | {F(w.colliderFaces.x)}..{F(w.colliderFaces.y)} / {F(w.lookFaces.x)}..{F(w.lookFaces.y)} | {F(w.colliderTop)} / {F(w.lookTop)} | {(w.openings.Count > 0 ? string.Join("; ", openings) : "none")} |");
         }
         md.AppendLine();
 
@@ -485,10 +565,16 @@ public static class StoreShellExport
                 md.AppendLine($"- Wall ({F(w.a.x)}, {F(w.a.y)}) → ({F(w.b.x)}, {F(w.b.y)}): {n}.");
         md.AppendLine();
 
+        md.AppendLine("Wall pieces on none of the layout's lines (walls, or the sides of openings, the layout doesn't have):");
+        md.AppendLine();
+        md.AppendLine(offLayout.Count == 0 ? "none." : string.Join("\n", offLayout.GroupBy(p => StoreRoadside.Model(p.path.Substring(p.path.LastIndexOf('/') + 1)) + " in " + p.area)
+            .Select(g => $"- `{g.Key.Split(' ')[0]}`{g.Key.Substring(g.Key.IndexOf(' '))} ({g.Count()}): " + string.Join("; ", g.Take(4).Select(p => $"at ({F(p.box.center.x)}, {F(p.box.center.z)}), {F(p.box.size.x)} × {F(p.box.size.y)} × {F(p.box.size.z)} m")) + (g.Count() > 4 ? "; …" : ""))));
+        md.AppendLine();
+
         md.AppendLine("## Doors, lamps, outside");
         md.AppendLine();
         md.AppendLine($"- **Doors:** {doors.Count(d => d.kind == "automatic")} automatic pairs and {doors.Count(d => d.kind == "hinged")} hinged doors. They stay the game's.");
-        md.AppendLine($"- **Lamps:** {lamps.Count} lights in the building and outside, by area: " +
+        md.AppendLine($"- **Lamps:** {lamps.Count} lights in the building and outside. The game plays each {PowerSystem.LampBoost}× as bright as the scene saves it, and the sun off (`PowerSystem`); `intensity_in_play` has that. By area: " +
                       string.Join(", ", lamps.GroupBy(l => StoreMap.AreaAt(l.transform.position)).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")) + ".");
         foreach (var o in outdoors)
             md.AppendLine($"- **{o.name}:** x {F(o.box.min.x)}..{F(o.box.max.x)}, z {F(o.box.min.z)}..{F(o.box.max.z)}.");
@@ -498,11 +584,15 @@ public static class StoreShellExport
         md.AppendLine();
         md.AppendLine("| Kind | Renderers | By area |");
         md.AppendLine("|---|---|---|");
-        foreach (var g in pieces.GroupBy(p => p.kind).OrderBy(g => g.Key))
+        foreach (var g in pieces.Where(p => !p.hidden).GroupBy(p => p.kind).OrderBy(g => g.Key))
             md.AppendLine($"| {Name(g.Key)} | {g.Count()} | {string.Join(", ", g.GroupBy(p => p.area).OrderByDescending(a => a.Count()).Select(a => $"{a.Key} {a.Count()}"))} |");
         md.AppendLine();
         md.AppendLine("Each one's path, box, turn, mesh and materials are in the JSON's `building_renderers`. \"patch\" is the rooms' floor and");
         md.AppendLine($"ceiling patches (`RoomLighting`), which the game builds at load ({pieces.Count(p => p.kind == Kind.Patch)} in the scene as saved).");
+        md.AppendLine();
+        var hiddenPieces = pieces.Where(p => p.hidden).ToList();
+        md.AppendLine("Building pieces that draw nothing themselves (renderer off or inactive; `\"hidden\": true` in the JSON): " +
+                      (hiddenPieces.Count == 0 ? "none." : string.Join(", ", hiddenPieces.GroupBy(p => StoreRoadside.Model(p.path.Substring(p.path.LastIndexOf('/') + 1))).OrderByDescending(g => g.Count()).Select(g => $"`{g.Key}` {g.Count()}")) + "."));
         md.AppendLine();
         md.AppendLine("Kept in the building's folders but not taken as building (they stay the game's look), by count:");
         md.AppendLine(skipped.Count == 0 ? "none." : string.Join(", ", skipped.OrderByDescending(k => k.Value).ThenBy(k => k.Key).Select(k => $"`{k.Key}` {k.Value}")) + ".");

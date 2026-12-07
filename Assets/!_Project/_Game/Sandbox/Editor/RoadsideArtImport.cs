@@ -111,6 +111,9 @@ public static class RoadsideArtImport
         var materials = data.materials.ToDictionary(d => d.name, d => StoreMaterial(shader, d));
         var descriptions = data.meshes.ToDictionary(d => d.name);
         var art = new GameObject("Roadside art");
+        // The full store's building (M3, docs/agents/art/M3_BRIEF.md): placed at its pivots in the
+        // store's own metres, kept out of Art.prefab (the mini store never shows it).
+        var building = new GameObject("Roadside building (full store)");
         try
         {
             using var reader = new BinaryReader(File.OpenRead(Path.Combine(exchange, "geometry.bin")));
@@ -142,16 +145,23 @@ public static class RoadsideArtImport
                 }
                 else
                 {
-                    go.transform.SetParent(art.transform, false);
+                    go.transform.SetParent(d.role == BuildingRole ? building.transform : art.transform, false);
                     go.transform.localPosition = Vector(d.pivot);
                 }
             }
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Unexpected trailing data");
             PrefabUtility.SaveAsPrefabAsset(art, Prefabs + "/Art.prefab");
+            if (building.transform.childCount > 0) PrefabUtility.SaveAsPrefabAsset(building, Prefabs + "/" + BuildingPrefab + ".prefab");
             AssetDatabase.SaveAssets();
         }
-        finally { UnityEngine.Object.DestroyImmediate(art); }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(art);
+            UnityEngine.Object.DestroyImmediate(building);
+        }
     }
+
+    public const string BuildingRole = "Building", BuildingPrefab = "Building";
 
     // Module_Retail_Chiller → Retail_Chiller.
     public static string ModuleModel(string name)
