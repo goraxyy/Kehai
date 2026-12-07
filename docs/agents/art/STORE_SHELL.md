@@ -28,11 +28,11 @@ Openings are where nothing stands at 1 m: (from..to along the wall, the head's h
 
 | Wall | Thickness (collider / look) | Top (collider / look) | Openings |
 |---|---|---|---|
-| (10.00, -110.00) → (85.00, -110.00) | 0.15 / 0.33 | 9.09 / 9.09 | 41.01..44.01, head 2.50, `Auto_Double_Door_01`; 66.01..69.01, head 2.50, `Auto_Double_Door_03` |
+| (10.00, -110.00) → (85.00, -110.00) | 0.15 / 0.28 | 9.09 / 9.09 | 41.01..44.01, head 2.50, `Auto_Double_Door_01`; 66.01..69.01, head 2.50, `Auto_Double_Door_03` |
 | (10.00, -190.00) → (85.00, -190.00) | 0.08 / 0.22 | 9.09 / 9.09 | none |
 | (10.00, -190.00) → (10.00, -110.00) | 0.13 / 0.36 | 9.09 / 9.09 | -175.00..-149.93, head 4.00 |
 | (85.00, -190.00) → (85.00, -110.00) | 0.08 / 0.28 | 9.09 / 9.09 | none |
-| (25.00, -120.00) → (85.00, -120.00) | 0.03 / 0.24 | 8.00 / 8.00 | 41.01..44.01, head 2.50, `Auto_Double_Door_02`; 66.01..69.01, head 2.50, `Auto_Double_Door_04` |
+| (25.00, -120.00) → (85.00, -120.00) | 0.03 / 0.15 | 8.00 / 8.00 | 41.01..44.01, head 2.50, `Auto_Double_Door_02`; 66.01..69.01, head 2.50, `Auto_Double_Door_04` |
 | (25.00, -175.00) → (25.00, -110.00) | 0.18 / 0.73 | 8.00 / 8.00 | -143.25..-141.75, head 2.52, `Hinge_Staff_Door_01`; -130.75..-129.25, head 2.52, `Hinge_Staff_Door_01`; -117.45..-115.95, head 2.52, `Hinge_Staff_Door_01` |
 | (10.00, -123.33) → (25.00, -123.33) | 0.08 / 0.15 | 8.00 / 8.00 | none |
 | (10.00, -136.67) → (25.00, -136.67) | 0.05 / 0.15 | 8.00 / 8.00 | 22.75..24.25, head 2.52, `Hinge_Staff_Door_01` |
@@ -57,13 +57,13 @@ Openings are where nothing stands at 1 m: (from..to along the wall, the head's h
 
 | Kind | Renderers | By area |
 |---|---|---|
-| wall | 492 | Sales floor 100, South yard 91, Lobby 89, West alley 84, Pavement 67, Cold storage 20, Backstreet 18, WC 9, Stockroom 7, Office 4, Staff room 3 |
+| wall | 480 | Sales floor 100, South yard 91, West alley 84, Lobby 77, Pavement 67, Cold storage 20, Backstreet 18, WC 9, Stockroom 7, Office 4, Staff room 3 |
 | floor | 8 | Street 2, Lobby 1, Office 1, Sales floor 1, Staff room 1, WC 1, Backstreet 1 |
 | ceiling | 5 | Lobby 1, Office 1, Sales floor 1, Staff room 1, WC 1 |
-| facade | 20 | Pavement 7, Street 7, Sales floor 3, South yard 3 |
+| facade | 14 | Pavement 5, Sales floor 3, South yard 3, Street 3 |
 
 Each one's path, box, turn, mesh and materials are in the JSON's `building_renderers`. "patch" is the rooms' floor and
 ceiling patches (`RoomLighting`), which the game builds at load (0 in the scene as saved).
 
 Kept in the building's folders but not taken as building (they stay the game's look), by count:
-`Stream_Colour` 9, `White_Jamb` 8, `Sales_Floor_Security_Antenna` 4, `White_Header` 4, `PAPER` 3, `Paper_Bin` 3, `PLASTIC` 3, `Plastic_Bin` 3, `WASTE` 3, `Waste_Bin` 3, `Kitchen_Wall_Shelf` 1.
+`White_Jamb` 16, `Stream_Colour` 9, `White_Header` 8, `Sales_Floor_Security_Antenna` 4, `PAPER` 3, `Paper_Bin` 3, `PLASTIC` 3, `Plastic_Bin` 3, `WASTE` 3, `Waste_Bin` 3, `Kitchen_Wall_Shelf` 1.
