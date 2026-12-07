@@ -336,13 +336,13 @@ public static class StoreShellExport
         var mine = colliders.Where(OnLine).ToList();
         var standing = mine.Where(c => c.min.y <= StandingHeight && c.max.y >= StandingHeight).ToList();
         w.openings = Openings(standing.Select(c => new Vector2(Along(c.min), Along(c.max))), w.from, w.to, MinOpening);
-        w.colliderFaces = standing.Count > 0 ? new Vector2(Median(standing.Select(c => Across(c.min))), Median(standing.Select(c => Across(c.max)))) : Vector2.zero;
+        w.colliderFaces = Faces(standing.Select(c => (Along(c.min), Along(c.max), Across(c.min), Across(c.max))), w.from, w.to);
         w.colliderTop = mine.Count > 0 ? mine.Max(c => c.max.y) : 0f;
         var looks = pieces.Where(p => !p.hidden && (p.kind == Kind.Wall || p.kind == Kind.Facade)).Select(p => p.box).Where(OnLine).ToList();
         w.lookTop = looks.Count > 0 ? looks.Max(c => c.max.y) : 0f;
         // The look's faces: the outermost faces of the pieces at standing height (linings both sides).
         var lookStanding = looks.Where(c => c.min.y <= StandingHeight && c.max.y >= StandingHeight).ToList();
-        w.lookFaces = lookStanding.Count > 0 ? new Vector2(Median(lookStanding.Select(c => Across(c.min))), Median(lookStanding.Select(c => Across(c.max)))) : Vector2.zero;
+        w.lookFaces = Faces(lookStanding.Select(c => (Along(c.min), Along(c.max), Across(c.min), Across(c.max))), w.from, w.to);
 
         foreach (Vector2 o in w.openings)
         {
@@ -355,6 +355,24 @@ public static class StoreShellExport
         w.notes = CompareGaps(gaps, w.openings, GapSlack);
         if (standing.Count == 0) w.notes.Insert(0, "no wall colliders on this line at all");
         return w;
+    }
+
+    // A wall's two faces: every 25 cm along it, the outermost sides of whatever stands there (a
+    // wall of a lining each side has its faces on the linings), then the median along the wall.
+    // Pieces as (along from, along to, across min, across max). Zero where nothing stands.
+    public static Vector2 Faces(IEnumerable<(float a0, float a1, float c0, float c1)> pieces, float from, float to)
+    {
+        var list = pieces.ToList();
+        var lows = new List<float>();
+        var highs = new List<float>();
+        for (float at = from + 0.125f; at < to; at += 0.25f)
+        {
+            var here = list.Where(p => p.a0 <= at && p.a1 >= at).ToList();
+            if (here.Count == 0) continue;
+            lows.Add(here.Min(p => p.c0));
+            highs.Add(here.Max(p => p.c1));
+        }
+        return lows.Count == 0 ? Vector2.zero : new Vector2(Median(lows), Median(highs));
     }
 
     static bool NearLine(WallLine w, Bounds b)
@@ -542,8 +560,9 @@ public static class StoreShellExport
 
         md.AppendLine("## Walls");
         md.AppendLine();
-        md.AppendLine("Faces are where the wall's two sides are across its line (x for a wall along z, z for one along x), the median of its pieces");
-        md.AppendLine("at 1 m: from the colliders (what plays) and from the renderers (the look, linings included). Tops likewise, parapets included.");
+        md.AppendLine("Faces are where the wall's two sides are across its line (x for a wall along z, z for one along x): every 25 cm along it, the");
+        md.AppendLine("outermost sides of what stands there at 1 m, then the median. From the colliders (what plays) and the renderers (the look).");
+        md.AppendLine("Tops are the highest piece on the line, parapets included.");
         md.AppendLine("Openings are where nothing stands at 1 m: (from..to along the wall, the head's height, the door in it).");
         md.AppendLine();
         md.AppendLine("| Wall | Faces (collider / look) | Top (collider / look) | Openings |");

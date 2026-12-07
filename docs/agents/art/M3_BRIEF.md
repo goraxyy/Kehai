@@ -114,7 +114,8 @@ door (the office's door to the staff room). The full store's doors are where `op
 ## What the game does with it (Claude's part)
 
 **Already in:** the importer keeps `Building` cells out of the mini store. It saves them into
-`Prefabs/Building.prefab`, at the store's own positions, so exporting them with M2's modules is safe.
+`Prefabs/Building.prefab`, at the store's own positions. That route is built but hasn't yet run on a real
+exchange: Claude tries it on yours first.
 
 **Not built yet** (Claude builds it while you work):
 - the building's materials get the three `_Store` pictures, so the mini store keeps its own;

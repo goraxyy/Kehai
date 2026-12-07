@@ -100,6 +100,21 @@ public class StoreShellExportTests
     }
 
     [Test]
+    public void Faces_AreTheOutermostSidesAlongTheWall_NotOnePieceTypical()
+    {
+        // A 10 m wall: a lining each side along all of it, a thin core, and a rib standing out on 0.5 m.
+        var pieces = new[]
+        {
+            (0f, 10f, -0.10f, -0.08f), (0f, 10f, 0.08f, 0.10f), (0f, 10f, -0.02f, 0.02f), (0f, 10f, -0.02f, 0.02f),
+            (4f, 4.5f, 0.10f, 0.25f),
+        };
+        Vector2 faces = StoreShellExport.Faces(pieces, 0f, 10f);
+        Assert.AreEqual(-0.10f, faces.x, 1e-4f);
+        Assert.AreEqual(0.10f, faces.y, 1e-4f, "the rib on 5% of the length doesn't move the face");
+        Assert.AreEqual(Vector2.zero, StoreShellExport.Faces(new (float, float, float, float)[0], 0f, 10f));
+    }
+
+    [Test]
     public void TheLayoutsDoorways_LieOnTheirWalls()
     {
         foreach (var (a, b, gaps) in MiniStore.Walls)

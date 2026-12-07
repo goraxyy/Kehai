@@ -88,7 +88,7 @@ Optionally, the 23 missing products in Codex's style (owner's Q3). Then repeat M
      - the office–staff room door is 1.5 m at x 23.5 (the mini store moved it);
      - the `Original_Walls` pieces (202) have their renderers off: they only collide. `Original_Floor_01`'s is off too; the stockroom's and cold room's floors are the patches `RoomLighting` cuts from it at load;
      - the roof has a hole over the backstreet (its triangles, not its box), as `RoomLighting`'s "open service yard" says;
-     - the front wall has no windows (owner's Q8 in the brief);
+     - the front wall has no windows: its 113 pieces use only facade and wall materials (owner's Q8). `Wall_Beside_Open_Service_Access` is the west side's parapet, fascia and cladding above 4 m, either side of the backstreet's opening;
      - the room patches (`RoomLighting`) are built at load, so none are in the saved scene.
    - **Tests:** `StoreShellExportTests` (8, all pass), with `StoreRoadsideTests` and `MiniStoreTests`.
 2. **A new Blender file** (`Roadside Market Full Store.blend`). A script builds it from copies of Codex's envelope, glazing, canopy, ceiling, lighting and finish pieces, laid out from `store_shell.json`:
@@ -101,7 +101,7 @@ Optionally, the 23 missing products in Codex's style (owner's Q3). Then repeat M
    - **Separate names,** so the mini store's `Illumination.png` and reflections stay its own.
    - On the PC's RTX 4090 if the Mac–PC link exists (owner's Q6), else overnight on the Mac.
 4. **Export, import, bind** (the game side, Claude's: build it while Codex works):
-   - `RoadsideArtImport` takes the `Building` role into `Prefabs/Building.prefab` at its pivots (**done 7 December**, so an export with it can't reach the mini store's `Art.prefab`). Left: the building's materials as copies with the `_Store` pictures, since the importer gives every material today's `Illumination.png` and reflections;
+   - `RoadsideArtImport` takes the `Building` role into `Prefabs/Building.prefab` at its pivots (**built 7 December**, so an export with it can't reach the mini store's `Art.prefab`; not yet run on a real exchange). Left: the building's materials as copies with the `_Store` pictures, since the importer gives every material today's `Illumination.png` and reflections;
    - `StoreRoadside` places it at the world origin and hides the renderers `StoreShellExport` lists (colliders stay). That needs `KindOf` moved where a player can run it, with the same tests;
    - `_MarketPower` widens to the full store (the 96² field over 94 m becomes about 192² over 190 m, or one per room).
 5. **Gate and builds as in M1.**
