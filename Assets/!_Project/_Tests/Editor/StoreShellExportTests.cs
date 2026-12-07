@@ -75,6 +75,7 @@ public class StoreShellExportTests
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "Panel", "Sign_WELCOME_01", "Signs_And_Notices" }),
             "a sign's panel is the sign's");
         Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "Mesh", "Architecture" }));
+        Assert.AreEqual(StoreShellExport.Kind.None, StoreShellExport.KindOf(new[] { "West_Wall_Centre_Pair_North_01", "WC_Finishing_01", "Furniture_And_Props" }), "the WC's fittings");
         Assert.AreEqual(StoreShellExport.Kind.Wall, StoreShellExport.KindOf(new[] { "Finished_Wall_Wall_01", "Doors_And_Wall_Finishes" }),
             "the walls' own folder doesn't make them doors");
         Assert.AreEqual(StoreShellExport.Kind.Facade, StoreShellExport.KindOf(new[] { "Entrance_Canopy_01", "Doors" }), "the canopy over the doors is the building's");

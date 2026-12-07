@@ -77,7 +77,7 @@ public static class StoreShellExport
         "tree", "planting", "greenery", "car", "vehicle", "container", "drain", "grille", "downpipe", "vent", "speaker",
         "clock", "notice", "noticeboard", "board", "banner", "screen", "bench", "bike", "pallet", "bale", "door",
         "recycling", "furnished", "counter", "checkout", "cabinet", "locker", "chiller", "freezer", "fridge", "refrigeration",
-        "antenna", "portal", "protection",   // the automatic doors' frames are the doors', as the hinged doors' are
+        "antenna", "portal", "protection", "finishing",   // the automatic doors' frames are the doors', as the hinged doors' are
     };
 
     // A name's words: lower case, split at underscores, spaces and brackets, copy numbers and plural s dropped.
