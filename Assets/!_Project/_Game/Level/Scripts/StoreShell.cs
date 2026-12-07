@@ -11,6 +11,29 @@ public static class StoreShell
 {
     public enum Kind { None, Wall, Floor, Ceiling, Facade, Glazing, Patch }
 
+    // The store's rooms on its walls, in its metres (StoreMap.AreaAt's lines, which sit half a metre
+    // off some walls, moved onto them); the backstreet is outdoors. The mini store is built from
+    // these, the export measures the walls on them, and the full store's light keeps to them.
+    public static readonly (string name, Rect store, bool outdoors)[] Rooms =
+    {
+        ("Lobby", Rect.MinMaxRect(25f, -120f, 85f, -110f), false),
+        ("Sales floor", Rect.MinMaxRect(25f, -175f, 85f, -120f), false),
+        ("WC", Rect.MinMaxRect(10f, -123.33f, 25f, -110f), false),
+        ("Office", Rect.MinMaxRect(10f, -136.67f, 25f, -123.33f), false),
+        ("Staff room", Rect.MinMaxRect(10f, -150f, 25f, -136.67f), false),
+        ("Backstreet", Rect.MinMaxRect(10f, -175f, 25f, -150f), true),
+        ("Stockroom", Rect.MinMaxRect(10f, -190f, 55f, -175f), false),
+        ("Cold storage", Rect.MinMaxRect(55f, -190f, 85f, -175f), false),
+    };
+
+    // The room a point is in, or null outside them all.
+    public static (string name, Rect store, bool outdoors)? RoomAt(Vector3 p)
+    {
+        foreach (var room in Rooms)
+            if (room.store.Contains(new Vector2(p.x, p.z))) return room;
+        return null;
+    }
+
     // The two roots the building is under (the rest: the model island, systems, references).
     public static readonly string[] Roots = { "Supermarket", "Exterior" };
 

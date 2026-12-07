@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Kehai.Store;
 using UnityEngine;
 
 // Codex's roadside art on the full store (the full-store art plan, M1, 30 November): Codex's 57
@@ -344,9 +343,12 @@ public sealed class StoreRoadside : MonoBehaviour
     public static Vector3 FieldPoint(int x, int y, int resolution) =>
         FieldCentre + new Vector3(((x + .5f) / resolution - .5f) * FieldSize, 0f, ((y + .5f) / resolution - .5f) * FieldSize);
 
-    // Which lamps can light a place: those of its own room. Outside (the street, the car park, the
-    // alleys, the yard, the pavement under the canopy) is one space; the walled backstreet is its own.
-    public static string LightGroup(string area) => StoreMap.IsOutdoors(area) && area != "Backstreet" ? "Outside" : area;
+    // Which lamps can light a place: those of its own room (StoreShell.Rooms, on the walls).
+    // Outside the rooms (the street, the car park, the alleys, the yard, the pavement under the
+    // canopy) is one space; the walled backstreet is a room of its own, though open to the sky.
+    public const string OutsideGroup = "Outside";
+    public static string LightGroup(Vector3 p) => StoreShell.RoomAt(p)?.name ?? OutsideGroup;
+    public static bool Outdoors(Vector3 p) => StoreShell.RoomAt(p)?.outdoors ?? true;
 
     // Each texel's lamp (the nearest of its room's, or of all if its room has none; −1 without
     // lamps) and whether it's outdoors (255), where the shader takes the road's reflection.
@@ -355,7 +357,7 @@ public sealed class StoreRoadside : MonoBehaviour
         var groups = new Dictionary<string, int>();
         int Group(Vector3 p)
         {
-            string g = LightGroup(StoreMap.AreaAt(p));
+            string g = LightGroup(p);
             if (!groups.TryGetValue(g, out int id)) groups[g] = id = groups.Count;
             return id;
         }
@@ -367,7 +369,7 @@ public sealed class StoreRoadside : MonoBehaviour
             {
                 int t = y * resolution + x;
                 Vector3 p = FieldPoint(x, y, resolution);
-                outdoors[t] = StoreMap.IsOutdoors(StoreMap.AreaAt(p)) ? (byte)255 : (byte)0;
+                outdoors[t] = Outdoors(p) ? (byte)255 : (byte)0;
                 int g = Group(p);
                 int best = Nearest(lampsAt, p, i => lampGroup[i] == g);
                 nearestLamp[t] = best >= 0 ? best : Nearest(lampsAt, p, i => true);
@@ -407,7 +409,12 @@ public sealed class StoreRoadside : MonoBehaviour
     // follows each lamp; the full store's lamps get that with the building, M3).
     void Mains(bool on)
     {
-        if (field != null) { Refresh(true); return; }
+        if (field != null)
+        {
+            if (on && lamps.Length == 0) BuildField();
+            Refresh(true);
+            return;
+        }
         if (power == null) return;
         power.SetPixel(0, 0, new Color(on ? 1f : 0f, 0f, 0f));
         power.Apply(false, false);
@@ -417,19 +424,26 @@ public sealed class StoreRoadside : MonoBehaviour
     // field, so a lamp that goes out darkens the light the bake gave its patch of the store.
     void StoreLighting()
     {
+        field = new Texture2D(FieldResolution, FieldResolution, TextureFormat.RG16, false, true)
+            { name = "Full store live circuits", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        BuildField();
+        Shader.SetGlobalMatrix("_MarketWorldToLocal", StoreLightFrame);
+        Shader.SetGlobalFloat("_MarketFrame", 1f);
+        Shader.SetGlobalTexture("_MarketPower", field);
+        Shader.SetGlobalFloat("_MarketPowerBound", 1f);
+        Refresh(true);
+    }
+
+    // The lamps the bake was lit by: the store's lights that are on (with the mains on; a store
+    // loaded in a blackout has none on, so the field is built again when the power comes back).
+    void BuildField()
+    {
         lamps = StoreShell.Roots.Select(n => GameObject.Find("/" + n)).Where(g => g != null)
             .SelectMany(g => g.GetComponentsInChildren<Light>(false))
             .Where(l => l.enabled && l.type != LightType.Directional).ToArray();
         LampField(lamps.Select(l => l.transform.position).ToList(), FieldResolution, out nearest, out outside);
         previous = new byte[lamps.Length];
         pixels = new byte[FieldResolution * FieldResolution * 2];
-        field = new Texture2D(FieldResolution, FieldResolution, TextureFormat.RG16, false, true)
-            { name = "Full store live circuits", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        Shader.SetGlobalMatrix("_MarketWorldToLocal", StoreLightFrame);
-        Shader.SetGlobalFloat("_MarketFrame", 1f);
-        Shader.SetGlobalTexture("_MarketPower", field);
-        Shader.SetGlobalFloat("_MarketPowerBound", 1f);
-        Refresh(true);
     }
 
     // Each lamp's state into its texels, when any changed.
@@ -439,7 +453,9 @@ public sealed class StoreRoadside : MonoBehaviour
         for (int i = 0; i < lamps.Length; i++)
         {
             Light lamp = lamps[i];
-            byte on = (byte)(PowerSystem.PowerOn && lamp != null && lamp.isActiveAndEnabled && lamp.intensity > .001f ? 255 : 0);
+            // The lamp's own state: the breakers switch the mains' lamps off (PowerSystem), and a
+            // lamp off the mains stays lit through a blackout, its patch with it.
+            byte on = (byte)(lamp != null && lamp.isActiveAndEnabled && lamp.intensity > .001f ? 255 : 0);
             if (previous[i] == on) continue;
             previous[i] = on;
             changed = true;

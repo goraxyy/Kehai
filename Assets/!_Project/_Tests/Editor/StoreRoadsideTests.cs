@@ -146,12 +146,17 @@ public sealed class StoreRoadsideTests
     [Test]
     public void EachLamp_LightsOnlyItsOwnRoom()
     {
-        Assert.AreEqual("Outside", StoreRoadside.LightGroup("Pavement"));
-        Assert.AreEqual("Outside", StoreRoadside.LightGroup("Street"));
-        Assert.AreEqual("Backstreet", StoreRoadside.LightGroup("Backstreet"), "walled: its own");
-        Assert.AreEqual("Office", StoreRoadside.LightGroup("Office"));
+        // The rooms are the ones on the walls (StoreShell.Rooms), not StoreMap.AreaAt's lines, which
+        // sit half a metre off the west wall and the stockroom's: there a texel would take the wrong room.
+        Assert.AreEqual("Office", StoreRoadside.LightGroup(new Vector3(10.4f, 0f, -130f)));
+        Assert.IsFalse(StoreRoadside.Outdoors(new Vector3(10.4f, 0f, -130f)), "inside the west wall");
+        Assert.AreEqual("Stockroom", StoreRoadside.LightGroup(new Vector3(40f, 0f, -175.4f)));
+        Assert.AreEqual(StoreRoadside.OutsideGroup, StoreRoadside.LightGroup(new Vector3(9.6f, 0f, -130f)), "the west alley");
+        Assert.AreEqual(StoreRoadside.OutsideGroup, StoreRoadside.LightGroup(new Vector3(50f, 0f, -108f)), "the pavement");
+        Assert.AreEqual("Backstreet", StoreRoadside.LightGroup(new Vector3(17f, 0f, -160f)), "walled: its own");
+        Assert.IsTrue(StoreRoadside.Outdoors(new Vector3(17f, 0f, -160f)), "but open to the sky");
         var lamps = new[] { new Vector3(55f, 3f, -147f), new Vector3(17f, 3f, -130f), new Vector3(50f, 5f, -90f) };   // sales floor, office, car park
-        const int resolution = 64;
+        const int resolution = StoreRoadside.FieldResolution;
         StoreRoadside.LampField(lamps, resolution, out int[] nearest, out byte[] outdoors);
         int checkedRooms = 0, fellBack = 0;
         for (int y = 0; y < resolution; y++)
@@ -159,19 +164,23 @@ public sealed class StoreRoadsideTests
             {
                 int t = y * resolution + x;
                 Vector3 p = StoreRoadside.FieldPoint(x, y, resolution);
-                string area = Kehai.Store.StoreMap.AreaAt(p);
-                Assert.AreEqual(Kehai.Store.StoreMap.IsOutdoors(area) ? 255 : 0, outdoors[t], area);
-                int expected = area == "Sales floor" ? 0 : area == "Office" ? 1 : StoreRoadside.LightGroup(area) == "Outside" ? 2 : -1;
-                if (expected >= 0) { Assert.AreEqual(expected, nearest[t], $"{area} at {p}"); checkedRooms++; continue; }
+                var room = StoreShell.RoomAt(p);
+                Assert.AreEqual(room == null || room.Value.outdoors ? 255 : 0, outdoors[t], $"{room?.name} at {p}");
+                string name = room?.name;
+                int expected = name == "Sales floor" ? 0 : name == "Office" ? 1 : room == null ? 2 : -1;
+                if (expected >= 0) { Assert.AreEqual(expected, nearest[t], $"{name ?? "outside"} at {p}"); checkedRooms++; continue; }
                 // A room without lamps (the stockroom, the backstreet): the nearest lamp of all.
                 int closest = Enumerable.Range(0, lamps.Length).OrderBy(i => new Vector2(lamps[i].x - p.x, lamps[i].z - p.z).sqrMagnitude).First();
-                Assert.AreEqual(closest, nearest[t], $"{area} at {p}");
+                Assert.AreEqual(closest, nearest[t], $"{name} at {p}");
                 fellBack++;
             }
         Assert.Greater(checkedRooms, 0);
         Assert.Greater(fellBack, 0);
-        // The sales floor beside the office wall takes the sales floor's lamp, not the nearer office one.
+        // Beside the office wall, the sales floor takes the sales floor's lamp, not the nearer office one;
+        // inside the west wall, the office takes its own, not the alley's.
         Assert.AreEqual(0, nearest[Texel(new Vector3(26f, 0f, -130f), resolution)]);
+        Assert.AreEqual(1, nearest[Texel(new Vector3(10.4f, 0f, -130f), resolution)]);
+        Assert.AreEqual(0, outdoors[Texel(new Vector3(10.4f, 0f, -130f), resolution)]);
         StoreRoadside.LampField(new Vector3[0], 8, out int[] none, out _);
         Assert.IsTrue(none.All(i => i == -1), "no lamps: the mains alone");
     }
@@ -188,6 +197,7 @@ public sealed class StoreRoadsideTests
     {
         var shader = UnityEditor.AssetDatabase.LoadAssetAtPath<Shader>("Assets/!_Project/_Game/Sandbox/Shaders/RoadsideArt.shader");
         Assert.IsNotNull(shader);
+        Assert.IsFalse(UnityEditor.ShaderUtil.ShaderHasError(shader), "the art's shader compiles (the full store's frame, M3)");
         var miniLight = new Texture2D(2, 2);
         var storeLight = new Texture2D(2, 2);
         var shop = new Texture2D(2, 2);

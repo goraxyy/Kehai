@@ -66,18 +66,8 @@ namespace Kehai.Sandbox
             }
         }
 
-        // The store's rooms (StoreMap.AreaAt's lines), in its metres; the backstreet is outdoors.
-        public static readonly (string name, Rect store, bool outdoors)[] Rooms =
-        {
-            ("Lobby", Rect.MinMaxRect(25f, -120f, 85f, -110f), false),
-            ("Sales floor", Rect.MinMaxRect(25f, -175f, 85f, -120f), false),
-            ("WC", Rect.MinMaxRect(10f, -123.33f, 25f, -110f), false),
-            ("Office", Rect.MinMaxRect(10f, -136.67f, 25f, -123.33f), false),
-            ("Staff room", Rect.MinMaxRect(10f, -150f, 25f, -136.67f), false),
-            ("Backstreet", Rect.MinMaxRect(10f, -175f, 25f, -150f), true),
-            ("Stockroom", Rect.MinMaxRect(10f, -190f, 55f, -175f), false),
-            ("Cold storage", Rect.MinMaxRect(55f, -190f, 85f, -175f), false),
-        };
+        // The store's rooms, in its metres (StoreShell.Rooms, which a player can read too).
+        public static readonly (string name, Rect store, bool outdoors)[] Rooms = StoreShell.Rooms;
 
         // Its walls, in the store's metres: (from, to, doorways as centre and width in metres).
         // The doorways keep their real width; the store's own doors are copied into them.
