@@ -183,6 +183,8 @@ docs/
     ├── art/FULL_STORE_ART.md         Codex's art on the full store: the technical plan
     ├── art/M2_BRIEF.md               Codex's brief for M2: the store's other fixtures
     ├── art/FIXTURES.md               every shelf fixture model in the store (generated)
+    ├── art/M3_BRIEF.md               Codex's brief for M3: the building at full size
+    ├── art/STORE_SHELL.md            the store's shape for the art, and store_shell.json (generated)
     ├── store/
     │   ├── STORE.md                  the building, the products, how the shelves are stocked, Karen's map
     │   ├── SCENE_MAP.md              where everything is in the Unity scene (generated)

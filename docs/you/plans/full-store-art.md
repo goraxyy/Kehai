@@ -56,6 +56,7 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 | Q5 | Builds may carry Codex's art? | **✅ yes, private builds only** (30 November; reverses 28 November's "no build carries it"). Public builds and the repo never do | |
 | Q6 | Where does M3's lighting bake run? | **✅ the PC** (30 November): needs the Mac–PC link first, [`PC_SETUP.md`](../../../tools/run/PC_SETUP.md), about 20 minutes of yours | |
 | Q7 | Upload Codex's art privately to `kehai-assets`, for the PC? | **✅ done 30 November** (your go): `Kehai-codex-roadside-art.zip`, 22 MB, in release `2026-11-30` | |
+| Q8 | **New, 7 December.** The storefront's windows: Codex's mini store has shop windows; the game's front wall is solid, and Karen can't see through it | **a)** opaque windows (blinds or frosted): look and play agree; **b)** clear windows you see through, Karen still can't, and a spot you think is in view isn't; **c)** clear windows and the game's wall gets glass Karen sees through (a change to her senses, tested like any) | **a** for now ([the brief](../../agents/art/M3_BRIEF.md#the-owners-questions-before-codex-starts)) |
 
 ## Progress
 
@@ -63,4 +64,6 @@ Each milestone ends in a build you can play, on the Mac and the PC.
 - [ ] **Y-link [You]** the Mac–PC link ([`PC_SETUP.md`](../../../tools/run/PC_SETUP.md)), before M3's bake
 - [x] **M1** products and gondolas on the full store (80 shelves); art costs about 5% (39 vs 41 fps walking on the Mac's High); Mac and Windows builds; private release
 - [ ] **M2** the other 15 fixture models (138 fixtures: end pieces, chillers, freezers, wall shelves, till shelves): **[Codex's brief](../../agents/art/M2_BRIEF.md)** ready to hand over; the game side already knows Codex's modules
-- [ ] **M3** the building at full size, re-baked
+- [x] **M3 prep (7 December):** the store's shape exported from the scene ([summary](../../agents/art/STORE_SHELL.md)) and **[Codex's M3 brief](../../agents/art/M3_BRIEF.md)**, ready to hand over once you've answered Q8. Found: the backstreet's west side is open onto the alley; the front wall has no windows
+- [ ] **M3 game side** (Claude, while Codex works): the importer takes Codex's building, and the full store shows it with its own light bake
+- [ ] **M3** the building at full size, re-baked (Codex)

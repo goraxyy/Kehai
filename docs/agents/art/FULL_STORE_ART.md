@@ -73,22 +73,34 @@ Optionally, the 23 missing products in Codex's style (owner's Q3). Then repeat M
 
 ## M3: the building at full size
 
-1. **The store's shape out of the scene.** An editor export writes `store_shell.json`, read from `SampleScene`:
-   - walls, doors, windows, rooms and ceiling heights;
-   - the storefront and canopy line;
-   - lamp positions.
-
-   `STORE_MAP` covers the walkable cells, not the walls' faces.
+1. **The store's shape out of the scene. Done 7 December:** `StoreShellExport.cs` (`Kehai → Art → Export store shell`,
+   or `-executeMethod StoreShellExport.Run [-kehai-shell-out <folder>]`) writes [`store_shell.json`](store_shell.json) and
+   [`STORE_SHELL.md`](STORE_SHELL.md), both generated. Codex's brief is [`M3_BRIEF.md`](M3_BRIEF.md).
+   - **The layout** (rooms, wall lines, doorways) is `MiniStore.Rooms` and `MiniStore.Walls` in store metres: the one Codex's mini store already follows.
+   - **Measured in the scene:**
+     - each wall's thickness and top, from the still, non-trigger colliders straddling its line;
+     - its openings (nothing at 1 m), each with its head and its door;
+     - the rooms' floors and ceilings, the doors, the lamps (`Light` components, not the lamp models), the outdoor ground;
+     - every building renderer, sorted by name (`KindOf`: walls, floors, ceilings, facade, glazing). A sign, a lamp, a door, a door frame or furniture anywhere above a piece keeps it the game's. This list is what step 4 hides.
+   - **Found:**
+     - the backstreet's west side is open below a wall band at 4 m (the mini store closes it);
+     - the office–staff room door is 1.5 m at x 23.5 (the mini store moved it);
+     - the `Original_Walls` and `Original_Floor` pieces only collide (no renderer);
+     - the front wall has no windows (owner's Q8 in the brief);
+     - the room patches (`RoomLighting`) are built at load, so none are in the saved scene.
+   - **Tests:** `StoreShellExportTests` (7, all pass).
 2. **A new Blender file** (`Roadside Market Full Store.blend`). A script builds it from copies of Codex's envelope, glazing, canopy, ceiling, lighting and finish pieces, laid out from `store_shell.json`:
    - at full metres;
    - the backstreet and the parking lot per the owner's Q2;
    - cells baked like the game-ready master's, at full-store extents.
 3. **The lighting bake.**
-   - The illumination map (256² over the mini store) is redone at a full-store resolution.
-   - The two RGBM reflection captures are re-baked for the larger rooms; probably more captures, one per room.
+   - **The frame, set in the brief:** `Illumination_Store.png`, 1024², over a 160 m square centred on (50, −120). The shader reads `_Irradiance` at `local.xz / 94 + 0.5`, so the game sets `_MarketWorldToLocal` = scale(94/160 in x and z) · translate(−(50, 0, −120)) for the full store.
+   - **Reflections:** two captures, `ReflectionShop_Store.png` and `ReflectionRoad_Store.png`. The shader takes two (shop, road) by the reflected direction, not one per room; more would be a shader change.
+   - **Separate names,** so the mini store's `Illumination.png` and reflections stay its own.
    - On the PC's RTX 4090 if the Mac–PC link exists (owner's Q6), else overnight on the Mac.
-4. **Export, import, bind:**
-   - `StoreRoadside` hides the full store's own wall, floor and ceiling renderers (colliders stay);
+4. **Export, import, bind** (the game side, Claude's: build it while Codex works):
+   - `RoadsideArtImport` takes the `Building` role into `Prefabs/Building.prefab` at its pivots. The building's materials are copies with the `_Store` pictures, since the importer gives every material today's `Illumination.png` and reflections;
+   - `StoreRoadside` places it at the world origin and hides the renderers `StoreShellExport` lists (colliders stay). That needs `KindOf` moved where a player can run it, with the same tests;
    - `_MarketPower` widens to the full store (the 96² field over 94 m becomes about 192² over 190 m, or one per room).
 5. **Gate and builds as in M1.**
 
