@@ -177,7 +177,7 @@ is the history up to 10 November: since then PR #78 (0.3.0) is merged and PR #68
 redesigned inside the [0.4.0 plan](../you/plans/0.4.0-build-plan.md).
 
 **Known gaps:**
-- Karen can stand on a stuck player without catching them.
+- ~~Karen can stand on a stuck player without catching them.~~ Fixed 13 December: her kinematic body fell asleep when she stood still, and a sleeping body reports no `OnTriggerStay`; `KarenBody.Build` sets `sleepThreshold = 0`. Checked by `Kehai051StunPhysicsTests` (play mode), not yet run.
 - The Director nudges her belief toward the player's true region after 45 s without a sighting (`KarenDirector.MaybeBias`). Published out-of-view belief numbers include this hint.
 - On 0.2.0, Cut rarely fires: never on a 25 m dash, sometimes on a 45–60 m run (Karen.md §16.4), and never in the ablation's 144 shifts.
 - On 0.2.0, `main` runs 2 to 4.6 times slower per simulated second than the branch in batch mode, for a reason not yet found; its log repeats a particle-system warning tens of thousands of times. Allow for it when timing a run against `main`. A later 2× slowdown, 0.5.0's room test in her light sense, was found and fixed on 26 November (PR #107, [results](results/KAREN_RESULTS.md#karen-052-the-batch-slowdown-found-and-fixed-26-november)).
@@ -231,6 +231,10 @@ The short rules are in [`RULES.md`](RULES.md). The longer how-to:
   | `-kehai-build-out <path>`, `-kehai-build-dev`, `-kehai-product <name>` | `KehaiBuild.cs` | where a build goes, a development build, a verify clone's product name |
   | `-kehai-inventory-out <file>` | `FixtureInventory.cs` | where [`FIXTURES.md`](art/FIXTURES.md) is written |
 
+- **Other editor menus** no other doc covers:
+  - `Kehai → Look Lab → Export selected slice privately`, `Add style controls to external lab` and `Capture camera comparison privately` (`LookLabBuilder.cs`): a private look lab outside the project, for trying the look; its output never goes in this repository.
+  - `Kehai → Art → Tidy the roadside art` (`RoadsideArtImport.AdoptNow`): moves an older art package out of `Resources` and onto the game's shader. It also runs by itself when the editor loads.
+  - `Kehai → Art → Import roadside exchange` and `Export fixture inventory`: see [M2_BRIEF.md](art/M2_BRIEF.md) and [FIXTURES.md](art/FIXTURES.md).
 - **Audio.** Batch runs are silent (`SoundSettings.Audible()` returns 0 in batch mode). In the GUI editor, set `EditorUtility.audioMasterMute = true` before entering Play or running tests that do. Never change the Mac's volume.
 - **The Unity bridges.**
   - The editor has an MCP bridge (`Unity_RunCommand`).

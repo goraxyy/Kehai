@@ -116,7 +116,7 @@ timeline. Open it with **R** after a shift, or in the editor with Kehai → Repl
 
 - **Sound**: **all sounds** at once, then effects, Karen (the sounds of her tricks), music (the radio) and announcements (the PA). A sample plays when you let go of a slider.
 - **Display**: resolution, full screen, quality (Low, Medium, High, Very High), **Film grain and vignette** and **Show FPS**. High, the default, draws up to about 1440p and stretches it to the screen, without ambient occlusion; Very High draws every pixel, with ambient occlusion; Medium and Low draw fewer pixels and scale up with FSR (the owner's calls of 30 November, [CHANGELOG](../CHANGELOG.md)).
-- **Mouse**: sensitivity.
+- **Mouse**: sensitivity, and **Camera motion**: the head bob timed to your steps, a slightly wider view while sprinting and a light smoothing of the mouse, all on or all off (on by default).
 - **Webcam blinking**: a switch. Off stops the camera helper at once; on opens the same panel as F8 at its consent page. The shift pauses while the panel is open.
 - Along the bottom: **Resume**, **Restart shift** (the store resets and the same shift begins again; Karen still remembers earlier shifts), **Main menu** and **Quit**. Restart and Main menu ask first.
 

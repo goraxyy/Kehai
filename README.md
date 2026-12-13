@@ -67,7 +67,7 @@ flowchart TB
     subgraph front [" "]
         PAV["Pavement 📷"] --- LOB["Lobby 📷"]
     end
-    LOB --- SF["Sales floor<br/>13 aisles · 189 shelf bays · 80 products"]
+    LOB --- SF["Sales floor<br/>13 aisles · 215 shelf bays · 80 products"]
     subgraph west ["Staff side"]
         WC["WC"] --- OFF["Office<br/>six screens"]
         OFF --- STAFF["Staff room 📷<br/>time clock · PA box · PA microphone"]
