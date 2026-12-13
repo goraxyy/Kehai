@@ -348,6 +348,9 @@ public sealed class SettingsMenu : MonoBehaviour
         float picked = Slider("Sensitivity", Mathf.InverseLerp(MinSensitivity, MaxSensitivity, sensitivity), out _, $"{sensitivity:0.0}");
         float value = Mathf.Round(Mathf.Lerp(MinSensitivity, MaxSensitivity, picked) * 10f) / 10f;
         if (!Mathf.Approximately(value, sensitivity)) Sensitivity = value;
+        // Head bob, the wider view at a sprint and the mouse smoothing (CameraFeel), all at once.
+        bool motion = Switch("Camera motion", CameraFeel.On);
+        if (motion != CameraFeel.On) CameraFeel.On = motion;
 
         Heading("WEBCAM BLINKING");
         DrawWebcam();

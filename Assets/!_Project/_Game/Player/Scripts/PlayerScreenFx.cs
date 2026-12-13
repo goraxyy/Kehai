@@ -15,7 +15,7 @@ public sealed class PlayerScreenFx : MonoBehaviour
     Transform cameraPose;
     Vector3 appliedPosition;
     Quaternion appliedRotation = Quaternion.identity;
-    float phase, bob, stunStart, stunEnd = -999f;
+    float stunStart, stunEnd = -999f;
     Volume volume;
     VolumeProfile profile;
     UniversalAdditionalCameraData cameraData;
@@ -88,12 +88,8 @@ public sealed class PlayerScreenFx : MonoBehaviour
     void LateUpdate()
     {
         if (effects == null || motor == null || cameraPose == null) return;
-        float dt = Time.deltaTime;
-        float speed = GamePause.Paused ? 0f : motor.PlanarSpeed;
-        // Distance drives the gait: oil slows its frequency along with the actual player.
-        phase = Mathf.Repeat(phase + speed * dt * 2.5f, Mathf.PI * 2f);
-        bob = Mathf.MoveTowards(bob, speed > .1f && !effects.Stunned ? .014f : 0f, dt * .1f);
-        appliedPosition = new Vector3(Mathf.Sin(phase * .5f) * bob * .35f, Mathf.Sin(phase) * bob, 0f);
+        // The walking head bob moved to CameraFeel (with its Settings switch); this keeps the stun.
+        appliedPosition = Vector3.zero;
         if (effects.Stunned)
         {
             float age = Time.time - stunStart;

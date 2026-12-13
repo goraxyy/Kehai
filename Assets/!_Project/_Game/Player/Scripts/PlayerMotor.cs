@@ -60,6 +60,8 @@ public class PlayerMotor : MonoBehaviour
     bool isCrouching;
     float stepTimer;
     float yawThisFrame;
+    float smoothYaw, smoothPitch;   // the mouse smoothing (CameraFeel)
+    int steps;
 
     public bool IsCrouching => isCrouching;
     public Vector3 PlanarVelocity => planarVelocity;
@@ -67,6 +69,11 @@ public class PlayerMotor : MonoBehaviour
     public bool IsMoving => planarVelocity.sqrMagnitude > 0.04f;
     public float YawThisFrame => yawThisFrame;
     public float Pitch => pitch;
+    // How far through the current step you are (0 = a foot just landed), and how many steps so
+    // far: CameraFeel times the head bob to the footsteps with them.
+    public float StepProgress => stepTimer / Mathf.Max(0.01f, StepInterval);
+    public int Steps => steps;
+    float StepInterval => IsSprinting() ? sprintStepInterval : isCrouching ? crouchStepInterval : walkStepInterval;
 
     void Awake()
     {
@@ -74,6 +81,7 @@ public class PlayerMotor : MonoBehaviour
         effects = GetComponent<PlayerEffects>();
         if (effects == null) effects = gameObject.AddComponent<PlayerEffects>();
         if (burnout == null) burnout = FindAnyObjectByType<BurnoutSystem>();
+        if (CameraFeel.Wanted(gameObject) && GetComponent<CameraFeel>() == null) gameObject.AddComponent<CameraFeel>();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -99,6 +107,19 @@ public class PlayerMotor : MonoBehaviour
         {
             yaw = Input.GetAxis("Mouse X") * mouseSensitivity;
             pitchDelta = Input.GetAxis("Mouse Y") * mouseSensitivity;
+            // A person's mouse only, never a bot's: smoothed when Camera motion is on.
+            if (CameraFeel.On && !Application.isBatchMode)
+            {
+                smoothYaw = CameraFeel.SmoothLook(smoothYaw, yaw, Time.deltaTime);
+                smoothPitch = CameraFeel.SmoothLook(smoothPitch, pitchDelta, Time.deltaTime);
+                yaw = smoothYaw;
+                pitchDelta = smoothPitch;
+            }
+            else
+            {
+                smoothYaw = yaw;
+                smoothPitch = pitchDelta;
+            }
         }
 
         yawThisFrame = yaw;
@@ -202,6 +223,7 @@ public class PlayerMotor : MonoBehaviour
         stepTimer += Time.deltaTime;
         if (stepTimer < interval) return;
         stepTimer = 0f;
+        steps++;
 
         if (sprinting) NoiseBus.Emit(transform.position, 0.9f, NoiseKind.Sprint, NoiseAuthor.Player);
         else if (isCrouching) NoiseBus.Emit(transform.position, 0.1f, NoiseKind.CrouchStep, NoiseAuthor.Player);
