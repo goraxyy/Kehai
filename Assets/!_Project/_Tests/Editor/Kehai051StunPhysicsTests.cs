@@ -159,9 +159,9 @@ public class Kehai051StunPhysicsTests
         yield return For(0.5f);
         Assert.Greater(Vector3.Distance(stopped, body.Position), .05f, "a fresh plan must move again after recovery");
 
-        // A still player inside her touch, while she stands still too: she keeps touching them.
-        // Her kinematic body used to fall asleep, and a sleeping body reports no trigger stays.
-        Assert.AreEqual(0f, body.GetComponent<Rigidbody>().sleepThreshold, "her body never sleeps");
+        // A still player inside her touch, while she stands still too: she keeps touching them
+        // (the old gap "she can stand on a stuck player", closed by OnTriggerStay in 0.5.1; this
+        // checks it, 13 December, and passed with and without keeping her body awake).
         body.Stop();
         yield return For(0.3f);
         var stuck = new GameObject("stuck player");

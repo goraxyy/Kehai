@@ -100,10 +100,6 @@ namespace Kehai.Karen
             rb.isKinematic = true;
             rb.useGravity = false;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
-            // Never asleep: a sleeping body reports no OnTriggerStay, so if she stood still on a
-            // player who stood still too (stuck, or hiding), her touch went quiet and she never
-            // caught them (the known gap "she can stand on a stuck player"). One body, no cost.
-            rb.sleepThreshold = 0f;
             // Solid item contact (0.5.1, item 14) is separate from the wider touch/catch sensor,
             // and kept TouchMargin inside it: whoever walks into her solid body is already inside
             // her touch, or the solid body would hold them off it and she could never catch by touch.
