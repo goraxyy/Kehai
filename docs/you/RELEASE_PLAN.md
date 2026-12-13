@@ -69,8 +69,8 @@ redesigned before launch (Milestone 7). It's what the first trailer and Steam pa
 - [x] Karen in the store: perception, belief map, planner, 35 tactics, learning, fairness rules
 - [x] Losing: her touch kills and the shift starts again (was a written warning and a lecture until 2026-10-16); the burnout and notice endings
 - [ ] **Tune her with real people.** So far only bots have played against her
-- [~] Fix: she can stand on a stuck player without catching them (fixed in code 13 December: her
-      body no longer falls asleep; its physics check runs with the next test run)
+- [ ] Fix: she can stand on a stuck player without catching them (a likely fix is in code,
+      13 December; its physics check hasn't run yet)
 
 ### Feel
 - [ ] Player animation: hands, held-item poses, footsteps

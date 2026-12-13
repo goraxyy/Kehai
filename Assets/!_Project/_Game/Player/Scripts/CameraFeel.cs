@@ -5,11 +5,14 @@ using UnityEngine;
 // (Mouse → Camera motion) turns all three on or off; it's on by default.
 //
 // Presentation only:
-// - it never runs in batch mode or in an edition without UI, so bots and ablations are untouched;
+// - it never runs in batch mode or in an edition without UI, so ablations and batch checks are
+//   untouched (a bot in a built game, like the frame bench's walk, does get it);
 // - Karen's eye-to-eye sight reads the player's head without the bob (PlayerPresence.Head), so
 //   the switch can't change what she sees;
 // - it follows PlayerScreenFx's pattern: last frame's offset comes off in Update, this frame's
-//   goes on in LateUpdate, so the camera never drifts and crouching keeps its height.
+//   goes on in LateUpdate, so the camera never drifts and crouching keeps its height. The view's
+//   widening is added and taken off the same way, so anything else that sets the camera's field
+//   of view (the F2 replay borrows Camera.main) keeps its own value.
 [DefaultExecutionOrder(-50), DisallowMultipleComponent]
 public sealed class CameraFeel : MonoBehaviour
 {
@@ -36,9 +39,8 @@ public sealed class CameraFeel : MonoBehaviour
     Camera view;
     Transform pose;
     Vector3 applied;
-    float amplitude, progress, baseFov, fovBoost;
+    float amplitude, progress, fovBoost, appliedFov;
     int parity;
-    bool haveBase;
 
     // The bob as it stands this frame, in world space: PlayerPresence takes it off her view of you.
     public Vector3 WorldOffset => pose != null && pose.parent != null ? pose.parent.TransformVector(applied) : applied;
@@ -59,24 +61,22 @@ public sealed class CameraFeel : MonoBehaviour
     void OnDisable()
     {
         RemoveOffset();
-        if (view != null && haveBase) view.fieldOfView = baseFov;
         fovBoost = 0f;
-        haveBase = false;
     }
 
     void Update() => RemoveOffset();
 
     void RemoveOffset()
     {
-        if (pose == null) return;
-        pose.localPosition -= applied;
+        if (pose != null) pose.localPosition -= applied;
         applied = Vector3.zero;
+        if (view != null && appliedFov != 0f) view.fieldOfView -= appliedFov;
+        appliedFov = 0f;
     }
 
     void LateUpdate()
     {
         if (motor == null || view == null) return;
-        if (!haveBase) { baseFov = view.fieldOfView; haveBase = true; }
         float dt = Time.deltaTime;   // 0 while the Esc menu pauses the game
         bool on = On;
         bool grounded = controller == null || controller.isGrounded;
@@ -98,7 +98,11 @@ public sealed class CameraFeel : MonoBehaviour
 
         float fovTarget = on && sprinting && !stunned ? SprintFovGain : 0f;
         fovBoost = Ease(fovBoost, fovTarget, FovRate, dt);
-        view.fieldOfView = baseFov + fovBoost;
+        if (fovBoost > 0.001f)
+        {
+            view.fieldOfView += fovBoost;
+            appliedFov = fovBoost;
+        }
     }
 
     // The dip at full speed for the pace, scaled down when you're slower than a walk.

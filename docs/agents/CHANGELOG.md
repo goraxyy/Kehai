@@ -3,7 +3,7 @@
 - **2026-12-13 — 0.5.2 branch, not released.** The camera's feel, and Karen catches a player she stands on.
   - **Camera motion** (Settings → Mouse, on by default): the head dips as each foot lands and sways a little from side to side, more at a sprint and less crouched; the view widens 6° while you sprint; the mouse is smoothed lightly (about 30 ms). Off turns all three off. The small walking bob the stun effects used to add is part of it now; the stun's shake stays.
   - **What Karen sees doesn't change:** she judges your head without the bob, so the switch can't make you easier or harder to see. Bots and batch runs never have it.
-  - **She catches a still player she's standing on.** Her body used to fall asleep when she stood still, and then a player who stood still inside her reach (stuck, or hiding) was never caught. It stays awake now.
+  - **A likely fix, not yet confirmed: Karen standing on a still player without catching them.** Her body may fall asleep when she stands still, and a sleeping body stops reporting the touch; it's now kept awake. A play-mode check holds a still player inside her reach for 3 s; it hasn't run yet, so whether this was still a bug after 0.5.1 is open.
 
 - **2026-11-30 — 0.5.2 branch, not released.** Codex's art on the full store, first step (the full-store art plan, M1).
   - **Codex's 57 product models** stand in for the game's looks on every shelf and in your hands; the 23 Codex didn't model keep the game's (the owner's call).
