@@ -69,8 +69,8 @@ redesigned before launch (Milestone 7). It's what the first trailer and Steam pa
 - [x] Karen in the store: perception, belief map, planner, 35 tactics, learning, fairness rules
 - [x] Losing: her touch kills and the shift starts again (was a written warning and a lecture until 2026-10-16); the burnout and notice endings
 - [ ] **Tune her with real people.** So far only bots have played against her
-- [ ] Fix: she can stand on a stuck player without catching them (a touch only counts at the
-      start of a chase)
+- [x] Fix: she can stand on a stuck player without catching them (fixed in 0.5.1; a test
+      confirmed it on 13 December)
 
 ### Feel
 - [ ] Player animation: hands, held-item poses, footsteps
@@ -79,7 +79,7 @@ redesigned before launch (Milestone 7). It's what the first trailer and Steam pa
 - [ ] Audio pass 2: footsteps, ambience, room tone, UI sounds
 - [x] Volume by kind of sound, with one slider for all of them
 - [ ] Lighting and mood pass
-- [ ] Camera: head bob, FOV on sprint, smoothing
+- [~] Camera: head bob, FOV on sprint, smoothing (built 13 December, with a Camera motion switch in Settings; not played yet)
 
 ### The game around the shift
 - [x] Main menu, Esc menu, saved career, shift summary and endings

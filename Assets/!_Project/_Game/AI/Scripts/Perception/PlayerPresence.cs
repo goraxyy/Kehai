@@ -185,7 +185,18 @@ namespace Kehai.Karen
 
         public Vector3 Feet => Ground + Vector3.up * 0.1f;
         public Vector3 Chest => Ground + Vector3.up * (IsCrouching ? 0.55f : 1.2f);
-        public Vector3 Head => view != null ? view.transform.position : Ground + Vector3.up * 1.6f;
+        // The head without the camera's walking bob (CameraFeel), so Camera motion in Settings
+        // can't change what she sees.
+        public Vector3 Head => view != null ? view.transform.position - BobOffset() : Ground + Vector3.up * 1.6f;
+
+        CameraFeel feel;
+        bool feelLooked;
+
+        Vector3 BobOffset()
+        {
+            if (!feelLooked) { feel = GetComponent<CameraFeel>(); feelLooked = true; }
+            return feel != null ? feel.WorldOffset : Vector3.zero;
+        }
         public Vector3 Facing => view != null ? view.transform.forward : transform.forward;
         public Vector3 Position => transform.position;
 

@@ -1,5 +1,10 @@
 # Changelog
 
+- **2026-12-13 — 0.5.2 branch, not released.** The camera's feel; a known gap checked and closed.
+  - **Camera motion** (Settings → Mouse, on by default): the head dips as each foot lands and sways a little from side to side, more at a sprint and less crouched; the view widens 6° while you sprint; the mouse is smoothed lightly (about 30 ms). Off turns all three off. The small walking bob the stun effects used to add is part of it now; the stun's shake stays.
+  - **What Karen sees doesn't change:** she judges your head without the bob, so the switch can't make you easier or harder to see. Bots and batch runs never have it.
+  - **Checked: Karen catches a still player she's standing on.** The old gap "she can stand on a stuck player" was closed by 0.5.1's touch (16 November); a new play-mode check now holds a still player inside her reach for 3 s while she stands still, and she keeps touching them.
+
 - **2026-11-30 — 0.5.2 branch, not released.** Codex's art on the full store, first step (the full-store art plan, M1).
   - **Codex's 57 product models** stand in for the game's looks on every shelf and in your hands; the 23 Codex didn't model keep the game's (the owner's call).
   - **Codex's gondola** goes onto the full store's double-sided gondolas, tall and low: 80 shelves, placed the way the mini store places it on the same models. The game's own look is hidden; colliders, slots and stock stay the game's.

@@ -20,7 +20,7 @@ World coordinates in metres; north is the street (high Z), the store runs south.
 
 - **The route:** customers come in at the north-east doors, go round the floor, and leave
   through the tills at the north-west. The aisles are numbered in that order.
-- **Sales floor:** a 60 × 45 m maze of 189 shelf bays (x 25…85, z −130…−175).
+- **Sales floor:** a 60 × 45 m maze of 215 shelf bays (the [fixture list](../art/FIXTURES.md)'s 218, less the 3 till shelves, 30 November; October's count was 189) (x 25…85, z −130…−175).
 - **Lobby:** two sets of automatic doors; the bins stand just inside.
 - **Tills:** three checkouts at the north-west, with mints on the counter.
 - **Staff rooms** (west): the time clock, the coffee machine, the radio with the stock crate

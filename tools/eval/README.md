@@ -74,7 +74,7 @@ Karen's code still can't.
 
 ## The ablation
 
-`Kehai → Eval → Run Quick/Full Ablation`, or headless:
+`Kehai → Eval → Run Quick/Full Ablation` (then `Log Ablation Progress` to see how far it's got, and `Open Eval Folder` for its files; `Watch One Bot Shift` plays one rung F shift with the efficient bot), or headless:
 
 ```bash
 Unity -batchmode -nographics -projectPath . -executeMethod EvalBatch.Play -kehai-ablation \

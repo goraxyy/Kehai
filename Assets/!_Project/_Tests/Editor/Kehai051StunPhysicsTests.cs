@@ -158,6 +158,28 @@ public class Kehai051StunPhysicsTests
         Assert.IsFalse(body.Agent.isStopped);
         yield return For(0.5f);
         Assert.Greater(Vector3.Distance(stopped, body.Position), .05f, "a fresh plan must move again after recovery");
+
+        // A still player inside her touch, while she stands still too: she keeps touching them
+        // (the old gap "she can stand on a stuck player", closed by OnTriggerStay in 0.5.1; this
+        // checks it, 13 December, and passed with and without keeping her body awake).
+        body.Stop();
+        yield return For(0.3f);
+        var stuck = new GameObject("stuck player");
+        stuck.transform.SetParent(root.transform);
+        stuck.transform.position = body.Position + body.transform.forward * Mathf.Max(0.05f, touch.radius - 0.1f);
+        var feet = stuck.AddComponent<CharacterController>();
+        feet.radius = 0.3f;
+        feet.height = 1.8f;
+        feet.center = Vector3.up * 0.9f;
+        Physics.SyncTransforms();
+        int touches = 0;
+        float lastTouch = -1f;
+        Action<Collider> count = c => { if (c == feet) { touches++; lastTouch = Time.time; } };
+        body.Touched += count;
+        yield return For(3f);
+        body.Touched -= count;
+        Assert.Greater(touches, 0, "a still player inside her touch is touched");
+        Assert.Greater(lastTouch, Time.time - 0.5f, "and still touched after 3 s of both standing still");
     }
 
     // Waits in game time, not frames: in batch mode a frame can take well under a millisecond, so
