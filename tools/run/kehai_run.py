@@ -40,6 +40,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Callable
 
 CLONES = 'clones.noindex'   # where the project copies go, under the run home
+WARM = 'warm.noindex'       # the warm clone (C6.1): kept between runs, so Unity's Library stays imported
+SSD_CLONES = Path('/Volumes/KehaiSSD/clones')  # the warm clone's default home when the SSD is in
 
 if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -117,6 +119,7 @@ class Card:
     commit: str = ''
     created: float = 0.0
     export_dir: str = ''
+    warm: bool = False             # the clone is kept for the next run (C6.1)
 
     def path(self, s: Settings) -> Path:
         return s.cards / f'{self.id}.json'
@@ -207,15 +210,45 @@ def record(s: Settings, card: Card, state: str, **extra) -> None:
 
 # ---- one run ----------------------------------------------------------------------------------
 
-def make_clone(s: Settings, clone: Path, ref: str) -> None:
-    """The four folders, cloned (cheap on APFS), then the commit laid on, then its deletions."""
-    if clone.exists():
-        shutil.rmtree(clone)
-    clone.mkdir(parents=True)
+def same_disk(a: Path, b: Path) -> bool:
+    return a.stat().st_dev == b.stat().st_dev
+
+
+def warm_root(s: Settings) -> Path:
+    """Where the warm clone lives: KEHAI_RUN_WARM_ROOT, else the SSD when it's in, else the run home."""
+    if os.environ.get('KEHAI_RUN_WARM_ROOT'):
+        return Path(os.environ['KEHAI_RUN_WARM_ROOT'])
+    return SSD_CLONES if SSD_CLONES.parent.is_dir() else s.home
+
+
+def refresh_warm(s: Settings, clone: Path) -> None:
+    """Bring a kept clone's Assets, Packages and ProjectSettings in line with the main folder, and
+    keep its Library: rsync copies only what changed and keeps times, so Unity re-imports only that."""
     for name in CLONED:
+        if name == 'Library':
+            continue
         src = s.main / name
         if src.exists():
-            subprocess.run(['cp', '-Rc' if sys.platform == 'darwin' else '-R', str(src), str(clone)], check=True)
+            subprocess.run(['rsync', '-a', '--delete', f'{src}/', f'{clone / name}/'], check=True)
+        else:
+            shutil.rmtree(clone / name, ignore_errors=True)
+
+
+def make_clone(s: Settings, clone: Path, ref: str, warm: bool = False) -> None:
+    """The four folders, cloned (cheap on APFS), then the commit laid on, then its deletions.
+    `warm`: a kept clone is refreshed instead (C6.1), so its Library needs no full import."""
+    if warm and (clone / 'Library').is_dir():
+        refresh_warm(s, clone)
+    else:
+        if clone.exists():
+            shutil.rmtree(clone)
+        clone.mkdir(parents=True)
+        # Copy-on-write clones only work on the same disk; the SSD gets a plain copy.
+        cow = sys.platform == 'darwin' and same_disk(s.main, clone)
+        for name in CLONED:
+            src = s.main / name
+            if src.exists():
+                subprocess.run(['cp', '-Rc' if cow else '-R', str(src), str(clone)], check=True)
     archive = subprocess.Popen(['git', '-C', str(s.repo), 'archive', ref], stdout=subprocess.PIPE)
     subprocess.run(['tar', '-x', '-C', str(clone)], stdin=archive.stdout, check=True)
     archive.stdout.close()
@@ -271,7 +304,10 @@ def set_product(clone: Path, product: str) -> None:
 def cleanup(s: Settings, card: Card, log=print) -> None:
     """Step 5 for `card`: prefs back, clone, data folder and prefs file gone, lock freed."""
     write_prefs(s, card.prefs)
-    shutil.rmtree(card.clone, ignore_errors=True)
+    if card.warm:
+        shutil.rmtree(Path(card.clone) / 'Temp', ignore_errors=True)
+    else:
+        shutil.rmtree(card.clone, ignore_errors=True)
     shutil.rmtree(card.data, ignore_errors=True)
     try:
         Path(card.prefs_plist).unlink()
@@ -465,7 +501,7 @@ def run(s: Settings, job: str, extra: list[str], ref: str = 'HEAD', timeout_min:
         eval_timeout: str | None = None, export_dir: Path | None = None,
         clone_root: Path | None = None, result_dir_file: Path | None = None,
         graphics: bool = False, prepare: Callable[[Path, Path], dict] | None = None,
-        trainer: Trainer | None = None) -> int:
+        trainer: Trainer | None = None, warm: bool = False) -> int:
     """`prepare(clone, out)` runs after the clone is made and before Unity (a release rebuild lays
     the art and checks every file there); it returns extra environment for Unity, or raises.
     `trainer` starts before Unity (the training job, C1.4): when either ends, the other is
@@ -493,7 +529,7 @@ def run(s: Settings, job: str, extra: list[str], ref: str = 'HEAD', timeout_min:
     out = s.runs / rid
     # .noindex: Spotlight skips the folder. It indexed every fresh copy otherwise, loading the
     # Mac enough to fail timing tests (22 November).
-    clone = (clone_root or s.home / CLONES) / rid
+    clone = (clone_root or warm_root(s)) / WARM if warm else (clone_root or s.home / CLONES) / rid
     args = [s.unity] + unity_args(job, clone, out, extra, test_filter,
                                  league=league, eval_timeout=eval_timeout, export_dir=export_dir)
     if graphics and '-nographics' in args:
@@ -530,7 +566,7 @@ def run(s: Settings, job: str, extra: list[str], ref: str = 'HEAD', timeout_min:
         log(f'kehai-run: {err}')
         return 1 if export_dir is not None else 3
     s.home.mkdir(parents=True, exist_ok=True)
-    disk = next(p for p in (clone_root, *clone_root.parents) if p.exists()) if clone_root else s.home
+    disk = next(p for p in (clone.parent, *clone.parents) if p.exists())
     if free_gb(disk) < s.min_free_gb:
         log(f'kehai-run: less than {s.min_free_gb:g} GB free; not starting.')
         return 1 if export_dir is not None else 4
@@ -556,7 +592,7 @@ def run(s: Settings, job: str, extra: list[str], ref: str = 'HEAD', timeout_min:
     card = Card(id=rid, job=job, pid=os.getpid(), started=heavy.start_time(os.getpid()) or '', clone=str(clone),
                 out=str(out), product=product, data=str(s.data_root / product),
                 prefs_plist=str(s.prefs_root / f'unity.TokenLimit.{product}.plist'),
-                prefs=read_prefs(s), commit=commit, created=time.time())
+                prefs=read_prefs(s), commit=commit, created=time.time(), warm=warm)
     card.save(s)
     if sight:
         record(s, card, 'running', source=str(sight.source), shots=[cmd[1:] for _, cmd in commands])
@@ -570,11 +606,17 @@ def run(s: Settings, job: str, extra: list[str], ref: str = 'HEAD', timeout_min:
     proc = None
     trainer_proc = trainer_log = None
     results = {}
+    clone_info: dict = {}
     try:
         if sight:
             sight.write(out, results)
-        log(f'kehai-run: {rid}: cloning the project')
-        make_clone(s, clone, commit)
+        kept = warm and (clone / 'Library').is_dir()
+        log(f'kehai-run: {rid}: ' + ('refreshing the warm clone' if kept else 'cloning the project')
+            + (f' ({clone})' if warm else ''))
+        t0 = time.time()
+        make_clone(s, clone, commit, warm=warm)
+        clone_info['clone_s'] = round(time.time() - t0, 1)
+        clone_info['clone_kind'] = 'warm' if kept else ('warm, first' if warm else 'fresh')
         if prepare is not None:
             # Before the product name: the art repo may carry ProjectSettings, and must not undo it.
             env.update(prepare(clone, out))
@@ -708,7 +750,11 @@ def run(s: Settings, job: str, extra: list[str], ref: str = 'HEAD', timeout_min:
                 code, state = 1, 'failed'
     minutes = (time.time() - began) / 60
     compiles = compile_reasons(unity_log_file(job, export_dir or out)) if not sight else []
-    record(s, card, state, exit=code, minutes=round(minutes, 1), note=note,
+    if warm and clone.exists():
+        clone_info['clone_gb'] = round(int(subprocess.run(['du', '-sk', str(clone)], capture_output=True,
+                                                          text=True).stdout.split()[0]) / 1e6, 2)
+        log(f"kehai-run: the warm clone uses {clone_info['clone_gb']} GB at {clone}")
+    record(s, card, state, exit=code, minutes=round(minutes, 1), note=note, **clone_info,
            **({'compiles': compiles} if compiles else {}))
     summary = f'{job} on {commit}: {state}' + (f' ({note})' if note else '') + f', {minutes:.0f} min. Results: {export_dir or out}'
     log('kehai-run: ' + summary)
@@ -793,6 +839,8 @@ def main(argv=None) -> int:
             r.add_argument('rest', nargs=argparse.REMAINDER, help='after --: passed to Unity')
         if name in ('league', 'ablation', 'demos'):
             r.add_argument('--clone-root', type=Path, help='parent directory for the runner-managed clone')
+        r.add_argument('--warm', action='store_true',
+                       help='keep the clone for the next run (on the SSD when it is in): later runs skip most of the import')
     clip = sub.add_parser('trick-clip', help='film one trick from a retained run')
     clip.add_argument('report', type=Path, help='the trick check TSV in the run output')
     clip.add_argument('trick', help='the tactic ID in the report')
@@ -908,7 +956,7 @@ def main(argv=None) -> int:
                export_dir=export_dir,
                clone_root=clone_root.absolute() if clone_root is not None else None,
                result_dir_file=getattr(a, 'result_dir_file', None),
-               graphics=getattr(a, 'graphics', False))
+               graphics=getattr(a, 'graphics', False), warm=getattr(a, 'warm', False))
 
 
 if __name__ == '__main__':

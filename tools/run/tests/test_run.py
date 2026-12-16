@@ -324,6 +324,28 @@ class RunTests(Fixture):
         states = [e['state'] for e in self.events()]
         self.assertEqual(['running', 'completed'], states)
 
+    def test_warm_clone_is_kept_refreshed_and_keeps_its_library(self):
+        os.environ['KEHAI_RUN_WARM_ROOT'] = str(self.t / 'ssd')
+        self.assertEqual(0, kr.run(self.s, 'tests', [], warm=True, log=lambda *_: None))
+        warm = self.t / 'ssd' / kr.WARM
+        self.assertTrue((warm / 'Assets' / 'new.cs').exists(), 'the commit is laid on')
+        self.assertFalse((warm / 'Assets' / 'old.cs').exists(), "the commit's deletion is applied")
+        (warm / 'Library' / 'imported.bin').write_text('Unity imported this')
+        # Between runs the owner changes art in the main folder: one file changed, one removed.
+        (self.s.main / 'Assets' / 'art.png').write_text('art v2')
+        (self.s.main / 'Packages' / 'manifest.json').unlink()
+        self.assertEqual(0, kr.run(self.s, 'tests', [], warm=True, log=lambda *_: None))
+        self.assertEqual('Unity imported this', (warm / 'Library' / 'imported.bin').read_text(), 'Library kept')
+        self.assertEqual('art v2', (warm / 'Assets' / 'art.png').read_text(), 'changed art copied')
+        self.assertFalse((warm / 'Packages' / 'manifest.json').exists(), 'removed files go')
+        self.assertFalse((warm / 'Assets' / 'old.cs').exists(), 'the deletion is applied again')
+        self.assertFalse((warm / 'Temp').exists())
+        kinds = [e.get('clone_kind') for e in self.events() if e['state'] == 'completed']
+        self.assertEqual(['warm, first', 'warm'], kinds)
+        self.assertTrue(all(e.get('clone_gb') is not None for e in self.events() if e['state'] == 'completed'))
+        self.assertFalse(self.s.lock.exists(), 'the lock is free')
+        self.assertFalse(any(self.s.cards.glob('*.json')), 'no run card left')
+
     def test_status_shows_live_progress_and_register_outcome_from_stand_in(self):
         finish = self.t / 'finish'
         marker = 'Running tests for ExecutionSettings'
