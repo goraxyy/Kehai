@@ -1,10 +1,54 @@
 # Public and private project files
 
-The public Kehai repository holds the code and docs. The private project repository holds the
-scenes, art and Unity settings. The guard checks which files Git is about to commit and flags
-paths listed in both repositories' indexes when the private `.git-assets` directory exists.
+The public Kehai repository holds the code and docs. The private project repository,
+[`goraxyy/kehai-project`](https://github.com/goraxyy/kehai-project) (made 16 December 2026),
+holds the scenes, art, prefabs, `Packages/` and `ProjectSettings/`.
 
-Run the guard directly from the project:
+## The private repo: `kgit`
+
+Both repositories use the same project folder. The public one is `.git` as always; the private
+one is `.git-assets`, and `tools/assets/kgit` runs git with it.
+
+- **What it holds:** every file the public repo ignores under `Assets/`, `Packages/` and
+  `ProjectSettings/`, except generated ones (`Assets/KehaiGeneratedTraining/`) and `.DS_Store`.
+  So a file is never in both, and a new art file is private as soon as it's saved.
+- **Big files** (images, models, audio, fonts, navigation and light bakes) go to Git LFS. Scenes
+  and prefabs stay text, merged with Unity's merge tool. The rules are in `Assets/.gitattributes`,
+  which only the private repo keeps.
+- **Never rewrites the folder:** kgit refuses `checkout`, `reset`, `clean`, `stash`, `switch`,
+  `restore` and plain `rm`, because they'd touch the public repo's files too. `pull` is always
+  fast-forward only.
+
+**Day to day** (from anywhere in the project):
+
+```sh
+tools/assets/kgit sync                 # stage every new, changed and deleted private file
+tools/assets/kgit commit -m "Staff room: new lights"
+tools/assets/kgit push
+tools/assets/kgit check                # no file in both repos
+```
+
+**Locks, when more than one person edits scenes:** `tools/assets/kgit lfs lock <scene>` before
+editing, `tools/assets/kgit lfs unlock <scene>` after, `tools/assets/kgit lfs locks` to see who
+holds what. On this Mac scenes stay writable without a lock (`lfs.setlockablereadonly` is off).
+
+**A new computer** (the PC, a teammate): clone the public repo, then fill it with the private files:
+
+```sh
+git clone https://github.com/goraxyy/Kehai.git Kehai && cd Kehai
+tools/assets/kgit clone https://github.com/goraxyy/kehai-project.git
+```
+
+`kgit clone` refuses if any private file is already in the folder, so it never overwrites work.
+`kgit init --remote <url>` sets up `.git-assets` in a folder that already has the files (how this
+Mac was set up).
+
+## The public repo's guards
+
+`tools/git/install-hooks.sh` makes every public commit run `tools/git/guard.py`, which refuses
+art, Unity data, `Packages/`, `ProjectSettings/` and keys (on since 16 December on this Mac;
+undo with `git config --unset core.hooksPath`). The older check below does the same from the
+index:
 
 ```sh
 python3 tools/assets/check_public_index.py

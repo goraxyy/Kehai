@@ -17,7 +17,7 @@ current. The rules for agents are in [`docs/agents/RULES.md`](../agents/RULES.md
 
 | What | Why it waits |
 |---|---|
-| **The SSD:** plug it in, choose its format (APFS for the Mac; formatting erases it) and what goes on it | it arrived 16 December; nothing is on it yet. Moving clones, builds and eval data off the Mac's disk, the warm clone (C6.1) and the Look Lab wait on it |
+| **Look at the private project repo** on GitHub ([`kehai-project`](https://github.com/goraxyy/kehai-project), Y7.1) | uploaded 16 December on your go: 204 MB of scenes, art and settings |
 | 0.5.1: turn webcam blinking on (Settings → Webcam blinking), consent, calibrate | the camera helper is built and found, but nobody has started your camera |
 | **Walk the store** (Y12.1): the audit flags nothing now; what to look at is on the [placement page](plans/0.5.2/placement.md#4-where-it-stands-26-november); **try the mini store** (Y11.1): the whole store at half size, merged 25 November | the checks passed in batch runs; nobody has played them |
 | **Try the Training scene and your dev layer** (Y8.1): `Kehai → Training Scene → Generate`, then `Kehai → Dev Layer → Open Mine` | built and checked in batch; nobody has played them |
@@ -55,6 +55,7 @@ Build everything first, then test and train once (your call, 14 November).
 
 ## Done lately
 
+- **16 December:** the SSD formatted (APFS, `KehaiSSD`, 477 GiB free, about 1 GB/s on the Mac's USB-C port); the private project repo [`kehai-project`](https://github.com/goraxyy/kehai-project) made, with `tools/assets/kgit`, and the public repo's art guard on.
 - **15 December:** camera motion with a switch in Settings; the "Karen stands on a stuck player" gap checked and closed (#135).
 - **7 December:** M3's preparation opened as a draft (#134).
 - **3 December:** the docs brought in line with `main`; the 0.5.0 and 0.5.1 plans archived (#133).

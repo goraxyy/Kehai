@@ -15,6 +15,9 @@
 # The roadside art: private, never in this repository (MiniStoreRoadside reads it if it's there)
 /Assets/KehaiRoadsideArt/
 /Assets/KehaiRoadsideArt.meta
+# The private project repo (kehai-project): its git folder and its LFS rules, never in this repository
+/.git-assets/
+/Assets/.gitattributes
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 *.log

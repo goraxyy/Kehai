@@ -136,7 +136,7 @@ Assets/!_Project/
 └── _Tests/Editor/    EditMode tests
 
 tools/
-├── assets/           public and private project files: which repo a file belongs in
+├── assets/           public and private project files: kgit for the private repo (kehai-project), the guards, game-data transfer
 ├── belief/           where you go when she can't see you: recordings and fits (0.4.0)
 ├── benchmark/        the frozen Karen benchmark
 ├── blink/            webcam helpers (Apple Vision, MediaPipe) and model training
