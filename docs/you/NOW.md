@@ -55,7 +55,7 @@ Build everything first, then test and train once (your call, 14 November).
 
 ## Done lately
 
-- **16 December:** the SSD formatted (APFS, `KehaiSSD`, 477 GiB free, about 1 GB/s on the Mac's USB-C port); the private project repo [`kehai-project`](https://github.com/goraxyy/kehai-project) made, with `tools/assets/kgit`, and the public repo's art guard on.
+- **16 December:** the warm clone (`kehai-run --warm`, C6.1) on the SSD: a second test run starts in 0.7 min against 2.0 fresh. Also: the SSD formatted (APFS, `KehaiSSD`, 477 GiB free, about 1 GB/s on the Mac's USB-C port); the private project repo [`kehai-project`](https://github.com/goraxyy/kehai-project) made, with `tools/assets/kgit`, and the public repo's art guard on.
 - **15 December:** camera motion with a switch in Settings; the "Karen stands on a stuck player" gap checked and closed (#135).
 - **7 December:** M3's preparation opened as a draft (#134).
 - **3 December:** the docs brought in line with `main`; the 0.5.0 and 0.5.1 plans archived (#133).
