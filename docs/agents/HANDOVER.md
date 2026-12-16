@@ -39,6 +39,7 @@ The GitHub repository holds **code and docs only**. Everything else lives only o
 | The store scene | `Assets/!_Project/_Core/Scenes/SampleScene.unity` (about 22 MB, text YAML). Its layout is written out in [`SCENE_MAP.md`](store/SCENE_MAP.md) | no |
 | The endless-maze scene (parked) | `Assets/!_Project/_Core/Scenes/EndlessMaze.unity`, last and unticked in the build list | no |
 | Art: models, materials, prefabs, audio, textures | under `Assets/` (about 160 MB). Art files are listed in the local-only `.git/info/exclude`, so `git status` stays clean | no |
+| The private project repo (scenes, art, prefabs, `Packages/`, `ProjectSettings/`) | `~/Developer/Kehai/.git-assets`, GitHub `goraxyy/kehai-project` (private, Git LFS), since 16 December. Use it only through `tools/assets/kgit` ([README](../../tools/assets/README.md)), which never rewrites the folder | private repo |
 | The product model pipeline (80 textured products) | `~/Desktop/KehaiRelated/Products/`: `tools/products.py` → `products.json` (from `ProductCatalog.cs`), `tools/make_labels.swift` → labels and textures, `tools/build_products.py` (headless Blender) → blend, FBX and thumbnails | no |
 | Older art, and the "_nomat" blends | `~/Desktop/KehaiRelated/archive/` | no |
 | Blender | the Steam install: `~/Library/Application Support/Steam/steamapps/common/Blender/Blender.app/Contents/MacOS/Blender` (`/Applications/Blender.app` is only a launcher) | — |
