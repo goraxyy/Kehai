@@ -70,8 +70,8 @@ door (the office's door to the staff room). The full store's doors are where `op
 4. **The look must agree with what plays.** Karen's sight, her hearing, hiding and walking all use the
    game's colliders, which stay as they are:
    - **Solid where the game is solid.** No see-through glass in a solid wall. The game's front wall has no
-     windows, so windows wait on the owner's
-     [Q8](../../you/plans/full-store-art.md#questions-for-you). Until then, any window you draw is opaque,
+     windows, and the owner chose opaque ones
+     ([Q8](../../you/plans/full-store-art.md#questions-for-you), 16 December): any window you draw is opaque,
      with blinds or frosted glass on an opaque material.
    - **Open where the game is open.** Each opening is clear from the floor to its `head_y`, across its whole
      width.
@@ -143,4 +143,6 @@ Quick-pass quality is the goal: the owner redesigns the art before launch.
 
 ## Before you start
 
-The owner answers [Q8](../../you/plans/full-store-art.md#questions-for-you), the storefront's windows.
+Nothing waits: [Q8](../../you/plans/full-store-art.md#questions-for-you), the storefront's windows, is answered
+(opaque, 16 December). The light bake runs on the PC (Q6); while the PC is away, build and export the
+building first and leave the bake for last.
