@@ -182,6 +182,8 @@ docs/
     ├── results/KAREN_RESULTS.md      what testing Karen found
     ├── art/FULL_STORE_ART.md         Codex's art on the full store: the technical plan
     ├── art/M2_BRIEF.md               Codex's brief for M2: the store's other fixtures
+    ├── art/SHOP_ART.md               model library, receiving props and the full-store art handoff
+    ├── art/CHARACTER_STUDY.md        learning to direct faces, clothing and poses
     ├── art/FIXTURES.md               every shelf fixture model in the store (generated)
     ├── store/
     │   ├── STORE.md                  the building, the products, how the shelves are stocked, Karen's map

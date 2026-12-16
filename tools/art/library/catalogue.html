@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kehai · Model library</title>
+<style>
+:root{color-scheme:light;--paper:#f4f1e9;--ink:#202c27;--line:#c7c8ba;--green:#244d40;--soft:#e5e8da}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif}
+main,header>div{max-width:1320px;margin:auto;padding:0 clamp(18px,5vw,76px)}header{background:var(--green);color:#faf9f0;padding:28px 0 32px}
+header>div{display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font:400 clamp(36px,6vw,74px)/1 'Instrument Serif',Georgia,serif;margin:6px 0 0;letter-spacing:-.04em}
+.brand{font-weight:650;letter-spacing:.2em;font-size:13px;text-transform:uppercase}header a{color:inherit;text-decoration-color:#a9bcb2;text-underline-offset:5px}
+h2{font:400 25px/1.2 'Instrument Serif',Georgia,serif;margin:24px 0 12px}#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.feature{border:1px solid var(--line);padding:0;text-align:left;color:inherit;background:#fffdf7;cursor:pointer;border-radius:4px;overflow:hidden}
+.feature img{width:100%;height:clamp(90px,11vw,160px);object-fit:contain;display:block;background:#e2e0d6}.feature span{display:block;font-weight:650;padding:8px 10px}
+form{display:grid;grid-template-columns:minmax(185px,1.6fr) repeat(3,minmax(135px,1fr));gap:12px;align-items:end}label{display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:4px;font-size:13px;font-weight:650}
+input,select,button{font:inherit;color:inherit}input,select,.page button,#reset{border:1px solid #8c978d;background:#fffcf6;border-radius:3px;min-height:40px;padding:6px 10px;min-width:0;max-width:100%}
+#summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px}#reset{min-height:30px;cursor:pointer}.rows{border-top:2px solid var(--green)}
+article{display:grid;grid-template-columns:minmax(145px,2.1fr) minmax(105px,1fr) minmax(78px,.65fr) minmax(102px,.9fr);gap:12px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
+.name{padding:0;border:0;background:transparent;cursor:pointer;text-align:left;font-weight:650;overflow-wrap:anywhere}.name:hover{text-decoration:underline}.label{font:12px/1.4 'IBM Plex Mono',ui-monospace,monospace;color:#4e6057}
+.status{display:inline-block;padding:.1em .58em;border:1px solid #a8b4a6;border-radius:25px;font-size:12px;width:max-content}
+.detail{padding:10px 14px 14px;background:var(--soft);overflow-wrap:anywhere}.detail{display:flow-root}.detail img{float:right;margin:0 0 8px 15px;width:min(235px,38%);max-height:220px;object-fit:contain;border-radius:4px}.detail p{margin:3px 0}.detail a{color:var(--green);margin-right:15px}
+nav.page{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:16px 0 40px}.page button{cursor:pointer}.page button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bb653c;outline-offset:2px}[hidden]{display:none!important}
+@media(max-width:700px){#gallery,form{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(135px,1fr) auto}article .label:last-child{display:none}article .status{grid-column:2;grid-row:1}.feature img{height:100px}header>div{align-items:end}header a{font-size:13px}}
+</style>
+<header><div><div><div class="brand">Kehai</div><h1>Model library</h1></div><a href="Models/">Browse folders ↗</a></div></header>
+<main>
+<section id="previewsection" hidden><h2>Preview collections</h2><div id="gallery"></div></section>
+<section><h2>Find a model</h2>
+<form onsubmit="return false"><label>Search<input id="search" type="search" placeholder="Name, SKU, file or folder"></label><label>Category<select id="category"></select></label><label>Collection status<select id="status"></select></label><label>File or entry type<select id="kind"></select></label></form>
+<div id="summary"><span id="count" role="status"></span><button id="reset" type="button">Clear filters</button></div><div class="rows" id="rows"></div>
+<nav class="page" aria-label="Results pages"><button id="prev">Previous</button><span id="pagenum"></span><button id="next">Next</button></nav></section>
+</main>
+<script id="data" type="application/json">__CATALOGUE__</script>
+<script>
+'use strict';
+const {entries}=JSON.parse(document.getElementById('data').textContent);
+const el=id=>document.getElementById(id);
+const make=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
+const fileUrl=path=>'file://'+path.split('/').map(encodeURIComponent).join('/');
+const fields=['category','status','kind'];
+const textOf=e=>[e.name,e.title,e.id,e.category,e.status,e.kind,e.location,
+ e.details.sku,e.details.brand,e.details.section,e.details.role].join(' ').toLowerCase();
+const haystack=new Map(entries.map(e=>[e,textOf(e)]));
+const rank=e=>e.location.includes('/Shop Props/')?0:e.location.includes('/Cold Cases 02/')&&(e.kind==='Blender file'||/Retail_(Chiller|Freezer)/.test(e.name))?1:e.status==='Runtime'?2:e.status==='Review'?3:e.status==='Source'?4:5;
+entries.sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title)||a.location.localeCompare(b.location));
+let page=0;
+const pageSize=35;
+for(const field of fields){
+ el(field).append(new Option('All',''));
+ for(const value of [...new Set(entries.map(e=>e[field]))].sort()) el(field).append(new Option(value,value));
+}
+function reset(){el('search').value='';for(const field of fields)el(field).value='';page=0}
+function link(title,href){const a=make('a',title);a.href=href;return a}
+function more(e){
+ const box=make('div');box.className='detail';
+ box.append(make('p',e.id),make('p',e.location));
+ if(e.preview){
+   const view=link('',fileUrl(e.preview)),im=make('img');im.alt='Preview of '+e.title;im.loading='lazy';im.src=fileUrl(e.preview);
+   view.append(im);box.prepend(view);
+ }
+ const info=[e.details.pivot?e.details.pivot+' pivot':null,e.details.brand,e.details.section,e.details.role,e.details.size?e.details.size.map(n=>Number(n.toFixed(3))).join(' × ')+' m':null,e.details.tri!==undefined?e.details.tri+' triangles':null].filter(Boolean);
+ if(info.length)box.append(make('p',info.join(' · ')));
+ const actions=make('p');actions.append(link(e.kind==='Exchange member'?'Open exchange manifest':'Open original file',fileUrl(e.source)),
+ link('Open source folder',fileUrl(e.source.slice(0,e.source.lastIndexOf('/')+1))));
+ if(e.details.geometry)actions.append(link('Geometry file',fileUrl(e.details.geometry)));
+ if(e.preview)actions.append(link(e.details.preview_scope==='Collection'?'Collection preview':'Preview image',fileUrl(e.preview)));
+ box.append(actions);return box;
+}
+function render(){
+ const words=el('search').value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const result=entries.filter(e=>fields.every(f=>!el(f).value||el(f).value===e[f])&&words.every(w=>haystack.get(e).includes(w)));
+ const pages=Math.max(1,Math.ceil(result.length/pageSize));page=Math.min(page,pages-1);
+ const start=page*pageSize,end=Math.min(start+pageSize,result.length);
+ el('count').textContent=result.length? (start+1)+'–'+end+' of '+result.length.toLocaleString()+' entries':'No matching entries';
+ el('pagenum').textContent=(page+1)+' / '+pages;el('prev').disabled=page===0;el('next').disabled=page+1>=pages;
+ const rows=document.createDocumentFragment();
+ for(const e of result.slice(start,end)){
+   const row=make('article'),open=make('button',e.title),group=make('span',e.category),status=make('span',e.status),kind=make('span',e.kind);
+   open.className='name';group.className='label';kind.className='label';status.className='status';
+   const detail=more(e);detail.hidden=true;open.setAttribute('aria-expanded','false');
+   open.onclick=()=>{detail.hidden=!detail.hidden;open.setAttribute('aria-expanded',String(!detail.hidden))};
+   row.append(open,group,status,kind);rows.append(row,detail);
+ }
+ el('rows').replaceChildren(rows);
+}
+const selections=[
+ ['Shop props',e=>e.location.includes('/Shop Props/')&&e.kind==='Blender file','Shop Props'],
+ ['Cold cases',e=>e.location.includes('/Cold Cases 02/')&&e.kind==='Blender file','Cold Cases 02'],
+ ['Characters',e=>e.category==='Characters'&&e.status==='Review','Characters'],
+ ['Products',e=>e.category==='Products'&&e.status==='Source','Products'],
+ ['Store equipment',e=>e.collection==='Props','Props/'],
+ ['Store dressing',e=>e.category==='Store dressing'&&e.status==='Review','Store dressing']
+];
+for(const [title,match,term] of selections){
+ const item=entries.find(e=>match(e)&&e.preview);if(!item)continue;
+ const b=make('button'),img=make('img');b.className='feature';img.src=fileUrl(item.preview);img.alt='';
+ b.append(img,make('span',title));b.onclick=()=>{reset();el('search').value=term;render();el('search').focus()};
+ el('gallery').append(b);
+ if(el('gallery').children.length===4)break;
+}
+el('previewsection').hidden=!el('gallery').children.length;
+el('search').oninput=()=>{page=0;render()};for(const f of fields)el(f).onchange=()=>{page=0;render()};
+el('reset').onclick=()=>{reset();render()};el('prev').onclick=()=>{page--;render()};el('next').onclick=()=>{page++;render()};render();
+</script></html>

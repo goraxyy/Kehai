@@ -6,6 +6,7 @@ bring the detailed docs in line. The technical choices and their reasons are in
 
 | Date | Your call | Detail |
 |---|---|---|
+| 2026-12-16 | Pause character modeling and work on shop props with simple materials. Keep a named library of all game models. | [Art handoff](../agents/art/SHOP_ART.md) · [Character study](../agents/art/CHARACTER_STUDY.md) |
 | 2026-12-16 | The full store's storefront windows are opaque (blinds or frosted), so the look agrees with what Karen sees (full-store art Q8, a; your go on the suggestion) | [M3's draft, PR #134](https://github.com/goraxyy/Kehai/pull/134) |
 | 2026-12-16 | Make the private project repo now (Q17's option A): `goraxyy/kehai-project` holds the scenes, art, prefabs and Unity settings, with Git LFS. The new SSD is formatted APFS. Building goes on without the PC for now | [the plan, Phase 7](plans/0.5.2-plan.md#phase-7-version-control-and-art-to-windows-c-with-you--sonnet-55--this-mac-then-the-pc), [kgit](../../tools/assets/README.md) |
 | 2026-12-13 | The camera gets a head bob, a wider view at a sprint and smoothing, with a switch in Settings to turn it on or off. Claude's choices, open to change: one switch for all three, on by default, and "smoothing" read as mouse smoothing | [CHANGELOG](../agents/CHANGELOG.md) |

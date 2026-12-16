@@ -63,13 +63,9 @@ Variants differ only by one material (likely the section sign). The mini store's
 
 ## M2: the other fixtures
 
-From a **copy** of the source file, never Codex's own:
-- export one game-ready module per fixture type the full store uses: produce crate stands, bakery racks, dairy fridges, freezers, checkout;
-- name them `Module_<type>`, with the role `Shelf`;
-- export with `export_market.py` and import with `RoadsideArtImport` (extend it for `Module_*`);
-- bind by type in `StoreRoadside`.
-
-Optionally, the 23 missing products in Codex's style (owner's Q3). Then repeat M1's gate and builds.
+The [shop art handoff](SHOP_ART.md) records the delivered module set and the outstanding checks.
+The importer uses role `Module` and the exact `Module_<type>` names from the [brief](M2_BRIEF.md).
+Keep the mini store in the exchange. Repeat M1's performance check and builds after integration.
 
 ## M3: the building at full size
 
