@@ -7,6 +7,7 @@ Python standard library only; run it from anywhere.
 tools/run/kehai-run offline                    # working-tree compile and engine-independent checks
 tools/run/kehai-run tests                      # the whole EditMode suite on the current commit
 tools/run/kehai-run tests --filter Sandbox     # part of it
+tools/run/kehai-run tests --warm              # keep the clone for next time (on the SSD when it's in)
 tools/run/kehai-run ablation -- -ablation-careers 1 -ablation-shifts 2 -ablation-rungs CE
 tools/run/kehai-run unity -- -executeMethod EvalBatch.Play -kehai-trick-check
 tools/run/kehai-run ablation --learning off -- -ablation-careers 5 -ablation-shifts 1   # a speed measure
@@ -31,6 +32,14 @@ The offline command reads the imported libraries from `KEHAI_RUN_MAIN`. It compi
    (including replay and shift files the job produced, plus its own `run.jsonl`), the prefs put back to the card's values, the clone, its data
    folder and its prefs file removed, the lock freed. Start and end go into the run register
    (`~/TokenLimit/runs/runs.jsonl`), and a silent banner says how it ended.
+
+**The warm clone (`--warm`, C6.1):** steps 3 and 5 keep one clone, `warm.noindex`, between
+runs instead of making and deleting one each time. It lives on the SSD (`/Volumes/KehaiSSD/clones`)
+when that's plugged in, else in `~/TokenLimit/runs`, or wherever `KEHAI_RUN_WARM_ROOT` says. Each run
+refreshes it with `rsync` from the main folder (only changed files, times kept) and lays the commit on,
+but its `Library` stays, so Unity re-imports only what changed. The run register records the clone's
+kind (`fresh`, `warm, first`, `warm`), how long it took (`clone_s`) and its size (`clone_gb`). The warm
+clone is the run's alone while the heavy lock is held; delete the folder to start it over.
 
 Ctrl-C, closing the terminal or a session ending all clean up. A crash or `kill -9` can't: the next
 run, or `doctor --clean`, finds the dead run's card, preserves its existing output, and cleans up for it. A dry run only prints the command. An unavailable process list blocks execution and recovery.
