@@ -6,6 +6,7 @@ bring the detailed docs in line. The technical choices and their reasons are in
 
 | Date | Your call | Detail |
 |---|---|---|
+| 2026-12-22 | Small versions from 0.6 on: each one is 1–3 features or fixes, versioned and shipped on its own. No more huge updates. This replaces "Karen's ML work is built as one big PR" | [the 0.6 plan](plans/0.6-plan.md) (draft) |
 | 2026-12-16 | The full store's storefront windows are opaque (blinds or frosted), so the look agrees with what Karen sees (full-store art Q8, a; your go on the suggestion) | [M3's draft, PR #134](https://github.com/goraxyy/Kehai/pull/134) |
 | 2026-12-16 | Make the private project repo now (Q17's option A): `goraxyy/kehai-project` holds the scenes, art, prefabs and Unity settings, with Git LFS. The new SSD is formatted APFS. Building goes on without the PC for now | [the plan, Phase 7](plans/0.5.2-plan.md#phase-7-version-control-and-art-to-windows-c-with-you--sonnet-55--this-mac-then-the-pc), [kgit](../../tools/assets/README.md) |
 | 2026-12-13 | The camera gets a head bob, a wider view at a sprint and smoothing, with a switch in Settings to turn it on or off. Claude's choices, open to change: one switch for all three, on by default, and "smoothing" read as mouse smoothing | [CHANGELOG](../agents/CHANGELOG.md) |
@@ -90,6 +91,6 @@ bring the detailed docs in line. The technical choices and their reasons are in
 | 2026-11-06 | Playtests run on Cloudflare only: no code, no form, no itch.io page | [playtest v2](plans/playtest-v2.md) |
 | 2026-11-01 | Videos publish hands-off, from bot footage, with a 24-hour veto for you | [marketing agents plan](plans/marketing-agents.md) |
 | 2026-10-10 | The game is Kehai and she is Karen. The old names stay dead | [RULES.md](../agents/RULES.md) |
-| standing | Karen's ML work is planned first, then built as one PR | [RULES.md](../agents/RULES.md) |
+| standing | Karen's ML work is planned first, then built in small versions (one PR each since 22 December 2026) | [RULES.md](../agents/RULES.md) |
 | standing | Quick pass now, redesign before launch. Code, saves and tests stay solid | [RELEASE_PLAN.md](RELEASE_PLAN.md) |
 | standing | The repository holds code and docs only | [RULES.md](../agents/RULES.md) |

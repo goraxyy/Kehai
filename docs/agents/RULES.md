@@ -43,7 +43,8 @@ showpiece.
 - **Batch-mode loops** over game actions must yield at least one frame per iteration.
 
 **How the owner wants things done**
-- **Karen's ML work is planned first, then built as one big PR.** Write the plan, get it approved, then build. No piecemeal PRs.
+- **Small versions** (the owner's call, 22 December 2026): each version is 1–3 features or fixes, in one PR, with its own version number. No huge updates.
+- **Karen's ML work is still planned first.** Write the plan, get it approved, then build it in small versions.
 - **Evaluate honestly:**
   - seeded, paired ablations with standard errors;
   - the held-out "cautious" player is never used for tuning or training;

@@ -167,6 +167,7 @@ docs/
 │   ├── SYSTEM_REQUIREMENTS.md        what a Mac or Windows PC needs to play Kehai, and to work on it
 │   └── plans/
 │       ├── full-store-art.md         Codex's roadside art on the full store (approved; M1 built, M2 next)
+│       ├── 0.6-plan.md               Kehai 0.6 in small versions (draft)
 │       ├── 0.5.2-plan.md, 0.5.2/     Kehai 0.5.2, being built, and its pages (mini store, placement, scenes, testing…)
 │       ├── 0.4.0-build-plan.md       Karen 0.4.0: two trained Karens, players that feel real (built; its runs wait)
 │       ├── playtest-v2.md            finish the test build: instructions, cloud uploads, a dataset for Windows
