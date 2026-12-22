@@ -5,7 +5,7 @@ Karen, the store's AI, hunts you using only what she senses. Karen's AI is the t
 showpiece.
 
 **Start here:**
-- [`docs/you/NOW.md`](../you/NOW.md): what's done, what's being built, what's next, and what waits on the owner.
+- [`docs/you/0.6-plan.md`](../you/0.6-plan.md): the front page. What's being built, what's next, and what waits on the owner.
 - [`docs/you/plans/`](../you/plans/): the active plans. Karen 0.4.0 is [`0.4.0-build-plan.md`](../you/plans/0.4.0-build-plan.md).
 - [`docs/agents/HANDOVER.md`](HANDOVER.md): where everything is on this Mac, and how to work on it.
 - [`docs/agents/karen/Karen.md`](karen/Karen.md) and [`docs/agents/results/KAREN_RESULTS.md`](results/KAREN_RESULTS.md): Karen's full design, and what testing found.
@@ -27,7 +27,7 @@ showpiece.
 - **Old names stay dead.** The game is Kehai and the antagonist is Karen. The old names (Karoshi, Aiko) appear only in `KehaiMigration.cs` and in readers of old saves.
 
 **The docs** (split by reader on 2026-11-11)
-- **`docs/you/` is the owner's:** short pages they read and edit (`NOW.md`, `HOW_KAREN_WORKS.md`, `DECISIONS.md`, `IDEAS.md`, `RELEASE_PLAN.md`, the active plans). Agents tick boxes and update status there; anything more only when asked.
+- **`docs/you/` is the owner's:** short pages they read and edit (`0.6-plan.md`, `HOW_KAREN_WORKS.md`, `DECISIONS.md`, `IDEAS.md`, `RELEASE_PLAN.md`, the active plans). Agents tick boxes and update status there; anything more only when asked.
 - **`docs/agents/` is for agents:** long and exact. Keep it in line with `docs/you/`.
 - **One source per fact.** A `docs/you/` page says it short and links to the detail. Never copy a table or a number into two places.
 - **When the owner decides something,** add one dated line to `docs/you/DECISIONS.md`, then bring `docs/agents/` in line.
@@ -50,7 +50,7 @@ showpiece.
   - the held-out "cautious" player is never used for tuning or training;
   - primary metrics are written down before test runs;
   - negative results are reported as they come.
-- **Quick pass now, redesign later.** Art, levels and UI only need to be good enough to show. The owner redesigns them before launch. Code, saves and tests must still be solid.
+- **Quick pass now, redesign later.** Art, levels and UI only need to be good enough to show. The owner redesigns them before launch; the visual remodel starts in 0.6, once version control works for three people and a style is picked. Code, saves and tests must still be solid.
 - **New props:** ask whether materials are wanted (older props are geometry-only). Use real-world metre scale. Catalogue items have their origin at the box centre.
 - **Explain plainly:** short bullets, tables, a concrete example.
 - **Explain new terms in three parts:** what it is, how Kehai uses it, and a real-world example from apps or products people know.

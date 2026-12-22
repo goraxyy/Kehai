@@ -58,6 +58,8 @@ class Collectors(unittest.TestCase):
             (plans/'one.md').write_text('- [x] done\n  - [X] nested\n- [ ] next\ntext [x] ignored\n')
             self.assertEqual(collectors.plans(repo)['value'][0]['done'], 2)
             self.assertEqual(collectors.plans(repo)['value'][0]['total'], 3)
+            (repo/'docs/you/0.6-plan.md').write_text('- [ ] front page\n')
+            self.assertEqual([p['path'] for p in collectors.plans(repo)['value']], ['docs/you/0.6-plan.md', 'docs/you/plans/one.md'])
             p = repo/'build.txt'; p.write_text('edition=testing\n')
             self.assertEqual(collectors.builds([p])['value'][0]['build_txt'], p.read_text())
             self.assertEqual(collectors.builds([])['status'], 'unavailable')

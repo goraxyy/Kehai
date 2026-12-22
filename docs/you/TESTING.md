@@ -3,8 +3,8 @@
 Updated 2026-11-21. Everything that still has to run for 0.4.0's two Karens and 0.5.0's plan, in
 the order it should run, with time on the Mac and on the Windows PC.
 
-**Your rule: build everything first, then test and train once, on the finished game.** Every long
-run waits for your go. The commands are in the [0.4.0 plan, §12](plans/0.4.0-build-plan.md#12-the-work-phase-by-phase)
+**Your rule: build everything first, then test and train once, on the finished game.** From 0.6 on, each
+version also gets a short benchmark run ([the 0.6 plan](0.6-plan.md)). Every long run waits for your go. The commands are in the [0.4.0 plan, §12](plans/0.4.0-build-plan.md#12-the-work-phase-by-phase)
 and the [0.5.0 plan](https://github.com/goraxyy/Kehai/pull/82).
 
 **14 November: merge 0.5.0 now, continue testing later.** The owner approved the source merge

@@ -190,7 +190,8 @@ The plan: [MARKETING.md](../agents/marketing/MARKETING.md).
 
 **Exit test: does every place and object look made for this game, not borrowed or placeholder?**
 
-Everything from the quick pass is redone. Level first, then models, then the look on top.
+Everything from the quick pass is redone. Level first, then models, then the look on top. The visual
+part starts early, in 0.6 ([the look](0.6-plan.md#06x-the-look-one-area-at-a-time)).
 
 ### Level design
 - [ ] The store's floor plan, redesigned: aisles, loops and dead ends Karen can use, sightlines,

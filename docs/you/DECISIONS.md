@@ -6,7 +6,10 @@ bring the detailed docs in line. The technical choices and their reasons are in
 
 | Date | Your call | Detail |
 |---|---|---|
-| 2026-12-22 | Small versions from 0.6 on: each one is 1–3 features or fixes, versioned and shipped on its own. No more huge updates. This replaces "Karen's ML work is built as one big PR" | [the 0.6 plan](plans/0.6-plan.md) (draft) |
+| 2026-12-22 | What to focus on: a fair opponent, decisions that can be explained, and measured progress, bad results included | [the 0.6 plan](0.6-plan.md) |
+| 2026-12-22 | The visuals: land on one style, then remodel almost everything, area by area. Version control for three people (you, sound, 3D) comes first | [the look](0.6-plan.md#06x-the-look-one-area-at-a-time) |
+| 2026-12-22 | The 0.6 plan is the front page; `NOW.md` is archived | [the 0.6 plan](0.6-plan.md) |
+| 2026-12-22 | Small versions from 0.6 on: each one is 1–3 features or fixes, versioned and shipped on its own. No more huge updates. This replaces "Karen's ML work is built as one big PR" | [the 0.6 plan](0.6-plan.md) (draft) |
 | 2026-12-16 | The full store's storefront windows are opaque (blinds or frosted), so the look agrees with what Karen sees (full-store art Q8, a; your go on the suggestion) | [M3's draft, PR #134](https://github.com/goraxyy/Kehai/pull/134) |
 | 2026-12-16 | Make the private project repo now (Q17's option A): `goraxyy/kehai-project` holds the scenes, art, prefabs and Unity settings, with Git LFS. The new SSD is formatted APFS. Building goes on without the PC for now | [the plan, Phase 7](plans/0.5.2-plan.md#phase-7-version-control-and-art-to-windows-c-with-you--sonnet-55--this-mac-then-the-pc), [kgit](../../tools/assets/README.md) |
 | 2026-12-13 | The camera gets a head bob, a wider view at a sprint and smoothing, with a switch in Settings to turn it on or off. Claude's choices, open to change: one switch for all three, on by default, and "smoothing" read as mouse smoothing | [CHANGELOG](../agents/CHANGELOG.md) |
@@ -60,7 +63,7 @@ bring the detailed docs in line. The technical choices and their reasons are in
 | 2026-11-14 | Authorise the complete 0.5.0 implementation in one PR, using suitable models and parallel workers; long training remains after 0.5.0 | [build decisions](../agents/archive/0.5.0/build-decisions.md) |
 | 2026-11-14 | Approve the implemented 0.5.0 scope and benchmark design; update/open Unity on `0.5.0` and proceed with correctness checks. Long training still waits | [benchmark](../agents/archive/0.5.0/benchmark.md) |
 | 2026-11-14 | Reconcile 0.4.1 with `main` now that 0.4.0 is merged, push it and open its PR; then build 0.5.0 | this list; the 0.4.1 pull request |
-| 2026-11-14 | Build first, test later: 0.4.1, then 0.5.0, then the vertical slice and the test build; every test and training run comes after, once ([TESTING.md](TESTING.md)) | [NOW.md](NOW.md#next-in-order) |
+| 2026-11-14 | Build first, test later: 0.4.1, then 0.5.0, then the vertical slice and the test build; every test and training run comes after, once ([TESTING.md](TESTING.md)) | [NOW.md](../agents/archive/NOW.md#next-in-order) |
 | 2026-11-14 | Confirmed: no yes needed for each published model (the 12 November call), now in 0.4.0's plan too | [0.4.0 plan, D15](plans/0.4.0-build-plan.md#41-defaults-i-picked-change-any) |
 | 2026-11-14 | Close 0.4.0 as code: push it and open its PR now. Its training and test runs wait for 0.4.1 (and 0.5.0's layouts, if approved), then run once on the final game | [0.4.0 plan](plans/0.4.0-build-plan.md) |
 | 2026-11-13 | Record the belief data now, with the hand-written bot standing in for Employee-1; record again after Employee-1 is trained | [0.4.0 plan](plans/0.4.0-build-plan.md), C4.9 |
@@ -76,7 +79,7 @@ bring the detailed docs in line. The technical choices and their reasons are in
 | 2026-11-12 | Touch remains lethal outside Hunt; do not reduce Karen's sprint below 7.5 m/s | [tuning decisions](plans/0.2.0-tuning-plan.md#3-your-decisions) |
 | 2026-11-12 | Use a free website address for now; choose the feedback questions for me; include optional nickname and new-build notice; no after-catch fairness prompt | [playtest decisions](plans/playtest-v2.md#3-questions-for-you) |
 | 2026-11-12 | Testers get the game ZIP/link and illustrated instructions, with no typed code; sessions stay in the cloud and training runs later, manually, on a separate Windows computer | [playtest v2 build plan](plans/playtest-v2.md) |
-| 2026-11-12 | After 0.4.0: 0.4.1 from Notes, vertical slice, finish the test build, then the remaining list | [NOW.md](NOW.md#next-in-order) |
+| 2026-11-12 | After 0.4.0: 0.4.1 from Notes, vertical slice, finish the test build, then the remaining list | [NOW.md](../agents/archive/NOW.md#next-in-order) |
 | 2026-11-12 | Run 0.3.0's ablation again as 0.4.0's baseline | same, C0.1 |
 | 2026-11-11 | The docs are split by reader: `docs/you/` for you, `docs/agents/` for agents | [RULES.md](../agents/RULES.md) |
 | 2026-11-11 | Build Karen 0.4.0. Add fitted senses, a map of what you know about her, and a central model that keeps improving | [0.4.0 plan](plans/0.4.0-build-plan.md) |
@@ -84,7 +87,7 @@ bring the detailed docs in line. The technical choices and their reasons are in
 | 2026-11-10 | The long training runs come later, started by you | [0.4.0 plan §4.2](plans/0.4.0-build-plan.md#42-questions-only-you-can-answer), Q1 |
 | 2026-11-10 | Basic should catch a player in 0.20–0.35 of shifts | same, Q2 |
 | 2026-11-10 | Close the old motion model (PR #68) and reuse its tools | same, Q5 |
-| 2026-11-10 | Clear every open PR; where two clash, the later one wins | [NOW.md](NOW.md) |
+| 2026-11-10 | Clear every open PR; where two clash, the later one wins | [NOW.md](../agents/archive/NOW.md) |
 | 2026-11-08 | She finishes what she starts, unless she starts a hunt. No new chore once the doors close | [Karen.md §17](../agents/karen/Karen.md#17-karen-030-the-tricks-come-back) |
 | 2026-11-07 | One builder (Claude) unless you say otherwise | [RULES.md](../agents/RULES.md) |
 | 2026-11-06 | Karen learns from every player, and adapts to each one | [0.4.0 plan §6](plans/0.4.0-build-plan.md#6-part-2-everyone-and-you) |

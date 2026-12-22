@@ -416,7 +416,7 @@ Unity while the owner's editor is open.
   making both ZIPs, guide assets, verifying the service, sending one message, viewing a replay,
   later Windows download, retry/deletion and how to start training separately. No keys or player
   data are committed. All preceding required checks pass before calling the test build finished.
-- [ ] **Y5.3 Send the ZIP or link** to your friends at the real-player round in [NOW.md](../NOW.md#next-in-order), after both the vertical slice and finished test build. No outreach is sent by this planning PR.
+- [ ] **Y5.3 Send the ZIP or link** to your friends at the real-player round in [0.6.7](../0.6-plan.md#067-the-testing-pipeline), after both the vertical slice and finished test build. No outreach is sent by this planning PR.
 
 ## 8. Tests
 

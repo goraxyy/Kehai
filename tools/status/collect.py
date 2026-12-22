@@ -33,10 +33,10 @@ def checkboxes(path):
 
 
 def plans(repo):
-    files = sorted((repo / 'docs/you/plans').rglob('*.md'))
+    files = sorted([*(repo / 'docs/you').glob('*-plan.md'), *(repo / 'docs/you/plans').rglob('*.md')])
     if not files:
         return unavailable('no plan documents', str(repo / 'docs/you/plans'))
-    return available([{**checkboxes(p), 'path': str(p.relative_to(repo)), 'provenance': source(p)} for p in files], 'docs/you/plans/**/*.md')
+    return available([{**checkboxes(p), 'path': str(p.relative_to(repo)), 'provenance': source(p)} for p in files], 'docs/you/*-plan.md, docs/you/plans/**/*.md')
 
 
 def release(repo):

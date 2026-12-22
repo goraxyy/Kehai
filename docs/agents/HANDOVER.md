@@ -2,7 +2,7 @@
 
 Written on 2026-10-31, when the work moved to a new account on the **same Mac**. It says where
 everything is and how to work on it. For what's being built and what's next, read
-[`NOW.md`](../you/NOW.md) first; the working rules are in [`RULES.md`](RULES.md). The older
+[the 0.6 plan](../you/0.6-plan.md) first; the working rules are in [`RULES.md`](RULES.md). The older
 [`notmerged.md`](archive/notmerged.md) (archived on 2026-11-05) still explains how Karen adapts,
 with diagrams, but its to-do list is out of date.
 
@@ -173,7 +173,7 @@ The GitHub repository holds **code and docs only**. Everything else lives only o
 
 ## 5. What's next, in order
 
-The list moved to [`NOW.md`](../you/NOW.md) on 2026-11-11, so it's kept in one place. §4 above
+The list is in [the 0.6 plan](../you/0.6-plan.md) (until 22 December 2026 it was [`NOW.md`](archive/NOW.md)), so it's kept in one place. §4 above
 is the history up to 10 November: since then PR #78 (0.3.0) is merged and PR #68 is closed,
 redesigned inside the [0.4.0 plan](../you/plans/0.4.0-build-plan.md).
 
