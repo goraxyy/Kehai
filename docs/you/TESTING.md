@@ -103,7 +103,7 @@ These aren't the testing phase. They're how each PR shows it didn't break anythi
 
 | # | What | Mac | Windows | Necessary? | Why |
 |---|---|---|---|---|---|
-| 9 | **Train Vital-1 and Basic-1** (0.4.0 C5.9), two runs each, across the training layouts | 7 h to 6 nights per run, 4 runs (not measured: her speed falls as she learns) | ~1.5–3 days in all | **Yes** | The two trained Karens themselves |
+| 9 | **Train Vital-1 and Basic-1** (0.4.0 C5.9), two runs each, across the training layouts | 37–111 h per run, 4 runs (worked out, not measured: [how](#06s-training-in-hours)) | ~1.5–3 days in all | **Yes** | The two trained Karens themselves |
 | 10 | **Rounds 3 and 4** (0.4.0 C5.10): Employee-2, then Vital-2 and Basic-2 | ~1–2 weeks | ~2–4 days | Optional | Each side against the other's newer self. Without it the claim is weaker, not wrong |
 
 ### Stage 5: the final tests (testing only, once)
@@ -143,6 +143,25 @@ These aren't the testing phase. They're how each PR shows it didn't break anythi
 **Suggested split:**
 - **The Mac:** light, exact jobs (1–3, 5–8, Part 1, the panel).
 - **Windows:** training (4, 9, 10, 12) and the ladders (11).
+
+## 0.6's training, in hours
+
+What [the 0.6 plan](0.6-plan.md) needs (0.6.11 and 0.6.13), added 22 December 2026. The Mac runs one job
+at a time with your editor closed.
+
+| Step | Mac hours | Where the number comes from |
+|---|---|---|
+| The test player: 20,000 examples, then 1 million decisions | about 260 | 1.1 decisions a second, measured 12 November |
+| Escapes to learn from, new recordings, her senses fitted again | about 13 | the 13 November runs: 80 minutes and 7 h 41 min |
+| The two Karens, two runs each, 0.8 million decisions a run | about 150–440 | worked out: 60–100 decisions a shift of 150 s, shifts at 5–9× real time, so 2–6 a second |
+| **All** | **about 420–720** | 18–30 days without a break, or 53–90 nights of 8 hours |
+
+- **On the PC:** about 3–5 days with 8 copies (an estimate; the PC has never been timed).
+- **Not counted:** the short benchmark of each version (about 1 hour each), the final tests (about 24
+  hours), the exploit check (about 150 hours), rounds 3 and 4, and the extra time several store layouts add.
+- **PC only:** the small model (0.6.12) and the small hide-and-seek. Nothing has been timed yet.
+- **First step:** time ten minutes of each (C11.0). The speeds are from before the slowdown fix and the
+  faster Training player.
 
 ## The agents question
 
