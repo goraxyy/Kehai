@@ -10,10 +10,10 @@ where you hide, and she moves when you blink. Her touch kills.
 > *"Employee wellbeing is a tracked metric. I am optimising it."*
 
 **Status:** a playable prototype on its way to a vertical slice; not released. What's being built
-now is in [`docs/you/NOW.md`](docs/you/NOW.md), and what's left until release in
+now is in [the 0.6 plan](docs/you/0.6-plan.md), and what's left until release in
 [`docs/you/RELEASE_PLAN.md`](docs/you/RELEASE_PLAN.md).
 
-**Current work:** [Kehai 0.5.2](docs/you/plans/0.5.2-plan.md), being built; the sandboxes so far are
+**Current work:** [Kehai 0.6](docs/you/0.6-plan.md), in small versions; the sandboxes so far are
 in [`docs/agents/game/SANDBOX.md`](docs/agents/game/SANDBOX.md).
 
 **Karen's full design:** [`docs/agents/karen/Karen.md`](docs/agents/karen/Karen.md). The same on
@@ -157,7 +157,7 @@ tools/
 
 docs/
 ├── you/                              short pages for the owner
-│   ├── NOW.md                        start here: what's being built, what waits on the owner, what's next
+│   ├── 0.6-plan.md                   start here: the plan in small versions, and what waits on the owner
 │   ├── HOW_KAREN_WORKS.md            Karen in plain words, with pictures
 │   ├── HOW_KAREN_LEARNS_040.md       four pages for the How Karen Learns guide (0.4.0)
 │   ├── DECISIONS.md                  the owner's calls, one dated line each
