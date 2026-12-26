@@ -184,8 +184,8 @@ the sound plan's Q4.**
 - **Two checks keep them apart:** no file tracked by both, and the code repo refuses art file
   types before a commit (a guard for the public repo).
 - **Scenes and layers** are text in normal git, with `UnityYAMLMerge` as their merge tool and
-  marked lockable: lock before you edit, unlock after. (Check during the build that LFS locks
-  work on files that aren't stored in LFS.)
+  marked lockable: lock before you edit, unlock after. (Locks do work on
+  files that aren't stored in LFS: tried 27 December 2026.)
 - **On Windows:** the repos cloned into one folder; `kehai-pull` updates them.
 
 | Who | Works on | Needs, with A |

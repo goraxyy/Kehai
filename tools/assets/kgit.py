@@ -215,7 +215,7 @@ def cmd_clone(r: Path, url: str) -> int:
         cmd_init(r, None)
         priv(r, 'fetch', '-q', 'origin')
         branch = priv(r, 'symbolic-ref', '--short', 'HEAD').stdout.decode().strip()
-        # All the big files at once: a checkout alone fetches them one by one, many times slower.
+        # The big files first, so a lost connection stops here, with nothing placed, and can be retried.
         priv(r, 'lfs', 'fetch', 'origin', branch)
         # The one checkout kgit allows: into a folder that holds none of these files yet.
         priv(r, 'reset', '-q', f'origin/{branch}')

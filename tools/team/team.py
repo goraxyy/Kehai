@@ -200,9 +200,10 @@ def check_code(r: Path) -> int:
     if ahead:
         raise Stop('The code here has commits GitHub doesn\'t. Ask the owner. Nothing was changed.')
     edited = set(kgit.split(pub(r, 'diff', '--name-only', '--no-renames', '-z', 'HEAD').stdout))
-    edited |= set(kgit.split(pub(r, 'ls-files', '-z', '--others', '--exclude-standard').stdout))
     coming = set(kgit.split(pub(r, 'diff', '--name-only', '--no-renames', '-z', 'HEAD', MAIN).stdout))
-    # The rules for what is private can arrive with the code: a private file must not be hit either.
+    # A file here that the code repo doesn't know yet, private ones included: git would replace an
+    # ignored one without a word.
+    edited |= {p for p in coming - kgit.public_set(r) if (r / p).exists()}
     if edited & coming:
         raise Stop('These code files changed here and online:\n' + listing(edited & coming)
                    + '\nNothing was changed. Ask the owner.')

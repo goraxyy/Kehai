@@ -276,6 +276,16 @@ class TeamTests(unittest.TestCase):
         self.stops(FRIDGE, team.get, self.art)
         self.assertEqual(self.state(self.art), before)
 
+    def test_new_code_never_lands_on_a_private_file(self):
+        self.new(self.art, LAMP, 'MY UNSENT WORK')
+        self.write(self.owner, LAMP, 'art in the code repo by mistake')
+        git(self.owner, 'add', '-f', LAMP)
+        git(self.owner, 'commit', '-qm', 'oops')
+        git(self.owner, 'push', '-q')
+        before = self.state(self.art)
+        self.stops(LAMP, team.get, self.art)
+        self.assertEqual(self.state(self.art), before)
+
     def test_an_open_unity_stops_a_get(self):
         with mock.patch.object(team, 'unity_is_open', lambda r: True):
             self.stops('close Unity', team.get, self.art)
