@@ -16,12 +16,17 @@ folder (checkout, reset, clean, stash...): those would also touch the public rep
     tools/assets/kgit check                 no file in both repos (exit 1 and a list if any)
     tools/assets/kgit status | commit | push | pull | log | diff | lfs lock <path> | ...
 
+`pull` refuses when it would replace a file you made and haven't sent. Git alone doesn't: every
+private file is one the public .gitignore ignores, and git overwrites ignored files silently.
+For the everyday buttons (Get latest, Send mine, Reserve), see tools/team/README.md.
+
 KGIT_ROOT overrides the project folder (the tests use it). By default it is the main checkout,
 also when kgit runs from a worktree.
 """
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -149,7 +154,11 @@ HOOK = """#!/bin/sh
 # kehai-project: refuse a commit that holds a file the public repo tracks or doesn't ignore.
 k="{main}"
 [ -f "$k" ] || k="{this}"
-exec python3 -I "$k" _check-staged
+for py in "{py}" python3 python; do
+  command -v "$py" >/dev/null 2>&1 && exec "$py" -I "$k" _check-staged
+done
+echo "kgit: Python wasn't found, so this commit can't be checked" >&2
+exit 1
 """
 
 
@@ -172,7 +181,9 @@ def cmd_init(r: Path, remote: str | None) -> int:
     subprocess.run(['git', 'lfs', 'install', '--local', '--force'], cwd=r, env=env, check=True,
                    capture_output=True)
     hook = d / 'hooks' / 'pre-commit'
-    hook.write_text(HOOK.format(main=r / 'tools' / 'assets' / 'kgit.py', this=Path(__file__).resolve()))
+    hook.write_text(HOOK.format(main=(r / 'tools' / 'assets' / 'kgit.py').as_posix(),
+                                this=Path(__file__).resolve().as_posix(),
+                                py=Path(sys.executable).as_posix()))
     hook.chmod(0o755)
     attrs = r / 'Assets' / '.gitattributes'
     if not attrs.exists():
@@ -204,13 +215,15 @@ def cmd_clone(r: Path, url: str) -> int:
         cmd_init(r, None)
         priv(r, 'fetch', '-q', 'origin')
         branch = priv(r, 'symbolic-ref', '--short', 'HEAD').stdout.decode().strip()
+        # All the big files at once: a checkout alone fetches them one by one, many times slower.
+        priv(r, 'lfs', 'fetch', 'origin', branch)
         # The one checkout kgit allows: into a folder that holds none of these files yet.
         priv(r, 'reset', '-q', f'origin/{branch}')
         priv(r, 'checkout', '-q', '--', '.')
         priv(r, 'branch', '-q', f'--set-upstream-to=origin/{branch}')
     except BaseException:
         if not any((r / p).exists() for p in files if p != 'Assets/.gitattributes'):
-            subprocess.run(['rm', '-rf', str(d)])
+            shutil.rmtree(d, ignore_errors=True)
         raise
     print(f'kgit: {len(files)} private files checked out into {r}')
     return 0
@@ -233,6 +246,28 @@ def cmd_sync(r: Path, dry: bool) -> int:
     priv(r, 'add', '-u')  # changed and deleted tracked files; it tracks only private ones
     print(f'kgit sync: {len(new)} new, {len(gone)} deleted, changes staged; commit with: kgit commit -m "..."')
     return 0
+
+
+def incoming(r: Path, upstream: str, kinds: str = 'ACMRT') -> set[str]:
+    """The files `upstream` brings or changes since this folder last had it."""
+    base = priv(r, 'merge-base', 'HEAD', upstream).stdout.decode().strip()
+    return set(split(priv(r, 'diff', '--name-only', '--no-renames', f'--diff-filter={kinds}', '-z',
+                          base, upstream).stdout))
+
+
+def same_as(r: Path, path: str, commit: str) -> bool:
+    """Is the file on disk already what `commit` holds? (Hashed as git would, LFS filter on.)"""
+    if not (r / path).is_file():
+        return False
+    there = priv(r, 'rev-parse', '--verify', '--quiet', f'{commit}:{path}', check=False).stdout.strip()
+    here = priv(r, 'hash-object', f'--path={path}', '--stdin', stdin=(r / path).read_bytes()).stdout.strip()
+    return bool(there) and here == there
+
+
+def unsent_clashes(r: Path, upstream: str) -> list[str]:
+    """New files on disk that were never sent, which taking `upstream` would silently replace."""
+    untracked = incoming(r, upstream) - tracked_private(r)
+    return sorted(p for p in untracked if (r / p).exists() and not same_as(r, p, upstream))
 
 
 def problems(r: Path, paths: set[str]) -> list[str]:
@@ -294,6 +329,18 @@ def main(argv: list[str]) -> int:
         return 2
     if sub == 'pull' and not any(a in rest for a in ('--ff-only', '--rebase', '-r')):
         rest = ['--ff-only', *rest]
+    if sub == 'pull':
+        where = [a for a in rest if not a.startswith('-')]
+        if priv(r, 'fetch', '-q', *where, check=False, capture=False).returncode:
+            return 1
+        clashes = unsent_clashes(r, 'FETCH_HEAD')
+        if clashes:
+            print('kgit: nothing pulled. These files are new here and never sent, and the pull would '
+                  'replace them:', file=sys.stderr)
+            for p in clashes:
+                print(f'  {p}', file=sys.stderr)
+            print('Rename or move yours, then pull again.', file=sys.stderr)
+            return 1
     return priv(r, sub, *rest, check=False, capture=False).returncode
 
 
