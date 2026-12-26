@@ -152,6 +152,7 @@ tools/
 ├── run/              kehai-run: tests, builds, releases and runs on a safe clone; the PC set-up
 ├── scene/            the scene map generator
 ├── status/           a private local status summary
+├── team/             the team's buttons: Get latest, Send mine, Reserve a file
 ├── tricks/           records the trick videos shown in the Esc menu
 └── website/          the home page draft
 

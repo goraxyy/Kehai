@@ -22,7 +22,7 @@ showpiece.
   - `.env` files or keys.
 - **Authored data goes in C#,** not ScriptableObjects, prefabs or the scene. For example, `StoreLayout.cs` stocks the shop at load.
 - **Branch work happens in a git worktree** from `origin/main`.
-  - **Never stash, checkout or clean in the main folder** (`~/Developer/Kehai`). Its art files are untracked and only excluded locally, and a `git stash -u` there once wiped 579 asset files.
+  - **Never stash, checkout or clean in the main folder** (`~/Developer/Kehai`). The public repo doesn't track its art files, and a `git stash -u` there once wiped 579 of them.
   - Pull main with `git pull --ff-only`.
 - **Old names stay dead.** The game is Kehai and the antagonist is Karen. The old names (Karoshi, Aiko) appear only in `KehaiMigration.cs` and in readers of old saves.
 

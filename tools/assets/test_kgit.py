@@ -123,6 +123,48 @@ class KgitTests(unittest.TestCase):
         again = run(fresh, sys.executable, '-I', str(KGIT), 'clone', str(remote), env=env, check=False)
         self.assertEqual(again.returncode, 2)
 
+    def second_copy(self):
+        """Two people with the same project: this folder and `fresh`. Returns fresh's kgit."""
+        (self.root / 'Assets/Art/Fridge.png').unlink()
+        self.init_and_commit()
+        remote, self.fresh = self.tmp / 'remote.git', self.tmp / 'fresh'
+        run(self.tmp, 'git', 'init', '-q', '--bare', '-b', 'main', str(remote), env=self.env)
+        self.kgit('remote', 'add', 'origin', str(remote))
+        self.kgit('push', '-q', '-u', 'origin', 'main')
+        run(self.tmp, 'git', 'clone', '-q', str(self.root), str(self.fresh), env=self.env)
+        env = dict(self.env, KGIT_ROOT=str(self.fresh))
+
+        def theirs(*args, check=True):
+            return run(self.fresh, sys.executable, '-I', str(KGIT), *args, env=env, check=check)
+        theirs('clone', str(remote))
+        return theirs
+
+    def test_a_pull_never_replaces_a_new_file_you_have_not_sent(self):
+        theirs = self.second_copy()
+        self.write('Assets/Art/Lamp.png.meta', 'the sent one')
+        self.kgit('sync')
+        self.kgit('commit', '-q', '-m', 'lamp')
+        self.kgit('push', '-q')
+        lamp = self.fresh / 'Assets/Art/Lamp.png.meta'
+        lamp.write_text('my unsent work')
+        for how in ((), ('--rebase',), ('origin', 'main')):
+            result = theirs('pull', *how, check=False)
+            self.assertEqual(result.returncode, 1, how)
+            self.assertIn('Assets/Art/Lamp.png.meta', result.stderr)
+            self.assertEqual(lamp.read_text(), 'my unsent work')
+        lamp.write_text('the sent one')  # the same file is no clash
+        theirs('pull', '-q')
+        self.assertEqual(theirs('status', '--short').stdout, '')
+
+    def test_a_pull_brings_new_files(self):
+        theirs = self.second_copy()
+        self.write('Assets/Art/Lamp.png.meta', 'lamp')
+        self.kgit('sync')
+        self.kgit('commit', '-q', '-m', 'lamp')
+        self.kgit('push', '-q')
+        theirs('pull', '-q')
+        self.assertEqual((self.fresh / 'Assets/Art/Lamp.png.meta').read_text(), 'lamp')
+
     def test_the_public_repo_never_sees_the_private_files(self):
         self.init_and_commit()
         self.assertEqual(run(self.root, 'git', 'status', '--porcelain', env=self.env).stdout, '')

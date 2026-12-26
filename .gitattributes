@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# The team's double-click buttons need their own computer's line endings
+*.bat text eol=crlf
+*.command text eol=lf

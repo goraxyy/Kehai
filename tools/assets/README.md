@@ -1,5 +1,8 @@
 # Public and private project files
 
+**Just want everyone's latest work, or to send yours?** Use the buttons in
+[`tools/team`](../team/README.md). This page is what's underneath.
+
 The public Kehai repository holds the code and docs. The private project repository,
 [`goraxyy/kehai-project`](https://github.com/goraxyy/kehai-project) (made 16 December 2026),
 holds the scenes, art, prefabs, `Packages/` and `ProjectSettings/`.
@@ -16,8 +19,12 @@ one is `.git-assets`, and `tools/assets/kgit` runs git with it.
   and prefabs stay text, merged with Unity's merge tool. The rules are in `Assets/.gitattributes`,
   which only the private repo keeps.
 - **Never rewrites the folder:** kgit refuses `checkout`, `reset`, `clean`, `stash`, `switch`,
-  `restore` and plain `rm`, because they'd touch the public repo's files too. `pull` is always
-  fast-forward only.
+  `restore` and plain `rm`, because they'd touch the public repo's files too. `pull` is
+  fast-forward only unless you ask for `--rebase`.
+- **A pull never replaces a new file you haven't sent.** It stops and names the file. Git alone
+  overwrites ignored files silently, and here every private file is an ignored one.
+- **The public `.gitignore` decides what is private,** the same on every computer (until 0.5.3 the
+  list was only on the owner's Mac).
 
 **Day to day** (from anywhere in the project):
 
@@ -30,7 +37,7 @@ tools/assets/kgit check                # no file in both repos
 
 **Locks, when more than one person edits scenes:** `tools/assets/kgit lfs lock <scene>` before
 editing, `tools/assets/kgit lfs unlock <scene>` after, `tools/assets/kgit lfs locks` to see who
-holds what. On this Mac scenes stay writable without a lock (`lfs.setlockablereadonly` is off).
+holds what. It works on scenes too, though they aren't stored as big files (tried 27 December 2026). On this Mac scenes stay writable without a lock (`lfs.setlockablereadonly` is off).
 
 **A new computer** (the PC, a teammate): clone the public repo, then fill it with the private files:
 
