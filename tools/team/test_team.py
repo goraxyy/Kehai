@@ -50,8 +50,8 @@ class FakeLocks:
         elif args[1] == 'lock':
             code = 1 if args[-1] in self.held else 0
             self.held.setdefault(args[-1], who)
-        elif self.held.get(args[-1]) == who:
-            del self.held[args[-1]]
+        elif self.held.get(args[-1]) == who or '--force' in args and args[-1] in self.held:
+            del self.held[args[-1]]  # forced, git-lfs frees anyone's file
         else:
             code = 1
         return subprocess.CompletedProcess(args, code, out, b'')
@@ -158,6 +158,16 @@ class TeamTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(kgit.cmd_check(self.art), 0)
         self.assertNotIn('Assets', git(self.art, 'status', '--porcelain', '--untracked-files=all'))
+
+    def test_a_new_art_folder_goes_whole_and_a_code_folder_stays_public(self):
+        level = 'Assets/!_Project/_Game/Level/'
+        art = {level + p for p in ('Loft.meta', 'Loft/Bed.fbx', 'Loft/Bed.fbx.meta', 'Loft/Rugs.meta')}
+        code = {level + p for p in ('Scripts.meta', 'Scripts/Loft.meta', 'Scripts/Loft/Bed.cs',
+                                    'Scripts/Loft/Bed.cs.meta', 'Editor.meta')}
+        for path in art | code:
+            self.write(self.art, path, path)
+        self.assertEqual(set(team.changed(self.art)), art)
+        self.assertEqual(kgit.public_set(self.art) & art, set())
 
     def test_the_round_trip(self):
         team.reserve(self.art, ART_SCENE)
@@ -384,6 +394,15 @@ class TeamTests(unittest.TestCase):
         team.release(self.art, FRIDGE)
         self.assertEqual(self.locks.held, {})
 
+    def test_an_approval_never_frees_someone_elses_file(self):
+        team.reserve(self.art, FRIDGE)
+        self.write(self.art, FRIDGE, 'mine')
+        self.send(self.art)
+        self.approve(self.art)
+        self.locks.held[FRIDGE] = 'sound'
+        team.get(self.art)
+        self.assertEqual(self.locks.held, {FRIDGE: 'sound'})
+
     def test_a_dragged_path(self):
         full = str(self.art / FRIDGE)
         for given in (FRIDGE, full, f"'{full}'", full.replace('!', '\\!') + ' '):
@@ -392,6 +411,12 @@ class TeamTests(unittest.TestCase):
 
 
 class AreaTests(unittest.TestCase):
+    def test_a_unity_that_might_have_it_open_counts(self):
+        unity, here = '123 /Applications/Unity.app/Contents/MacOS/Unity', Path('/Users/a/Kehai')
+        self.assertTrue(team.may_have_open(f'{unity} -projectPath /Users/a/Kehai -useHub', here))
+        self.assertTrue(team.may_have_open(unity, here))  # opened without saying what
+        self.assertFalse(team.may_have_open(f'{unity} -projectpath /Users/a/Other', here))
+
     def test_areas(self):
         self.assertTrue(team.in_area('sound', HUM))
         self.assertTrue(team.in_area('sound', 'Assets/!_Project/_Game/Audio.meta'))

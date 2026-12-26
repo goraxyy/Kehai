@@ -137,6 +137,53 @@ __pycache__/
 # the private repo kehai-project, over the same folder (tools/assets/kgit). These rules decide which
 # is which on EVERY computer: a file under Assets/, Packages/ or ProjectSettings/ is private exactly
 # when a rule here ignores it. Never remove one without checking `tools/assets/kgit check`.
+# The sound and art areas: a new folder's .meta is private, like what's in it. Code stays public:
+# its own .meta files, and the folders named Scripts, Editor and Shaders.
+/Assets/!_Project/_Game/Audio/**/*.meta
+!/Assets/!_Project/_Game/Audio/**/*.cs.meta
+!/Assets/!_Project/_Game/Audio/**/*.md.meta
+!/Assets/!_Project/_Game/Audio/**/*.shader.meta
+!/Assets/!_Project/_Game/Audio/**/*.hlsl.meta
+!/Assets/!_Project/_Game/Audio/**/*.asmdef.meta
+!/Assets/!_Project/_Game/Audio/**/Scripts.meta
+!/Assets/!_Project/_Game/Audio/**/Scripts/**/*.meta
+!/Assets/!_Project/_Game/Audio/**/Editor.meta
+!/Assets/!_Project/_Game/Audio/**/Editor/**/*.meta
+!/Assets/!_Project/_Game/Audio/**/Shaders.meta
+/Assets/!_Project/_Game/Characters/**/*.meta
+!/Assets/!_Project/_Game/Characters/**/*.cs.meta
+!/Assets/!_Project/_Game/Characters/**/*.md.meta
+!/Assets/!_Project/_Game/Characters/**/*.shader.meta
+!/Assets/!_Project/_Game/Characters/**/*.hlsl.meta
+!/Assets/!_Project/_Game/Characters/**/*.asmdef.meta
+!/Assets/!_Project/_Game/Characters/**/Scripts.meta
+!/Assets/!_Project/_Game/Characters/**/Scripts/**/*.meta
+!/Assets/!_Project/_Game/Characters/**/Editor.meta
+!/Assets/!_Project/_Game/Characters/**/Editor/**/*.meta
+!/Assets/!_Project/_Game/Characters/**/Shaders.meta
+/Assets/!_Project/_Game/Items/**/*.meta
+!/Assets/!_Project/_Game/Items/**/*.cs.meta
+!/Assets/!_Project/_Game/Items/**/*.md.meta
+!/Assets/!_Project/_Game/Items/**/*.shader.meta
+!/Assets/!_Project/_Game/Items/**/*.hlsl.meta
+!/Assets/!_Project/_Game/Items/**/*.asmdef.meta
+!/Assets/!_Project/_Game/Items/**/Scripts.meta
+!/Assets/!_Project/_Game/Items/**/Scripts/**/*.meta
+!/Assets/!_Project/_Game/Items/**/Editor.meta
+!/Assets/!_Project/_Game/Items/**/Editor/**/*.meta
+!/Assets/!_Project/_Game/Items/**/Shaders.meta
+/Assets/!_Project/_Game/Level/**/*.meta
+!/Assets/!_Project/_Game/Level/**/*.cs.meta
+!/Assets/!_Project/_Game/Level/**/*.md.meta
+!/Assets/!_Project/_Game/Level/**/*.shader.meta
+!/Assets/!_Project/_Game/Level/**/*.hlsl.meta
+!/Assets/!_Project/_Game/Level/**/*.asmdef.meta
+!/Assets/!_Project/_Game/Level/**/Scripts.meta
+!/Assets/!_Project/_Game/Level/**/Scripts/**/*.meta
+!/Assets/!_Project/_Game/Level/**/Editor.meta
+!/Assets/!_Project/_Game/Level/**/Editor/**/*.meta
+!/Assets/!_Project/_Game/Level/**/Shaders.meta
+!/Assets/!_Project/_Game/Characters/Resources.meta
 /Packages/
 /ProjectSettings/
 /Assets/TextMesh Pro/

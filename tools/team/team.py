@@ -121,7 +121,13 @@ def unity_is_open(r: Path) -> bool:
             return True
     # On a Mac the file outlives a crash, so look for the program itself.
     running = subprocess.run(['pgrep', '-fl', 'Unity.app/Contents/MacOS/Unity'], capture_output=True)
-    return str(r).lower() in running.stdout.decode(errors='replace').lower()
+    return any(may_have_open(line, r) for line in running.stdout.decode(errors='replace').splitlines())
+
+
+def may_have_open(command: str, r: Path) -> bool:
+    """Could this running Unity have the project open? Yes, unless it names another one."""
+    command = command.lower()
+    return '-projectpath' not in command or str(r).lower() in command
 
 
 def changed(r: Path) -> dict[str, str]:
@@ -261,9 +267,12 @@ def approved(r: Path, me: dict) -> bool:
     that has been changed since."""
     if not me.get('branch') or not_in_yet(r):
         return False
-    again = changed(r)
-    for path in me.get('reserved', []):
-        if path not in again:
+    if me.get('reserved'):
+        try:
+            ours = locks(r)[0]  # a forced unlock would take away someone else's
+        except Stop:
+            return False  # next time
+        for path in set(me['reserved']) & set(ours) - set(changed(r)):
             give_back(r, path)
     me.update(branch=None, reserved=[])
     save_me(r, me)
@@ -274,7 +283,7 @@ def settle(r: Path, me: dict) -> None:
     """After a get: if your last send was approved, give its files back; say what's still open."""
     if approved(r, me):
         say('\nYour last send was approved and is in.')
-    elif me.get('branch'):
+    elif me.get('branch') and not_in_yet(r):
         say('\nYour last send is still waiting for the owner\'s yes.')
     try:
         ours, theirs = locks(r)
